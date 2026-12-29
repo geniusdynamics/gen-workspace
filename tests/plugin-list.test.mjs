@@ -163,7 +163,7 @@ test("reading and writing the list file", async () => {
 	};
 	assert.deepEqual(await readListFile(target, ok), { text: '{"include":["é"]}', sha: "abc" });
 	await writeListFile(target, "é", "abc", ok);
-	assert.deepEqual(JSON.parse(calls[1][1].body), { message: "Update the Mailflare plugin list", content: Buffer.from("é").toString("base64"), sha: "abc", branch: "main" });
+	assert.deepEqual(JSON.parse(calls[1][1].body), { message: "Update the Gen Workspace plugin list", content: Buffer.from("é").toString("base64"), sha: "abc", branch: "main" });
 
 	const missingFile = async (url) => (url.includes("/contents/") ? new Response("{}", { status: 404 }) : Response.json({}));
 	assert.equal(await readListFile(target, missingFile), null);
