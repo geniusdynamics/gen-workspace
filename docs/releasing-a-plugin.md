@@ -137,6 +137,9 @@ None of these needs a change to Gen Workspace. The plugin is listed in `mailflar
 1. Set `version` in `package.json` and add migrations for new columns or tables (new numbered files in all three dialects; never edit `0000_baseline.sql`).
 2. Tag the commit `v<version>` (for example `v1.2.0`) and publish a GitHub release for the tag. The release notes are shown to the administrator.
 3. Keep the version in `package.json` equal to the tag. A tag that holds another version, or another plugin id, is refused when installed.
+4. To list it in the Genius Dynamics catalog, open a pull request to [Gen Workspace Extensions](https://github.com/geniusdynamics/gen-workspace-extensions) with the actual repository, version and compatibility ranges.
+
+Verify the plugin's license at the release tag before bundling or redistributing it. The catalog's MIT license covers its metadata, and the plugin repository's default branch may use a different license than the listed release.
 
 ## Install a release
 
@@ -194,12 +197,14 @@ A plugin may change its name, its source or its id. In the plugin's `package.jso
 - A plugin whose `requires` or `uses` names an old id keeps working: the build reads it as the new id.
 - After the id changed, what is stored under the old id moves to the new one before plugin migrations run: the on/off state (`plugin_states`), the migration ledger (`plugin_migrations`, so no migration runs twice) and the plugin's records (`plugin_records`). It is safe to run twice, works on SQLite, PostgreSQL and MySQL, and a row the new id already has is kept. Backups made under the old id still restore. Object storage is not keyed by plugin id.
 - Any plugin can change its id, including the main apps. List every former id in `mailflare.oldNames`: Gen Workspace routes an old id to the plugin that lists it, including routes, pages, settings, the landing app and `entry` in `mailflare.config.json`. Require a core version that understands `oldNames` in the manifest's `mailflare` range so older versions refuse the renamed plugin.
-- Not supported: moving a plugin out of the `coworkinc` organization is not supported either: the plugin list only reads that organization.
+- The automatic rename flow is limited to installed plugins from the starter organization, `coworkinc`. Listing an external repository does not transfer an existing plugin's identity.
 - `tracking` → `email-tracking` is built in (`RENAMED_PLUGINS`) from before plugins carried `oldNames`; a new rename never adds to that list.
 
 ## Install, update and remove (Admin → System)
 
-The plugin list in [`coworkinc/extensions`](https://github.com/coworkinc/extensions) is the source of truth for which plugins exist. **Library** shows the ones this build does not have. Tick one or more plugins and choose an action:
+Submit listing changes to [Gen Workspace Extensions](https://github.com/geniusdynamics/gen-workspace-extensions). This catalog is public and has its own review process. Published builds still populate **Library** from [`coworkinc/extensions`](https://github.com/coworkinc/extensions), so a listing merged only into Gen Workspace Extensions does not appear in Admin yet. To use a listed release before the switch, follow the [exact-version configuration](#install-a-release) in your installation.
+
+In **Library**, tick one or more plugins and choose an action:
 
 | Action | What it does |
 | --- | --- |
@@ -223,7 +228,7 @@ Before saving, a confirmation lists what will be in the list, what else is neede
 
 Once a day, and on **Check for updates**, Gen Workspace looks for newer releases (public data; nothing about the installation is sent). A plugin with a `repository` lists its releases with **Fits** or **Does not fit**.
 
-For official plugins it reads one file, `extensions.json` in [`coworkinc/extensions`](https://github.com/coworkinc/extensions), so a check is one request instead of several per plugin. No job rebuilds the file: a new plugin or release shows once a pull request that changes its entry is merged. The file holds only the latest release of each plugin; **Show older versions** reads the others from the plugin's repository. A plugin that is not in the file, or every plugin when the file cannot be read, is asked at its own repository. The file also names each plugin, its kind, `description` (short, shown on the card), `author`, icon, `oldNames` and the addresses an app claims, so Admin can offer installs and show address clashes before installing; all of it is treated as untrusted text. A check that fails keeps the last good answer.
+Published builds read one `extensions.json` from the upstream catalog, so checks can use a single request for listed plugins. The file holds one listed release per plugin; **Show older versions** reads the others from the plugin's repository. A plugin that is not in the file, or every plugin when the file cannot be read, is asked at its own repository. The file also names each plugin, its kind, `description` (short, shown on the card), `author`, icon, `oldNames` and any declared app addresses, so Admin can offer installs and check declared addresses before installing. All catalog text is treated as untrusted. A check that fails keeps the last good answer.
 
 The "update available" line on Admin → System follows the same rule: it counts only versions that were published as a GitHub release. Gen Workspace is compared with the newest release of its repository, and each app or plugin with the newest release of its own `repository`. A version that is only on a branch is not offered, and a repository with no release shows no update.
 

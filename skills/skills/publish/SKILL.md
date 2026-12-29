@@ -1,21 +1,21 @@
 ---
 name: publish
-description: Publish a Gen Workspace extension release and open its listing or version-update pull request on coworkinc/extensions. Also use for requests to list a release already published on GitHub.
+description: Publish a Gen Workspace extension release and open its listing or version-update pull request on geniusdynamics/gen-workspace-extensions. Also use for requests to list a release already published on GitHub.
 ---
 
 # Publish a Gen Workspace extension
 
-The library is `extensions.json` in `coworkinc/extensions`. Admin → System → Library reads it. A pull request adds a new entry or updates an existing one.
+Submit listings to `extensions.json` in [Gen Workspace Extensions](https://github.com/geniusdynamics/gen-workspace-extensions). Published builds still read the upstream catalog in Admin → System → Library, so a listing merged only in the Genius Dynamics catalog will not appear there until the application switches its catalog source.
 
 ## How to talk
 
 - Short, plain words. Say what you will do, then wait for a yes before each public step.
-- Public steps include pushing the extension, publishing a release, forking `coworkinc/extensions`, pushing a branch, and opening the pull request. Anyone can see them.
+- Public steps include pushing the extension, publishing a release, creating a public fork of the catalog, pushing a branch, and opening the pull request. Anyone can see them.
 
 ## Choose the release
 
 1. **Find the plugin.** Use the current folder if its `package.json` has a `mailflare` block, else `extensions/plugin-*` in the Gen Workspace folder. If several, ask which.
-2. **Check the library.** Read `extensions.json` from `coworkinc/extensions` (`gh api repos/coworkinc/extensions/contents/extensions.json --jq .content | base64 -d`). If another repository already uses the same id, stop and say which repository uses it.
+2. **Check the catalog.** Read `extensions.json` from `geniusdynamics/gen-workspace-extensions` (`gh api repos/geniusdynamics/gen-workspace-extensions/contents/extensions.json --jq .content | base64 -d`). If another repository already uses the same id, stop and say which repository uses it.
 3. **Select the workflow.**
    - **Publish an existing extension.** Follow [A new version](../create/references/publish.md#a-new-version) to choose the next SemVer version and publish its GitHub release. Continue with the library pull request below. If the release was already published for this same update, use it and finish the pull request.
    - **Publish for the first time.** Follow [First release](../create/references/publish.md#first-release), then open a pull request for the new entry.
@@ -26,7 +26,7 @@ The library is `extensions.json` in `coworkinc/extensions`. Admin → System →
 1. **Confirm the release.** Make sure `mailflare.repository` is set, the repository is public, and `gh release view v<version> --repo <repository>` finds the release. Use `package.json` and `README.md` from that tag. The package version must match the tag.
 2. **Find the entry.** Read the library using the command above if you have not already. The same id and repository means an update. Stop if another repository owns the id. If the version is already listed or a pull request for it is open, report that and stop.
 3. **Check the version.** For an update, use a version newer than the one listed.
-4. **Ask once:** "I will open a pull request on coworkinc/extensions that lists <name> <version>. Anyone can see it. OK?"
+4. **Ask once:** "I will open a pull request on geniusdynamics/gen-workspace-extensions that lists <name> <version>. Anyone can see it. OK?"
 5. **Make the entry** from `package.json` and the release. Nothing left out:
 
 ```json
@@ -53,10 +53,10 @@ The library is `extensions.json` in `coworkinc/extensions`. Admin → System →
    - Add `oldNames` only if the plugin was renamed, and the app address claims (`app`) only for an app, copied as the other app entries show.
    - Take `publishedAt` and `notes` from `gh release view v<version> --repo <repository> --json publishedAt,body`.
 6. **Open the pull request.**
-   - `gh repo fork coworkinc/extensions --clone` in the scratchpad or a temp folder, never inside the plugin folder. Branch `add-<id>` (update: `update-<id>-<version>`).
+   - Use a clone of `geniusdynamics/gen-workspace-extensions` in a temporary folder outside the plugin folder. If the contributor cannot push a branch to the catalog, use `gh repo fork geniusdynamics/gen-workspace-extensions --clone` after approval. Branch from the catalog's `main` as `add-<id>` or `update-<id>-<version>`.
    - Put the entry in the `plugins` array, ordered by `id`, tabs for indentation, same layout as the other entries. Do not touch any other entry.
-   - Commit `Add <name> <version>` (update: `Update <name> to <version>`), push, `gh pr create --repo coworkinc/extensions`. Description: what it does, repository and release links, what it needs (keys, settings, data that leaves Gen Workspace).
-7. **Report** the GitHub release and pull request links. The new version appears in the Library once a maintainer merges the pull request. Until then they can install it from `mailflare.config.json` (lines in the `create` skill).
+   - Commit the listing, push the branch to the catalog or contributor's fork, then open a pull request against `geniusdynamics/gen-workspace-extensions:main`. Describe what it does, where its release lives, and what it needs (keys, settings, data that leaves Gen Workspace).
+7. **Report** the GitHub release and pull request links. A maintainer's merge updates the public catalog. The operator can install the release by exact pin in their `mailflare.config.json` even before it appears in Admin (see the `create` skill).
 
 ## Rules
 

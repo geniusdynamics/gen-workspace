@@ -1,0 +1,221 @@
+# ARCHITECTURE-DECISIONS.md — Gen-Workspace & Gen-Drive Ecosystem
+
+**Binding target · 29 December 2026 · Applies to the three MIT product repositories.** Every specification, requirement, task and release inherits §§1–7. A failing boundary check blocks delivery even if a feature works. Examples describe the intended deployment. “Observed” identifies checkout evidence; capabilities of a deployed third-party service require a contract test before activation.
+
+Canonical copy: [Gen Workspace architecture decisions](https://github.com/geniusdynamics/gen-workspace/blob/main/ARCHITECTURE-DECISIONS.md).
+
+## 1. Repository & licensing topology
+
+Local paths below are relative to the directory containing the sibling checkouts. Unprefixed source paths refer to files in the Gen Workspace checkout. Each product has its own Git root, local phase numbers, releases and quality gates.
+
+| Local path / deployment | Repository or origin | License | Responsibility and boundary |
+| --- | --- | --- | --- |
+| `genspace/` | [gen-workspace](https://github.com/geniusdynamics/gen-workspace), derived from [Mailflare](https://github.com/coworkinc/mailflare) | MIT | P1–P4: TypeScript suite, launcher, mail, DAV, booking, calls, Drive, AI, MCP and administration. |
+| `gendrive/server/` | [gen-drive](https://github.com/geniusdynamics/gen-drive), derived from [OxiCloud](https://github.com/AtalayaLabs/OxiCloud) | MIT | Ecosystem phase 5, local P1–P2: Rust/Axum, storage, sharing, WOPI, REST and DAV. |
+| `gendrive/desktop/` | [gen-drive-desktop](https://github.com/geniusdynamics/gen-drive-desktop), derived from [OxiCloud Desktop](https://github.com/AtalayaLabs/OxiCloud-desktop) | MIT | Ecosystem phase 6, local P1: Flutter client for macOS, Linux, Windows, iOS and Android. |
+| `gen-workspace-extensions/` | [gen-workspace-extensions](https://github.com/geniusdynamics/gen-workspace-extensions), derived from [Cowork.inc's catalog](https://github.com/coworkinc/extensions) | MIT catalog; plugin licenses are separate | Public listing metadata and review. Plugin tags and releases stay in each listed repository. Published Workspace builds still read the upstream catalog until the runtime source changes. |
+| `inbuxawebmail/inbuxa-webmail/` | Local reference only | AGPL-3.0 | Read-only protocol, UX and edge-case research. Never ship or import this tree. |
+| `inbuxa-server` and `inbuxa-admin` | Separate, unmodified containers | AGPL-3.0 | Mail/groupware authority and privileged administration; no linkage, embedded components, shared database or patched images. |
+
+Keep upstream notices. Preserve `genspace/mailflare/`, `gendrive/server/oxiCloud-server/`, `gendrive/desktop/oxicloud-desktop/` and the entire reference checkout untouched; exclude them from build inputs, scans that modify files, staging and packaging. No copying AGPL code, CSS, assets, fixtures, templates or snippets, including translations or generated derivatives. Record only behavioral observations and public protocol references. Implement independently under MIT from standards and original synthetic tests; review provenance and dependency licenses before merging.
+
+The only application boundary to Inbuxa is standard network interoperability: JMAP (RFC 8620/8621 and advertised standard extensions), CalDAV, CardDAV, SMTP, IMAP, SCIM 2.0 and OIDC. Use JMAP Sieve only when advertised. An SSO link or hardened edge route opens the separate admin application for unsupported operations (including DLP and legal holds). No private management API, HTML scraping or credential replay. If a required operation lacks a standard interface, expose that limitation and block its integrated rollout pending evidence.
+
+## 2. Docker internal network & service hostnames
+
+Run services on the private Docker bridge `genworkspace_net`. Caddy or Traefik terminates HTTPS and sanitizes forwarding headers. Keep databases and internal API ports unpublished. Internal HTTP examples assume an isolated, trusted single-host segment; protect bearer traffic with TLS across untrusted hops. Configure explicit egress and network ACLs; only the edge and designated mail listeners accept external traffic.
+
+| Internal target | Public endpoint | Role |
+| --- | --- | --- |
+| `http://zitadel:8080` | `https://id.${ROOT_DOMAIN}` | Genius ID public issuer and sign-in; internal address for private transport only |
+| `http://gen-workspace:3000` | `https://workspace.${ROOT_DOMAIN}` | Web suite and native protocols |
+| `http://inbuxa:8080` (alias `inbuxa-server`) | `https://mail.${ROOT_DOMAIN}` | JMAP and DAV; TCP 25 (SMTP), 465 (TLS submission), 993 (IMAPS) where enabled |
+| `http://inbuxa-admin:8081` | `https://mail-admin.${ROOT_DOMAIN}` | Restricted SSO administration |
+| `http://gen-drive:8086` | `https://drive.${ROOT_DOMAIN}` | File APIs, DAV and WOPI host |
+| `http://wopi-office:9980` | `https://office.${ROOT_DOMAIN}` | Collabora or compatible OnlyOffice configuration; verify discovery and browser URLs |
+| `postgres:5432` | None | Separate `zitadel`, `genworkspace`, `gendrive`, `inbuxa` databases and least-privilege roles; no cross-service queries |
+
+**Discovery.** Resolve `/.well-known/caldav` and `/.well-known/carddav` from the verified tenant domain registry, then reconcile authenticated membership before servicing requests. Publish one public HTTPS discovery destination per verified host/service. A shared host that cannot identify a tenant must authenticate and disambiguate or reject the request. Reject unknown hosts, conflicting assignments, forged forwarded hosts and redirect loops. Preserve DAV verbs, `Depth`, validators and request bodies through the proxy. Never forward credentials across a redirect to an unapproved origin.
+
+| Edge target | Routing rule |
+| --- | --- |
+| `inbuxa` | Serve the discovered Inbuxa principal when its DAV authority is selected. |
+| `mailflare` | Route to Workspace’s retained native DAV endpoint for that tenant. |
+| `gen-drive` | Route to Drive’s `/caldav` or `/carddav`; enforce its locked mode below. Proxy directly to the approved upstream to avoid recursion. A native Drive collection is separate unless an explicit interoperability contract makes it authoritative. |
+
+These are **edge destinations**. `gen-drive` is never a third `PROVIDER_DAV` value. Do not advertise two independent collections as one writable calendar. Drive `/webdav/` remains active in both modes. Resolve SMTP port ownership before deployment: one ingress routes by recipient domain, with no simultaneous competing host-port 25 bindings.
+
+## 3. Genius ID identity contract
+
+**Genius ID** is the common identity service for every current and future Genius Dynamics product. The same Zitadel instance serves all clients. One customer maps to one Zitadel Organization. Discover `https://id.${ROOT_DOMAIN}/.well-known/openid-configuration`; the metadata issuer and token `iss` must exactly equal `https://id.${ROOT_DOMAIN}`. Keep the public host and scheme when using private transport. Never accept the bridge URL as issuer, redirect origin or client-facing discovery address. Use authorization code with PKCE S256, exact redirect URIs, state and nonce; the public desktop client has no embedded secret. Request an active organization using `urn:zitadel:iam:org:id:{id}` or a switcher followed by fresh authorization. A domain hint never grants access.
+
+Configure a Zitadel Action v2 complement-token target (`complementToken` / `preAccessTokenCreation` intent). The [Actions migration guide](https://zitadel.com/docs/guides/integrate/actions/migrate-from-v1) names v2 functions `preaccesstoken` and `preuserinfo` (checked 29 December 2026). Confirm the installed version’s target names, event shape and ID-token hook independently; a userinfo response alone is insufficient. Prove the following normalized claims in **both** ID and access tokens. The payload is illustrative; real tokens also carry issuer, subject, audience and time bounds.
+
+```json
+{
+  "sub": "example-subject",
+  "org_id": "12345678901234567",
+  "org_domain": "example.com",
+  "roles": ["member", "org_admin"],
+  "email": "user@example.com",
+  "email_verified": true
+}
+```
+
+- Preserve IDs as strings. Resolve `org_id` from the authorized active session. `ctx.v1.org.id` or `urn:zitadel:iam:user:resourceowner:id` is usable only after verifying that it identifies that organization and the subject belongs to it. A resource owner can differ from a selected organization. Missing or contradictory bindings fail closed. `org_domain` is the verified primary domain.
+- Filter `urn:zitadel:iam:org:project:roles` to the authorized project and active organization before emitting `roles`. `member` uses permitted resources; `org_admin` manages only that organization; `super_admin` requires an explicit platform grant, never a matching customer-created role name. Require explicit audited target context even for platform actions.
+- Every service verifies active membership, trusted issuer, signature/JWKS rotation, audience, expiry, validity window, project, roles and resource permissions. ID tokens establish sign-in; APIs use access tokens. Forward a bearer only to its intended audience or exchange for a short-lived, down-scoped token; fail closed when neither works. No stored user passwords, Basic-auth fallback, secrets in URLs, logs or client bundles. Limit browser sessions to secure HTTP-only cookies with CSRF defenses. For background access require revocable scoped authorization.
+- Switches invalidate old sessions, requests, streams, authorization caches and pending writes before reloading. Isolate desktop Drift databases, secure token storage, sync checkpoints and upload queues by issuer, subject and organization. A late response from A cannot populate B.
+- Consume authenticated, replay-safe Zitadel lifecycle events through SCIM 2.0 or an idempotent provisioning worker. The worker uses only approved downstream protocols. Provision org policy, accounts, mailboxes, calendars, address books and Drive roots **before login**; checkpoint each step, retry with bounded backoff and reconcile partial failures. Block use until ready. Suspend/revoke promptly, drain jobs and enforce retention on removal. Record actor, target, decision and correlation ID without credentials.
+
+## 4. Super Admin provider policy
+
+| Key | Allowed values | Default | Authority |
+| --- | --- | --- | --- |
+| `PROVIDER_MAIL` | `inbuxa`, `mailflare` | `inbuxa` | External JMAP client or native Drizzle + JMAP server |
+| `PROVIDER_DAV` | `inbuxa`, `mailflare` | `inbuxa` | External CalDAV/CardDAV with advertised JMAP support or retained Workspace DAV |
+| `PROVIDER_DRIVE` | `gen-drive-rest`, `gen-drive-webdav`, `mailflare-local` | `gen-drive-rest` | Drive REST, standard WebDAV CRUD, or separate native storage |
+| `GEN_DRIVE_DAV_MODE` | `gen-drive-native`, `proxy-to-inbuxa` | `proxy-to-inbuxa` | Drive calendar/contact endpoints only; file WebDAV always active |
+
+Super Admin sets installation defaults and may override each value at provisioning. Validate capabilities, resolve and persist an immutable versioned snapshot per tenant, and audit it. Changing defaults affects only future tenants. Ordinary edits, environment changes, stale requests and Org Admin calls cannot unlock existing tenants. Inventory existing installations and preserve their native settings and data during upgrades. Never silently reroute on upstream failure.
+
+Any optional migration is an explicit one-way operation: authorize, dry-run, back up, freeze writes, replay idempotently, compare counts/content/grants, then atomically switch the snapshot and reseed cursors. Abort before cutover on discrepancy. After cutover require an audited recovery plan; no live flip or dual authority. Preserve all built-in Workspace JMAP, DAV and storage paths and Drive’s native DAV implementations.
+
+## 5. Storage, Drizzle cache and client IP rules
+
+**Ownership.** Gen Drive alone accesses its disk, S3/R2 buckets, PostgreSQL blob references, BLAKE3 content addresses and Zstd compression. Tenant scope covers object prefixes, deduplication, chunks, references, deletion, quotas and derived previews. Workspace and desktop use only authenticated REST or WebDAV. No shared bucket credentials, direct object URLs into Drive’s backing store or cross-tenant deduplication side channels. `mailflare-local` retains dedicated Workspace S3/R2/local storage isolated from Drive.
+
+| Data | Allowed path and identity |
+| --- | --- |
+| Personal files, picker and explicit exports | Tenant/user-authorized Drive REST (shares, versions, thumbnails and short-lived WOPI launches when supported), WebDAV CRUD with unsupported controls hidden, or the locked native provider |
+| Avatars, branding, backups and fallback native system blobs on Drive | Separate restricted `/webdav/orgs/{org_id}/_system/` namespace using a tenant-bound service grant; exclude from picker, ordinary shares and personal exports; test server-side denials |
+| External mail attachments | Inbuxa JMAP blobs only. Save to Drive creates a separate, authorized copy on explicit action. No automatic mirroring into the system bucket. |
+
+**Cache.** Retain Drizzle tables, indexes and native behavior. In external mode authoritative writes go upstream; `Mailbox/changes`, `Email/changes` and DAV `sync-token` feeds update tenant/account/collection-scoped read models. Commit each page, deletions and cursor together with idempotent upserts. Reconcile invalid states by bounded full sync, staging a fresh generation before swapping. Replay safely after crashes; serialize competing writers. Expunge revoked data, including derived indexes. AI Assistant, MCP, search and public booking consume permission-filtered cache results without per-query upstream fan-out. Expose lag and errors; unknown/stale availability cannot confirm bookings. Revalidate conflicts before committing a reservation.
+
+**Network attribution.** At ingress discard spoofed forwarding headers, derive the original address from a validated proxy chain and pass a canonical `X-Forwarded-For` to trusted upstreams. Walk right to left only through configured trusted peers. Ignore unsolicited headers from other peers; reject malformed chains. Configure Inbuxa to trust only actual forwarding hops. Rate-limit by client IP and authenticated tenant/subject with separate budgets for login, discovery and expensive requests. Return `429` with retry guidance. Prove one abusive client is throttled without banning the Workspace container or another client. Keep audit logs minimal and redact tokens, addresses where unnecessary, and message bodies.
+
+## 6. Standardized environment examples
+
+**Target examples only.** Resolve `${ROOT_DOMAIN}` before deployment. Inject credentials from protected runtime secrets; never commit a populated file. Example private ranges illustrate syntax only. Replace `TRUSTED_PROXIES` with the narrow addresses of controlled hops before use.
+
+### Genius ID dictionary
+
+Use exactly these identity keys per product deployment. Names and semantics are common; registrations, secrets, audiences and redirect allowlists are separate. Client IDs below are registration labels; deploy the actual issued identifiers. The audience is the intended resource’s registered identifier, not an arbitrary domain or an automatic copy of the client ID.
+
+| Key | Contract |
+| --- | --- |
+| `GENIUSID_ENABLED` | `true` for integrated operation. False or incomplete settings block integrated startup and never enable a password fallback. |
+| `GENIUSID_ISSUER_URL` | `https://id.${ROOT_DOMAIN}`; sole public OIDC issuer. |
+| `GENIUSID_INTERNAL_URL` | `http://zitadel:8080`; optional server transport only, omitted on public clients. |
+| `GENIUSID_CLIENT_ID` | Separate registration per product and environment. |
+| `GENIUSID_CLIENT_SECRET` | Confidential clients only, injected at runtime and rotated independently. Forbidden on desktop, mobile and browser bundles. |
+| `GENIUSID_AUDIENCE` | Intended API audience for access tokens; validate the ID token against the client registration separately. |
+| `GENIUSID_ORG_CLAIM` | `org_id`, verified active organization string. |
+| `GENIUSID_ROLE_CLAIM` | `roles`, active project and organization grants only. |
+
+Register `gen-workspace-web` and `gen-drive-server` as separate confidential clients. Register `gen-drive-desktop` as a public PKCE client with platform-specific callbacks and the Drive API audience. Provide separate registrations for Inbuxa, its admin console and future applications, scoped to their own callback origins and grants. Use supported external configuration for unmodified services. Never share a client secret between products or tenant-specific service grants.
+
+Common integrated server settings:
+
+```dotenv
+ROOT_DOMAIN=example.com
+GENIUSID_ENABLED=true
+GENIUSID_ISSUER_URL=https://id.${ROOT_DOMAIN}
+GENIUSID_INTERNAL_URL=http://zitadel:8080
+GENIUSID_ORG_CLAIM=org_id
+GENIUSID_ROLE_CLAIM=roles
+TRUSTED_PROXIES=172.16.0.0/12,10.0.0.0/8,192.168.0.0/16
+```
+
+Workspace:
+
+```dotenv
+DATABASE_URL=postgresql://genworkspace:<secret>@postgres:5432/genworkspace
+GENIUSID_CLIENT_ID=gen-workspace-web
+GENIUSID_CLIENT_SECRET=<workspace-runtime-secret>
+GENIUSID_AUDIENCE=<workspace-api-audience>
+INBUXA_INTERNAL_URL=http://inbuxa:8080
+INBUXA_ADMIN_PUBLIC_URL=https://mail-admin.${ROOT_DOMAIN}
+GEN_DRIVE_INTERNAL_URL=http://gen-drive:8086
+GEN_DRIVE_PUBLIC_URL=https://drive.${ROOT_DOMAIN}
+DEFAULT_PROVIDER_MAIL=inbuxa
+DEFAULT_PROVIDER_DAV=inbuxa
+DEFAULT_PROVIDER_DRIVE=gen-drive-rest
+MAILFLARE_STORAGE=oxicloud-webdav
+```
+
+Drive server:
+
+```dotenv
+OXICLOUD_BASE_URL=https://drive.${ROOT_DOMAIN}
+OXICLOUD_DB_CONNECTION_STRING=postgresql://gendrive:<secret>@postgres:5432/gendrive
+GENIUSID_CLIENT_ID=gen-drive-server
+GENIUSID_CLIENT_SECRET=<drive-runtime-secret>
+GENIUSID_AUDIENCE=<drive-api-audience>
+OXICLOUD_WOPI_ENABLED=true
+OXICLOUD_WOPI_DISCOVERY_URL=http://wopi-office:9980/hosting/discovery
+GEN_DRIVE_DAV_MODE=proxy-to-inbuxa
+INBUXA_INTERNAL_URL=http://inbuxa:8080
+```
+
+Desktop and mobile (complete public settings):
+
+```dotenv
+GENIUSID_ENABLED=true
+GENIUSID_ISSUER_URL=https://id.${ROOT_DOMAIN}
+GENIUSID_CLIENT_ID=gen-drive-desktop
+GENIUSID_AUDIENCE=<drive-api-audience>
+GENIUSID_ORG_CLAIM=org_id
+GENIUSID_ROLE_CLAIM=roles
+```
+
+The storage connector requires a new release and tenant-aware binding. Workspace recognizes `DATABASE_URL` and `MAILFLARE_STORAGE`; `COWORKINC_STORAGE` takes precedence (`genspace/src/lib/storage/selection.ts:26–30`). Provider defaults and Drive proxy mode are planned settings.
+
+### Legacy transition mapping
+
+Observed Workspace `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and preferred `COWORKINC_` variants (`genspace/src/lib/auth/sso-env.ts:1–8`) map to the Genius ID issuer, client and confidential secret. Existing Drive `OXICLOUD_OIDC_ENABLED`, `OXICLOUD_OIDC_ISSUER_URL`, `OXICLOUD_OIDC_CLIENT_ID` and `OXICLOUD_OIDC_CLIENT_SECRET` (`gendrive/server/example.env:1303–1313`) map to the same dictionary. No runtime rename is made during planning.
+
+Inventory existing installations and require approval before migrating each behavior. Stage DNS, TLS, public issuer, callback allowlists and distinct registrations together. In an approved compatibility window only, translate a legacy-only configuration after validation and warn without values. Identical aliases resolve to the canonical key; conflicting values, missing audience, unexpected claim keys, untrusted issuer or a secret on a public client fail closed. Migrate issuer-bound identities using verified subject and organization evidence; never link by email alone. Rotate grants, invalidate sessions and caches, and require fresh sign-in. Roll back the entire configuration and trust boundary together if preflight fails. Never accept two issuers simultaneously. Remove transitional readers only with owner approval.
+
+## 7. Mailflare plugin adapter specifications (Inbuxa sync-cache mode)
+
+| Surface | Native | Integrated | Authorization |
+| --- | --- | --- | --- |
+| `plugin-app-email` | Built-in Drizzle/JMAP and configured native delivery | Inbuxa JMAP and scoped Drizzle index | Subject + linked account, mailbox grant, upstream audience |
+| `plugin-app-calendar` + Booking | Built-in DAV and event storage | CalDAV event projection and cache-backed free/busy | Collection ACL; public booking sees availability only |
+| `plugin-app-contacts` | Native address books | CardDAV and local authorized lookup | Subject + address book read/write grants |
+| Drive app and picker | `mailflare-local` | REST or WebDAV selected per tenant | User token, file grant and destination authorization |
+| `plugin-storage-oxicloud` | Existing system bucket remains selectable | Restricted WebDAV adapter for R2-shaped system storage | Scoped service token, organization and system prefix; never a user password |
+
+### 7.1. Email
+
+1. Map verified domains to approved servers (a `MAIL_SERVERS_FILE` equivalent). Bearer `GET /.well-known/jmap`; validate the discovered `apiUrl`, `uploadUrl`, `downloadUrl`, `eventSourceUrl`, capabilities and authorized `accountId`. Bind endpoint allowlists to the selected tenant; reject unsafe redirects and confused-account responses.
+2. Bootstrap Mailbox, Thread and Email queries/gets. Treat SSE or advertised WebSocket push as invalidation hints; reconnect with backoff and poll for missed changes. Track independent opaque cursors per organization/account/type. Drain `Mailbox/changes` and `Email/changes`, hydrate with `Email/get`, update Drizzle and remove destroyed records. Deduplicate replay and recover from `cannotCalculateChanges`.
+3. Upload attachments to the advertised template and use the returned `blobId` only within Inbuxa. For one send batch `Email/set` and `EmailSubmission/set` with creation references. Inspect per-object and method errors independently: draft creation may succeed while submission fails. Preserve the draft and reconcile ambiguous delivery before retry. No transactional guarantee across JMAP methods.
+4. Gate Sieve list, edit, validate, activate and delete on advertised `SieveScript` support; preserve edits on errors and keep the active script intact on failed validation. Verify incoming S/MIME over original MIME bytes with vetted libraries, expose valid, invalid, unknown trust and unsigned states, and avoid treating unavailable verification as success.
+
+### 7.2. Calendar and Booking
+
+Discover current principal, home set and collections via `PROPFIND` (including `Depth: 1` collection enumeration). `/dav/cal/{user}/` is only a candidate; use advertised URLs. Store collection metadata, ETags and sync tokens. Round-trip RFC 5545 `VEVENT` `.ics` resources, stable UID, `RRULE`, exceptions, `TZID`, attendees and video links. Create with `If-None-Match: *`, update with `PUT If-Match`, surface `412` without overwriting a newer revision. Use `REPORT sync-collection` and fetch changed resources; apply §5 to booking availability. When RFC 6638 automatic scheduling is active (`calendar-auto-schedule`, referred to as `schedule-auto` behavior), suppress duplicate local ICS delivery and verify one invitation.
+
+### 7.3. Contacts
+
+Discover principal and address books before using any `/dav/card/{user}/` candidate. Preserve vCard 3.0/4.0 names, multiple email addresses, unknown properties, UIDs and ETags. `REPORT sync-collection` feeds the cache. Before authorized recipient auto-harvesting issue `REPORT addressbook-query` on `EMAIL`; compare normalized matches, avoid duplicates and use conditional `PUT` only on confirmed absence. Ambiguous results, offline lookup and permission errors never justify blind creation.
+
+### 7.4. Storage adapter and delivery
+
+**Packaging evidence.** `genspace/implementations/` contains documentation. An `implementations/storage-oxicloud/` source directory would not be discovered here. `scripts/plugin-dirs.mjs:4–24` resolves active `extensions/plugin-<id>` folders linked to versioned releases. `scripts/resolve-plugins-utils.mjs:120–130,653–665` validates exact versions and SDK ranges. `scripts/resolve-plugins.mjs:28,186–190` discovers `package.json` → `mailflare` metadata and `exports["./platform"]`, generating a server-only default import. Plan an independently licensed, pinned release with an owner-qualified repository key verified against that resolver. The proposed repository label `plugin-storage-oxicloud`, manifest id resolved from the key, and runtime `StorageConnector.id = "oxicloud-webdav"` are distinct. Assert each in a fixture. Never edit an operator’s `mailflare.config.json`. No actual release or pin is assumed.
+
+The resolver derives the manifest ID from an owner-qualified key (see [`listEntry` in the build resolver](https://github.com/geniusdynamics/gen-workspace/blob/main/scripts/resolve-plugins-utils.mjs#L120)). For example, a future `geniusdynamics/plugin-storage-oxicloud` release would use manifest ID `plugin-storage-oxicloud`; the runtime name alone does not install it. Use `@mailflare/plugin-sdk/platform` (`src/plugins/sdk/platform-types.d.ts:8–26`): `type: "storage"`, `id`, `name`, synchronous `open(env): R2Bucket | null`, diagnostics and redacted status. Resolve the tenant before opening a bucket, including jobs and health checks. Add a reviewed host boundary if the current environment cannot carry a verified tenant; never use process-global mutable identity. Require explicit selection, fail closed if missing, and keep system storage independent of personal Drive mode.
+
+| R2 surface (`cloudflare-env.d.ts:2044–2065`) | WebDAV obligations |
+| --- | --- |
+| `put(key, value, options?)`, `get(key, options?)`, `head(key)` | Stream PUT/GET with backpressure and HEAD metadata. Preserve content type, size, validators, conditional and Range behavior including partial responses and misses. Reject unsupported semantics explicitly. |
+| `delete(string \| string[])`, `list(options?)` | DELETE missing objects idempotently on confirmed 404 only. Parse bounded namespace-aware XML `PROPFIND` multistatus, reject external entities, preserve prefix/delimiter/limit and stable tenant-bound paging cursors. |
+| `createMultipartUpload(key, options?)` → promise; `resumeMultipartUpload(key, uploadId)` → synchronous handle | Bind upload IDs and metadata to tenant, key and grant. Store staged parts through Drive APIs; protect them from normal listings. |
+| `uploadPart(partNumber, value, options?)`, `complete(uploadedParts)`, `abort()` | Persist checksummed parts and ETags, validate ordered parts and ownership, stream assembly to staging then safely publish once. Resume after restart, abort idempotently and expire abandoned data. Prove partial failure never publishes a truncated object. |
+
+Encode validated path segments once; reject dot segments, encoded separators, absolute URLs and prefix escapes. Build missing parents with `MKCOL`; cache only confirmed directories in a bounded per-tenant LRU. On 404/409 invalidate and re-discover before a bounded retry. Never buffer whole files or expose backing storage credentials. `src/lib/drive/utils.ts:9–15` defines **64 MiB** default parts, **16 MiB** on Vercel, a three-day resume interval and 10,000 parts. These are application constants, not a WebDAV multipart standard or a universal 64 MB network limit. Test boundaries, cancellation, resource ceilings and failure recovery.
+
+**Release evidence required.** Verify the pin survives updates and rebuilds, generated registry and Docker runtime inclusion (`Dockerfile:12–32,42–45`). With a scoped principal run `GET /api/v1/storage` for sanitized status and `POST /api/v1/storage` for write/read/delete (200 or 502); compare MCP `manage_storage` actions `status` and `test`. Test missing scope, cross-tenant access, cleanup after failures and absent plugins (`src/app/api/v1/storage/route.ts:8–21`, `src/lib/mcp/admin-tools.ts:129–139`, `src/lib/storage/health.ts:6–20`). These existing entry points require integration tests against the new connector.

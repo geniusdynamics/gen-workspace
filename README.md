@@ -225,6 +225,9 @@ A schema change needs a migration for each database type. See [migrations](docs/
 
 ## Documentation
 
+- [Architecture decisions](ARCHITECTURE-DECISIONS.md) — shared deployment, identity, storage and licensing boundaries for Gen Workspace, Gen Drive and Gen Drive Desktop.
+- [Gen Workspace Extensions](https://github.com/geniusdynamics/gen-workspace-extensions) — browse the Genius Dynamics catalog or submit a listing. The Admin library still reads the upstream catalog.
+
 ### Using Gen Workspace
 
 - [Getting started](docs/usage/getting-started.md)
