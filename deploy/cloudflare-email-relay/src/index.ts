@@ -1,5 +1,5 @@
 /**
- * Mailflare email relay. Keeps MX on Cloudflare Email Routing while the app
+ * Gen Workspace email relay. Keeps MX on Cloudflare Email Routing while the app
  * runs elsewhere: every message routed to this Worker is posted to the
  * self-hosted server, which answers with the routing decision so reject and
  * forward still happen here, on the live message.
@@ -49,7 +49,7 @@ async function uploadToStorage(base: string, secret: string, raw: ArrayBuffer): 
 		body: JSON.stringify({ size: raw.byteLength }),
 	});
 	if (response.status === 404 || response.status === 405) return null;
-	if (!response.ok) throw new Error(`Mailflare answered ${response.status} to the upload request`);
+	if (!response.ok) throw new Error(`Gen Workspace answered ${response.status} to the upload request`);
 	const ticket = (await response.json()) as { key: string; url: string; headers?: Record<string, string> };
 	const put = await fetch(ticket.url, { method: "PUT", headers: ticket.headers, body: raw });
 	if (!put.ok) throw new Error(`Storage answered ${put.status}`);
@@ -91,10 +91,10 @@ export default {
 				message.setReject("Message rejected: receiving server says the email is too large. Send a download link instead.");
 				return;
 			}
-			if (!response.ok) throw new Error(`Mailflare answered ${response.status}`);
+			if (!response.ok) throw new Error(`Gen Workspace answered ${response.status}`);
 			decision = (await response.json()) as Decision;
 		} catch (error) {
-			console.error("Relay to Mailflare failed", error);
+			console.error("Relay to Gen Workspace failed", error);
 			// setReject bounces permanently; throwing is a temporary SMTP failure, so the sender retries.
 			throw error;
 		}

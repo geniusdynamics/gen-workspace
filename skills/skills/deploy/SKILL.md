@@ -1,13 +1,13 @@
 ---
 name: deploy
-description: Deploy the person's own Mailflare (on Cloudflare, Docker or Vercel) and install plugins on it, official ones or other people's. Use when someone wants to put Mailflare online, update it, or add a plugin to a Mailflare they run.
+description: Deploy the person's own Gen Workspace (on Cloudflare, Docker or Vercel) and install plugins on it, official ones or other people's. Use when someone wants to put Gen Workspace online, update it, or add a plugin to a Gen Workspace they run.
 ---
 
-# Deploy Mailflare and install plugins
+# Deploy Gen Workspace and install plugins
 
-The person wants their own Mailflare online, or a plugin added to it. You do the work; they make the choices and enter the secrets.
+The person wants their own Gen Workspace online, or a plugin added to it. You do the work; they make the choices and enter the secrets.
 
-The docs are the truth. Read them first, from the Mailflare folder or at `https://github.com/coworkinc/mailflare/tree/main/docs`. Do not copy them from memory.
+The docs are the truth. Read them first, from the Gen Workspace folder or at `https://github.com/geniusdynamics/gen-workspace/tree/main/docs`. Do not copy them from memory.
 
 ## How to talk
 
@@ -33,18 +33,18 @@ If a step fails, read the guide's troubleshooting section and `docs/troubleshoot
 
 ## Update
 
-Follow "Updating Mailflare" in `docs/deployment.md` (Cloudflare, Vercel) or "Update" in `docs/deploy-docker.md`. Back up first. Ask before updating a live site.
+Follow "Updating Gen Workspace" in `docs/deployment.md` (Cloudflare, Vercel) or "Update" in `docs/deploy-docker.md`. Back up first. Ask before updating a live site.
 
 ## Install a plugin
 
-Plugins are downloaded from GitHub when Mailflare is built. Which line to add depends on whose plugin it is. Details: `docs/apps-and-plugins.md` and `docs/releasing-a-plugin.md`.
+Plugins are downloaded from GitHub when Gen Workspace is built. Which line to add depends on whose plugin it is. Details: `docs/apps-and-plugins.md` and `docs/releasing-a-plugin.md`.
 
 1. **Official plugin.** Admin → Plugins → install, or the `manage_plugins` tool of the `manage` skill. It takes effect after a rebuild.
 2. **Someone else's plugin.** In `mailflare.config.json`, add one line inside `plugins`: `"<owner>/coworkinc-<id>": "<version>"`. Exact version, no ranges. Then rebuild or redeploy (Cloudflare, Vercel: push to the repository; Docker: build the image again).
 
 Before adding someone else's plugin:
 
-- Tell the person it runs inside their Mailflare, next to their mail, and show what it asks for (`capabilities`, `requires` in its `package.json`). Let them decide.
+- Tell the person it runs inside their Gen Workspace, next to their mail, and show what it asks for (`capabilities`, `requires` in its `package.json`). Let them decide.
 - Check that the release tag, the version and the id match.
 - If `plugins` is empty, every official plugin is built. One new line would drop the rest, so add the official ones first (`DEFAULT_PLUGINS` in `scripts/resolve-plugins-utils.mjs`).
 - The Docker prebuilt image has only the official plugins. Others need a build from source.

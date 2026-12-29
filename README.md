@@ -1,15 +1,8 @@
-<img src="public/icon-192.png" alt="Mailflare" width="96" />
+<img src="public/icon-192.png" alt="Gen Workspace" width="96" />
 
+# Gen Workspace
 
-# Mailflare
-
-_(previously hieunc229/mailflare)_
-
-Mailflare is a self-hosted alternative to Google Workspace, deploy to Cloudflare, Vercel or Docker. Comes with apps like **Email** with custom domains, **Calendar, Drive, Booking, Calls** with **built-in AI agents**. Or use [skills](#skills) to create your own apps and features
-
-
-
-**Don't want to manage a deployment?** Try [Cowork.inc](https://cowork.inc?ref=github), official managed Mailflare platform with high-deliverability email.
+Gen Workspace is Genius Dynamics' self-hosted workspace for **Email** on your own domains, **Calendar, Contacts, Drive, Booking and Calls**, with a built-in AI assistant. Deploy it to Cloudflare, Vercel or Docker, or use [skills](#skills) to build your own apps and plugins.
 
 <img src="screenshots/cover.png" alt="Mail">
 
@@ -25,21 +18,24 @@ Mailflare is a self-hosted alternative to Google Workspace, deploy to Cloudflare
 
 ## Skills
 
-Teach your AI agent to work with Mailflare ([Agent Skills](skills/README.md)):
+Teach your AI agent to work with Gen Workspace ([Agent Skills](skills/README.md)):
 
 | Skill | Use it for |
 | --- | --- |
 | `create` | Say what you want. Your agent builds it as a plugin. |
-| `deploy` | Put Mailflare online, update it and install plugins. |
+| `deploy` | Put Gen Workspace online, update it and install plugins. |
 | `manage` | Domains, mailboxes, accounts, plugins and backups. |
+| `publish` | Publish a plugin release and submit it to the plugin library. |
+
+Run this from the repository root:
 
 ```bash
-npx skills add coworkinc/skills
+npx skills add ./skills
 ```
 
 ## Features
 
-Mailflare has a built-in AI agent and MCP (Model Context Protocol) support to work with your AI Agents
+Gen Workspace has a built-in AI assistant. Connect external AI tools through MCP (Model Context Protocol).
 
 Admins get an activity log, with a switch for each type of activity.
 
@@ -52,37 +48,37 @@ Below are apps and plugins available
 
 | App | What you get |
 | --- | --- |
-| [Email](https://github.com/coworkinc/plugin-app-email) | Personal or shared mailboxes on your domain, with access you control. |
-| [Calendar](https://github.com/coworkinc/plugin-app-calendar) | Repeating events with time zones. Attendees get email invitations. |
-| [Contacts](https://github.com/coworkinc/plugin-app-contacts) | An address book that fills itself from your mail. |
-| [Booking](https://github.com/coworkinc/plugin-app-booking) | A public link so anyone can book a free time on your calendar. |
-| [Drive](https://github.com/coworkinc/plugin-app-drive) | Store and share files. |
-| [Video calls](https://github.com/coworkinc/plugin-app-calls) | Add a meeting link to any event. |
-| [Launcher](https://github.com/coworkinc/plugin-app-launcher) | One home screen for all your apps. |
-| [Email accounts](https://github.com/coworkinc/plugin-email-client) | Add Gmail or any other IMAP/SMTP email and use it in your inbox. |
+| Email | Personal or shared mailboxes on your domain, with access you control. |
+| Calendar | Repeating events with time zones. Attendees get email invitations. |
+| Contacts | An address book that fills itself from your mail. |
+| Booking | A public link so anyone can book a free time on your calendar. |
+| Drive | Store and share files. |
+| Video calls | Add a meeting link to any event. |
+| Launcher | One home screen for all your apps. |
+| Email accounts | Add Gmail or any other IMAP/SMTP email and use it in your inbox. |
 
 </details>
 
 <details>
 <summary><strong>Plugins</strong></summary>
 
-Plugins add to Mailflare. Turn them on or off in Admin.
+Plugins add to Gen Workspace. Turn them on or off in Admin.
 
 | Type | Available |
 | --- | --- |
-| Send and receive mail | [Cloudflare Email](https://github.com/coworkinc/plugin-email-cloudflare), [Resend](https://github.com/coworkinc/plugin-email-resend), [Amazon SES](https://github.com/coworkinc/plugin-email-ses), [SMTP](https://github.com/coworkinc/plugin-email-smtp), [IMAP](https://github.com/coworkinc/plugin-email-imap) |
-| Email extras | [Spam filter](https://github.com/coworkinc/plugin-email-spamml) (default, learns from your mail), [Read receipts](https://github.com/coworkinc/plugin-email-tracking), [conversation notes](https://github.com/coworkinc/plugin-email-notes), [unified inbox](https://github.com/coworkinc/plugin-email-unified-inbox) |
-| Databases | [Cloudflare D1](https://github.com/coworkinc/plugin-db-d1) (default), [PostgreSQL](https://github.com/coworkinc/plugin-db-postgres) ([postgres.js](https://github.com/coworkinc/plugin-db-postgres-js)), [MySQL](https://github.com/coworkinc/plugin-db-mysql), [Neon](https://github.com/coworkinc/plugin-db-neon), [PlanetScale](https://github.com/coworkinc/plugin-db-planetscale), [Turso / libSQL](https://github.com/coworkinc/plugin-db-libsql), [PGlite](https://github.com/coworkinc/plugin-db-pglite). Works with Supabase, TiDB and more ([databases](docs/databases.md)). |
-| File storage | [Cloudflare R2](https://github.com/coworkinc/plugin-storage-r2) (default), [Backblaze B2](docs/deployment.md#object-storage-r2-backblaze-b2-or-aws-s3), [AWS S3 and S3-compatible services](#file-storage) |
-| Video calls | [Cloudflare Realtime](https://github.com/coworkinc/plugin-calls-cloudflare), [Jitsi Meet](https://github.com/coworkinc/plugin-calls-jitsi) |
+| Send and receive mail | Cloudflare Email, Resend, Amazon SES, SMTP, IMAP |
+| Email extras | Spam filter (default, learns from your mail), read receipts, conversation notes, unified inbox |
+| Databases | Cloudflare D1 (default), PostgreSQL, MySQL, Neon, PlanetScale, Turso / libSQL and PGlite. See [databases](docs/databases.md). |
+| File storage | Cloudflare R2 (default), [Backblaze B2](docs/deployment.md#object-storage-r2-backblaze-b2-or-aws-s3), [AWS S3 and S3-compatible services](#file-storage) |
+| Video calls | Cloudflare Realtime, Jitsi Meet |
 
 </details>
 
-Mailflare supports 34 languages: English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, Nederlands, Polski, Українська, Русский, Türkçe, 中文（简体）, 日本語, 한국어, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, हिन्दी, বাংলা, मराठी, తెలుగు, தமிழ், ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ, සිංහල, Kiswahili, Hausa, plus العربية, اردو and فارسی (right-to-left).
+Gen Workspace supports 34 languages: English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, Nederlands, Polski, Українська, Русский, Türkçe, 中文（简体）, 日本語, 한국어, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, हिन्दी, বাংলা, मराठी, తెలుగు, தமிழ், ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ, සිංහල, Kiswahili, Hausa, plus العربية, اردو and فارسی (right-to-left).
 
 ## File storage
 
-Mail and files are stored in Cloudflare R2 by default. You can use AWS S3 or an S3-compatible service instead, through the [S3 storage plugin](https://github.com/coworkinc/plugin-storage-s3), which is always included:
+Mail and files are stored in Cloudflare R2 by default. You can use AWS S3 or an S3-compatible service instead through the included S3 storage plugin:
 
 <table>
   <tr>
@@ -106,7 +102,7 @@ Mail and files are stored in Cloudflare R2 by default. You can use AWS S3 or an 
 Every service also needs:
 
 ```bash
-COWORKINC_S3_BUCKET=mailflare
+COWORKINC_S3_BUCKET=gen-workspace
 COWORKINC_S3_ACCESS_KEY_ID=your_key_id
 COWORKINC_S3_SECRET_ACCESS_KEY=your_secret_key
 ```
@@ -121,19 +117,19 @@ Changing storage does not move existing files; copy them first. Details: [storag
 You need:
 
 - A Cloudflare account with your domain on it.
-- A Cloudflare API token for `CF_TOKEN` (**required**). [Create it here](https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%225df633d6b41c42bcaf5b4a62b9d14b64%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dc44f27f48ab405392a5f69fe822bd01%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22e4589eb09e63436686cd64252a3aebeb%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22c4df38be41c247b3b4b7702e76eadae0%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%2279b3ec0d10ce4148a8f8bdc0cc5f97f2%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%223030687196b94b638145a3953da2b699%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%224755a26eedb94da69e1066d98aa820be%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22c8fed203ed3043cba015a93ad1616f1f%22%2C%22type%22%3A%22read%22%7D%5D&name=mailflare-runtime) with the permissions already filled in, or add them yourself:
+- A Cloudflare API token for `CF_TOKEN` (**required**). [Create it here](https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%225df633d6b41c42bcaf5b4a62b9d14b64%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dc44f27f48ab405392a5f69fe822bd01%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22e4589eb09e63436686cd64252a3aebeb%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22c4df38be41c247b3b4b7702e76eadae0%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%2279b3ec0d10ce4148a8f8bdc0cc5f97f2%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%223030687196b94b638145a3953da2b699%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%224755a26eedb94da69e1066d98aa820be%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22c8fed203ed3043cba015a93ad1616f1f%22%2C%22type%22%3A%22read%22%7D%5D&name=gen-workspace-runtime) with the permissions already filled in, or add them yourself:
   - All accounts: Email Sending:Edit, DNS Settings:Edit, Email Routing Addresses:Edit
   - All zones: DNS Settings:Edit, Email Routing Rules:Edit, Zone Settings:Edit, DNS:Edit
 
 Steps:
 
-1. Click the button below. Keep the app name `mailflare`, or the app breaks.
+1. Click the button below. Keep the Worker name `mailflare` to match the self-reference used by Cloudflare Email Routing.
 2. Add your `CF_TOKEN` when asked.
 3. Open the app at `/setup` and create your admin account.
 4. Add a domain from the same Cloudflare account.
 5. Create your first mailbox and send it a test message.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/coworkinc/mailflare)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/geniusdynamics/gen-workspace)
 
 Details: [Cloudflare guide](docs/deploy-cloudflare.md). Problems: [troubleshooting](docs/troubleshooting.md).
 
@@ -142,7 +138,7 @@ Details: [Cloudflare guide](docs/deploy-cloudflare.md). Problems: [troubleshooti
 <details>
 <summary><strong>Deploy to Vercel</strong></summary>
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fcoworkinc%2Fmailflare&env=CRON_SECRET&envDescription=See%20docs%2Fdeploy-vercel.md&envLink=https%3A%2F%2Fgithub.com%2Fcoworkinc%2Fmailflare%2Fblob%2Fmain%2Fdocs%2Fdeploy-vercel.md)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fgeniusdynamics%2Fgen-workspace&env=CRON_SECRET&envDescription=See%20docs%2Fdeploy-vercel.md&envLink=https%3A%2F%2Fgithub.com%2Fgeniusdynamics%2Fgen-workspace%2Fblob%2Fmain%2Fdocs%2Fdeploy-vercel.md)
 
 | Need | Options |
 | --- | --- |
@@ -163,12 +159,11 @@ Next: [Vercel guide](docs/deploy-vercel.md).
 Runs as one container on any server, with SQLite and local files.
 
 ```bash
-git clone https://github.com/coworkinc/mailflare && cd mailflare
+git clone https://github.com/geniusdynamics/gen-workspace && cd gen-workspace
 cp .env.docker.example .env.docker
-docker compose up -d --build
 ```
 
-Edit `.env.docker` first to set how mail is received and sent. To skip the build, use the prebuilt image: `docker compose -f docker-compose.image.yml up -d`.
+Edit `.env.docker` to set how mail is received and sent, then run `docker compose up -d --build`. Once a prebuilt release image is available, you can use `docker compose -f docker-compose.image.yml up -d` instead.
 
 Next: [self-hosting guide](docs/deploy-docker.md).
 
@@ -180,7 +175,7 @@ Next: [self-hosting guide](docs/deploy-docker.md).
 Paste this into an AI agent that has terminal access (Claude Code, Codex, Cursor and similar):
 
 ```text
-Install Mailflare for me from https://github.com/coworkinc/mailflare.
+Install Gen Workspace for me from https://github.com/geniusdynamics/gen-workspace.
 
 1. Read README.md and the guides in docs/ first.
 2. Ask me these, one at a time. Offer the default (first option) and let me choose:
@@ -230,7 +225,7 @@ A schema change needs a migration for each database type. See [migrations](docs/
 
 ## Documentation
 
-### Using Mailflare
+### Using Gen Workspace
 
 - [Getting started](docs/usage/getting-started.md)
 - [Writing and sending email](docs/usage/email.md)

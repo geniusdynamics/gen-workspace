@@ -54,19 +54,21 @@ Rules:
 
 **Another storage service.** A storage plugin brings its own: list it in `mailflare.config.json` and set `COWORKINC_STORAGE` to its id (or set the variables it names, if it detects them). The plugin replaces R2. With `COWORKINC_STORAGE` unset, B2 and S3 still win when their variables are set, then a plugin whose variables are set.
 
-**`COWORKINC_STORAGE` picks exactly one storage.** When set, it is used ahead of everything else, `B2_*` and `S3_*` included: `backblaze` (or `b2`), `s3`, `r2`, `files` (self-hosted), `vercel-blob` (Vercel) or a plugin's id. If that storage is not in the build, not set up or not available on this runtime, Mailflare stops with an error that names it. It never uses another one. The older name `MAILFLARE_STORAGE` still works; `COWORKINC_STORAGE` wins when both are set. `GET /api/v1/storage` reports the active storage. `GET /api/v1/storage` shows which one is active. See [Releasing a plugin](releasing-a-plugin.md#a-mail-service-a-database-or-file-storage).
+**`COWORKINC_STORAGE` picks exactly one storage.** When set, it is used ahead of everything else, `B2_*` and `S3_*` included: `backblaze` (or `b2`), `s3`, `r2`, `files` (self-hosted), `vercel-blob` (Vercel) or a plugin's id. If that storage is not in the build, not set up or not available on this runtime, Gen Workspace stops with an error that names it. It never uses another one. The older name `MAILFLARE_STORAGE` still works; `COWORKINC_STORAGE` wins when both are set. `GET /api/v1/storage` reports the active storage. `GET /api/v1/storage` shows which one is active. See [Releasing a plugin](releasing-a-plugin.md#a-mail-service-a-database-or-file-storage).
 
 Test storage with `POST /api/v1/storage` (admin key with the `storage` scope) or the `manage_storage` MCP tool with `action: "test"`. It writes, reads and deletes a small object.
 
-## Updating Mailflare
+<a id="updating-mailflare"></a>
 
-1. Select **Update Mailflare** in the admin dashboard.
+## Updating Gen Workspace
+
+1. Select **Update Gen Workspace** in the admin dashboard.
 2. Wait for the GitHub Action, then for the Cloudflare deployment. The new version is live only after Cloudflare finishes.
 3. Open or refresh **Admin settings**. If migrations are pending, select **Update database**.
 
-> **Warning:** An update replaces the whole tracked file tree of your installation branch. Your own code changes and extra committed files are removed. Repository variables, secrets and other GitHub or Cloudflare settings stay.
+> **Warning:** An update replaces the whole tracked file tree of your installation branch except its `mailflare.config.json`. Your own code changes and extra committed files are removed. Repository variables, secrets and other GitHub or Cloudflare settings stay.
 
-The button runs `.github/workflows/deploy-update.yml` in your repository. It commits the latest published release (or, on the commit channel, the offered commit) and pushes it. Cloudflare's Git integration then deploys it. An older workflow without a `target` input runs once without it, which installs the new workflow.
+The button runs `.github/workflows/deploy-update.yml` in your installation repository. It commits the latest published release (or, on the commit channel, the offered commit) and pushes it. Cloudflare's Git integration then deploys it. The release channel needs a published Gen Workspace release.
 
 ### Set up the update button
 
@@ -83,14 +85,14 @@ The button runs `.github/workflows/deploy-update.yml` in your repository. It com
    | Location | Name | Type | Value |
    | --- | --- | --- | --- |
    | Cloudflare Worker | `GITHUB_UPDATE_TOKEN` | Secret | The token |
-   | Cloudflare Worker | `GITHUB_UPDATE_REPO` | Variable | Your repository, `owner/repository` |
+   | Cloudflare Worker | `GITHUB_UPDATE_REPO` | Variable | Your installation repository, `owner/repository` |
    | Cloudflare Worker | `GITHUB_UPDATE_REF` | Variable, optional | Branch to update; default branch if unset |
    | GitHub → Actions | `MAILFLARE_UPDATE_TOKEN` | Secret | The same token |
-   | GitHub → Actions | `UPDATE_SOURCE_REPOSITORY` | Variable, optional | Upstream; default `coworkinc/mailflare` |
+   | GitHub → Actions | `UPDATE_SOURCE_REPOSITORY` | Variable, optional | Source repository; defaults to `geniusdynamics/gen-workspace`. Clear any old value that points elsewhere unless you intend to update from that source. |
 
-3. Check that `.github/workflows/deploy-update.yml` exists on the branch. If it is missing or older, copy the [current workflow](https://github.com/coworkinc/mailflare/blob/main/.github/workflows/deploy-update.yml) once by hand. A workflow cannot install itself.
+3. Check that `.github/workflows/deploy-update.yml` exists on the branch. If it is missing or older, copy the [current workflow](https://github.com/geniusdynamics/gen-workspace/blob/main/.github/workflows/deploy-update.yml) once by hand. The source repository does not run installation update jobs.
 
-4. Installing, updating and removing plugins (Admin → System) uses a second workflow, `.github/workflows/plugin-update.yml`, with the same token and variables. It arrives with a Mailflare update, so an installation made before it exists must **update Mailflare once**; until then the screen says so. The workflow needs the same `MAILFLARE_UPDATE_TOKEN` secret (Contents: read and write on this repository).
+4. Installing, updating and removing plugins (Admin → System) uses a second workflow, `.github/workflows/plugin-update.yml`, with the same token and variables. It arrives with a Gen Workspace update, so an installation made before it exists must **update Gen Workspace once**; until then the screen says so. The workflow needs the same `MAILFLARE_UPDATE_TOKEN` secret (Contents: read and write on this repository).
 
 ### Database migrations
 
@@ -109,7 +111,7 @@ Deploying and migrating are separate steps.
 
 ## Branding license
 
-Apply all migrations, then activate a Pro or Team key under **Admin → Licenses**. Mailflare sends the key to Paymug and stores only a one-way hash and the activation state.
+Apply all migrations, then activate a Pro or Team key under **Admin → Licenses**. Gen Workspace sends the key to Paymug and stores only a one-way hash and the activation state.
 
 ## Related
 

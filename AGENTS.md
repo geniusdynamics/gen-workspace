@@ -1,6 +1,6 @@
 # Repository agent instructions
 
-## Protect the Mailflare config file
+## Protect the installation's plugin config file
 
 `mailflare.config.json` is an installation's own config, not in Git here (the default is `DEFAULT_CONFIG` in `scripts/resolve-plugins-utils.mjs`; a file, when present, replaces it). Treat it as read-only in every agent task, including plugin installs, version bumps, and release work.
 
@@ -32,7 +32,7 @@ Every change must keep existing installs, data and released plugins working, unl
 
 ## Database schema changes: update every dialect
 
-Mailflare runs on SQLite/D1, PostgreSQL and MySQL from one schema file. Any change to `src/db/schema/index.ts` (table, column, index, default) **must ship a migration for all three dialects in the same change**:
+Gen Workspace runs on SQLite/D1, PostgreSQL and MySQL from one schema file. Any change to `src/db/schema/index.ts` (table, column, index, default) **must ship a migration for all three dialects in the same change**:
 
 1. `npm run db:generate` → `drizzle/migrations/` (SQLite/D1)
 2. `npm run db:generate:pg` → `drizzle/migrations-pg/` (PostgreSQL)

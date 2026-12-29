@@ -1,5 +1,7 @@
 # Sheets
 
+This upstream Mailflare proposal is preserved as a historical reference for Gen Workspace.
+
 Product and implementation plan for `coworkinc/sheets` · December 18, 2026 · Proposed
 
 Sheets is a collaborative spreadsheet app for Mailflare. Start with a blank grid, a file, or a conversation. Use AI to turn messages into rows, write formulas, explain changes, and prepare replies. Every result should be something people can inspect and keep editing with ordinary spreadsheet tools.

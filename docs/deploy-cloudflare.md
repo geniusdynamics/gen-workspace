@@ -1,6 +1,6 @@
-# Deploying Mailflare to Cloudflare
+# Deploying Gen Workspace to Cloudflare
 
-Deploy Mailflare to Cloudflare Workers, then connect your domain. For other platforms, see [Docker](deploy-docker.md) or [Vercel](deploy-vercel.md).
+Deploy Gen Workspace to Cloudflare Workers, then connect your domain. For other platforms, see [Docker](deploy-docker.md) or [Vercel](deploy-vercel.md).
 
 ## Prerequisites
 
@@ -11,9 +11,9 @@ Deploy Mailflare to Cloudflare Workers, then connect your domain. For other plat
 
 ### 1. Create `CF_TOKEN`
 
-`CF_TOKEN` is a scoped Cloudflare API token that Mailflare uses while it runs.
+`CF_TOKEN` is a scoped Cloudflare API token that Gen Workspace uses while it runs.
 
-Quickest way: [create the token with the permissions already filled in](https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%225df633d6b41c42bcaf5b4a62b9d14b64%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dc44f27f48ab405392a5f69fe822bd01%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22e4589eb09e63436686cd64252a3aebeb%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22c4df38be41c247b3b4b7702e76eadae0%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%2279b3ec0d10ce4148a8f8bdc0cc5f97f2%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%223030687196b94b638145a3953da2b699%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%224755a26eedb94da69e1066d98aa820be%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22c8fed203ed3043cba015a93ad1616f1f%22%2C%22type%22%3A%22read%22%7D%5D&name=mailflare-runtime), then pick the domains it covers. Or follow the manual steps:
+Quickest way: [create the token with the permissions already filled in](https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%225df633d6b41c42bcaf5b4a62b9d14b64%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dc44f27f48ab405392a5f69fe822bd01%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22e4589eb09e63436686cd64252a3aebeb%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22c4df38be41c247b3b4b7702e76eadae0%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%2279b3ec0d10ce4148a8f8bdc0cc5f97f2%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%223030687196b94b638145a3953da2b699%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%224755a26eedb94da69e1066d98aa820be%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22c8fed203ed3043cba015a93ad1616f1f%22%2C%22type%22%3A%22read%22%7D%5D&name=gen-workspace-runtime), then pick the domains it covers. Or follow the manual steps:
 
 1. In Cloudflare, open **Manage Account → Account API Tokens** and create a token.
 2. In the policy, select **Specified Domains** and pick every domain you plan to connect.
@@ -38,7 +38,7 @@ Copy the token secret only. Do not add `Bearer` and do not use the token ID. The
 
 1. Click the button and sign in if asked.
 
-   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/coworkinc/mailflare)
+   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/geniusdynamics/gen-workspace)
 
 2. Choose the account that owns your domain.
 3. Set the app name to exactly `mailflare`. **Do not rename it.**
@@ -50,13 +50,13 @@ Copy the token secret only. Do not add `Bearer` and do not use the token ID. The
 To use another database than D1, first set `DATABASE_URL` (and `DATABASE_DRIVER` if it cannot be guessed) as a Worker variable or secret (see [databases](databases.md)).
 
 1. Open your Worker URL. Go to `/setup` if you are not redirected.
-2. Let Mailflare check the configuration and initialize the empty database.
+2. Let Gen Workspace check the configuration and initialize the empty database.
 3. Create the first admin account.
 
 ### 4. Connect your domain
 
 1. Enter your domain.
-2. Wait while Mailflare enables Email Routing and writes the routing and sending DNS records.
+2. Wait while Gen Workspace enables Email Routing and writes the routing and sending DNS records.
 3. Choose the address of your first mailbox and finish.
 4. Send a test message to the new address and check the inbox.
 
@@ -68,7 +68,7 @@ Open **Admin → Domains → New domain**, enter the hostname and choose the rec
 
 | Service | What happens |
 | --- | --- |
-| Cloudflare | Mailflare configures Email Routing and Email Sending |
+| Cloudflare | Gen Workspace configures Email Routing and Email Sending |
 | Resend or Amazon SES | Add the credentials, then run setup on the domain page ([providers](providers.md)) |
 
 Every domain still needs `CF_TOKEN`, because Cloudflare manages its DNS. For Resend or SES **receiving**, first set `APP_URL` to the app's public HTTPS address.
@@ -85,7 +85,7 @@ Paste the prompt below into an agent with terminal access. Give it your account 
 See Cloudflare's [token permissions](https://developers.cloudflare.com/fundamentals/api/reference/permissions/) and [Workers roles](https://developers.cloudflare.com/workers/authorization/workers/).
 
 ```text
-Install Mailflare from https://github.com/coworkinc/mailflare in my Cloudflare account.
+Install Gen Workspace from https://github.com/geniusdynamics/gen-workspace in my Cloudflare account.
 Ask me for my Cloudflare account ID, a scoped deployment API token, and a separate
 runtime CF_TOKEN through a secret input. Never print, commit, or place either token
 in a command argument or a tracked file. Use the deployment token only for Wrangler
@@ -138,7 +138,7 @@ Optional sign-in through your own OpenID Connect provider. Set the `COWORKINC_OI
 
 ## Database backups
 
-Mailflare exports database records as JSON into the storage bucket. Choose the schedule under **Admin → Backups**. A cron trigger runs daily at 02:00 UTC. You can also start a backup there by hand.
+Gen Workspace exports database records as JSON into the storage bucket. Choose the schedule under **Admin → Backups**. A cron trigger runs daily at 02:00 UTC. You can also start a backup there by hand.
 
 - Redeploy with `npm run deploy` when the cron trigger is added or changed.
 - Upgrading an old installation? After the cron trigger works, you can remove the old Workflow. This deletes its run history, not your backup files or backup list.

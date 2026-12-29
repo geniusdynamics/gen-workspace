@@ -1,5 +1,7 @@
 # Mailflare apps as plugins
 
+This upstream Mailflare plan is preserved as a historical reference for Gen Workspace.
+
 Plan for the `plugin-impl` branch. The five existing app-menu entries become first-party app plugins. An installation with all five should feel like today's Mailflare. Calls is a sixth app and the first new provider of a service another app can request.
 
 **Status (2026-12-11):** steps 1a to 5 of the [migration sequence](#migration-sequence) are built and committed (`fa31a591`); Email (step 6) is packaged but core still reads its tables. What is left is in [Plan to finish](#plan-to-finish): Stage A (ship this branch), Stage B (backup and restore), Stage C (plugins released on their own). The implementation log is [PLUGINS-IMPL.md](PLUGINS-IMPL.md).

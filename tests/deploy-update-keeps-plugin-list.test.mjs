@@ -19,6 +19,11 @@ const script = workflow.slice(workflow.indexOf("run: |\n", stepStart) + "run: |\
 const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.test", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.test" };
 const git = (cwd, ...args) => execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
 
+test("the update workflow defaults to the Gen Workspace source and only runs in installations", () => {
+	assert.ok(workflow.includes("vars.UPDATE_SOURCE_REPOSITORY || 'geniusdynamics/gen-workspace'"));
+	assert.ok(workflow.includes("if: github.repository != 'geniusdynamics/gen-workspace'"));
+});
+
 function scenario({ withList, dropped = false }) {
 	const base = mkdtempSync(join(scratch, "case-"));
 	const upstream = join(base, "upstream");
@@ -56,7 +61,7 @@ test("an update replaces the tree but keeps the installation's plugin list and t
 	assert.equal(readFileSync(join(install, "app.txt"), "utf8"), "v2");
 	assert.equal(readFileSync(join(install, "mailflare.config.json"), "utf8"), list);
 	assert.match(git(install, "ls-files"), /mailflare\.config\.json/);
-	assert.match(git(install, "log", "-1", "--format=%s"), /^Update Mailflare from/);
+	assert.match(git(install, "log", "-1", "--format=%s"), /^Update Gen Workspace from/);
 });
 
 test("a second update to the same target changes nothing and makes no commit, so no extra build starts", () => {

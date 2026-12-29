@@ -1,5 +1,7 @@
 # Plugin system plan
 
+This upstream Mailflare plan is preserved as a historical reference for Gen Workspace.
+
 Status: **plan; Phase 0 in progress** (drafted 2026-11-30). Progress: [PLUGINS-IMPL.md](PLUGINS-IMPL.md).
 
 Goal: move optional features and connectors out of the core build. A plugin is included in a deployment only when the installation's plugin list names it, so unused code never reaches the Worker, Node or Vercel bundle. Plugins must never be able to interfere with core guarantees such as licensing, auth and access control.

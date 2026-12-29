@@ -1,5 +1,7 @@
 # OpenNext → vinext migration check
 
+This report records an upstream Mailflare check before the Gen Workspace fork.
+
 Checked 28 September 2026 against PR #52 (`26923a4`). The OpenNext comparison checkout was local `main` (`92134bb`); the PR and `main` share base `20a941b`. No production deployment was made.
 
 ## Conclusion

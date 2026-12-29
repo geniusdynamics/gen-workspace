@@ -1,10 +1,10 @@
 # Test, verify, screenshot, README
 
-Run all of this from the Mailflare folder. Finish the tests and try the plugin, then document it. Include screenshots when the plugin has a user-facing interface.
+Run all of this from the Gen Workspace folder. Finish the tests and try the plugin, then document it. Include screenshots when the plugin has a user-facing interface.
 
 ## 1. Tests
 
-Tests are `node:test` files in the package's `tests/`. Put logic you want to test in plain files next to `index.ts` (for example `src/rules.ts`) so a test can import it without the rest of Mailflare.
+Tests are `node:test` files in the package's `tests/`. Put logic you want to test in plain files next to `index.ts` (for example `src/rules.ts`) so a test can import it without the rest of Gen Workspace.
 
 Test what can go wrong, not the wiring:
 
@@ -92,8 +92,8 @@ For apps, put screenshots in rows of up to four images. When there are more than
 
 Under **Install**, give both paths in this order.
 
-1. **Install as the only app.** Show how to deploy a fresh Mailflare Core instance from source with a complete `mailflare.config.json` example. Pin the app and its required plugins, include the connectors the deployment needs (including a mail sender), and set `entry` to the app's id. Give the compatible Mailflare version, build and setup steps, and the URL to open. For Docker, clear `MAILFLARE_PLUGINS_PRESET` when building so the image follows the app's plugin list. See `extensions/plugin-sheets/README.md` for an example.
-2. **Add to an existing Mailflare installation.** Show the exact versioned entry to add and how to rebuild or redeploy and open the app. Keep the existing apps and landing page. If the current list is empty or missing, tell the reader to list the plugins they already use before adding the new entry.
+1. **Install as the only app.** Show how to deploy a fresh Gen Workspace Core instance from source with a complete `mailflare.config.json` example. Pin the app and its required plugins, include the connectors the deployment needs (including a mail sender), and set `entry` to the app's id. Give the compatible Gen Workspace version, build and setup steps, and the URL to open. For Docker, clear `MAILFLARE_PLUGINS_PRESET` when building so the image follows the app's plugin list. See `extensions/plugin-sheets/README.md` for an example.
+2. **Add to an existing Gen Workspace installation.** Show the exact versioned entry to add and how to rebuild or redeploy and open the app. Keep the existing apps and landing page. If the current list is empty or missing, tell the reader to list the plugins they already use before adding the new entry.
 
 ### Feature plugin template
 
@@ -104,17 +104,17 @@ Fill in the GitHub owner, extension id, and release version. Read the owner with
 
 [![Version](https://img.shields.io/github/v/release/<owner>/coworkinc-<id>)](https://github.com/<owner>/coworkinc-<id>/releases)
 
-Posts the sender and subject of each new message to your chat channel. A plugin for [Mailflare](https://github.com/coworkinc/mailflare).
+Posts the sender and subject of each new message to your chat channel. A plugin for [Gen Workspace](https://github.com/geniusdynamics/gen-workspace).
 
 ## Install
 
-1. In your Mailflare's `mailflare.config.json`, add this line inside `plugins`:
+1. In your Gen Workspace's `mailflare.config.json`, add this line inside `plugins`:
 
    ```json
    "<owner>/coworkinc-<id>": "<version>"
    ```
 
-2. Rebuild or redeploy Mailflare. The build downloads the plugin.
+2. Rebuild or redeploy Gen Workspace. The build downloads the plugin.
 3. Set what it needs (table below), then check Admin → System for anything missing.
 
 | Setting | What it is |

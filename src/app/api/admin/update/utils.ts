@@ -2,6 +2,7 @@ import { recordAccessDenied } from "@/lib/activity/record";
 import { NextResponse } from "next/server";
 import { assertPrimaryAdmin } from "@/lib/auth/admin";
 import { requireUser } from "@/lib/auth/cookies";
+import { PROJECT_REPOSITORY } from "@/lib/branding/defaults";
 import { getEnv } from "@/lib/cloudflare";
 import { isNodeRuntime } from "@/lib/runtime";
 import type {
@@ -19,7 +20,7 @@ import packageMetadata from "../../../../../package.json";
 const GITHUB_API_URL = "https://api.github.com";
 const GITHUB_API_VERSION = "2026-03-10";
 const UPDATE_WORKFLOW = "deploy-update.yml";
-const UPDATE_SOURCE_REPOSITORY = "coworkinc/mailflare";
+const UPDATE_SOURCE_REPOSITORY = PROJECT_REPOSITORY;
 
 export async function authorizeAdminRequest(request: Request) {
   const env = getEnv();
@@ -58,6 +59,10 @@ function getDispatchConfig(env: CloudflareEnv): UpdateDispatchConfig {
     throw new Error(
       "GITHUB_UPDATE_REPO must be configured as owner/repository",
     );
+  }
+
+  if (repository.toLowerCase() === UPDATE_SOURCE_REPOSITORY) {
+    throw new Error("GITHUB_UPDATE_REPO must point to your installation repository");
   }
 
   return { token, repository, ref: ref || undefined };

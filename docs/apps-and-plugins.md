@@ -1,10 +1,10 @@
 # Apps and plugins
 
-Mailflare is made of **apps** (Email, Calendar, Booking, Drive, Contacts, Calls) and **plugins** (mail providers, database and storage drivers, read receipts). An administrator can switch an app off without breaking the others. Each lives in its own repository (`coworkinc/plugin-<id>`) and is downloaded when Mailflare is built; see [Releasing a plugin](releasing-a-plugin.md).
+Gen Workspace is made of **apps** (Email, Calendar, Booking, Drive, Contacts, Calls) and **plugins** (mail providers, database and storage drivers, read receipts). An administrator can switch an app off without breaking the others. Each lives in its own repository (`coworkinc/plugin-<id>`) and is downloaded when Gen Workspace is built; see [Releasing a plugin](releasing-a-plugin.md).
 
 ## Your own app
 
-Any app works by being listed in `mailflare.config.json` and built again. It brings its own name, icon and address in its `package.json`; the menu, the page and its API are made from that, with nothing added inside Mailflare. How to write one: [Releasing a plugin](releasing-a-plugin.md#an-app-with-its-own-page-and-menu-entry).
+Any app works by being listed in `mailflare.config.json` and built again. It brings its own name, icon and address in its `package.json`; the menu, the page and its API are made from that, with nothing added inside Gen Workspace. How to write one: [Releasing a plugin](releasing-a-plugin.md#an-app-with-its-own-page-and-menu-entry).
 
 ## Admin → System
 
@@ -24,7 +24,7 @@ Removing an app takes it out of `mailflare.config.json`. An app with data asks w
 
 ## Admin → System
 
-Lists every app and plugin with its version, whether it fits this Mailflare, whether an update exists, and the checks it runs (what is missing and how to fix it). A release of an app that wants an address another app or Mailflare already uses shows as "does not fit", with the address named.
+Lists every app and plugin with its version, whether it fits this Gen Workspace, whether an update exists, and the checks it runs (what is missing and how to fix it). A release of an app that wants an address another app or Gen Workspace already uses shows as "does not fit", with the address named.
 
 ## Settings belong to apps
 

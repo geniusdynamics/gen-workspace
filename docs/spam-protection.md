@@ -1,6 +1,6 @@
 # Spam protection
 
-Mailflare scores incoming mail and moves likely spam to the Spam folder. It is on by default.
+Gen Workspace scores incoming mail and moves likely spam to the Spam folder. It is on by default.
 
 ## Control the filter
 

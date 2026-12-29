@@ -1,13 +1,13 @@
 ---
 name: manage
-description: Set up and manage the person's own running Mailflare - first setup, domains, mailboxes, accounts, plugins on or off, storage, backups. Use when someone wants help running or changing their Mailflare installation, not its source code.
+description: Set up and manage the person's own running Gen Workspace - first setup, domains, mailboxes, accounts, plugins on or off, storage, backups. Use when someone wants help running or changing their Gen Workspace installation, not its source code.
 ---
 
-# Manage a running Mailflare
+# Manage a running Gen Workspace
 
-The person has a Mailflare online. You help them set it up and run it. You never change Mailflare's source code here.
+The person has a Gen Workspace online. You help them set it up and run it. You never change Gen Workspace's source code here.
 
-Docs: `docs/usage/getting-started.md`, `docs/usage/admin-users.md`, `docs/usage/admin-backups.md`, `docs/api.md`, `docs/email-assistant-and-mcp.md`. Read the one you need, from the Mailflare folder or `https://github.com/coworkinc/mailflare/tree/main/docs`.
+Docs: `docs/usage/getting-started.md`, `docs/usage/admin-users.md`, `docs/usage/admin-backups.md`, `docs/api.md`, `docs/email-assistant-and-mcp.md`. Read the one you need, from the Gen Workspace folder or `https://github.com/geniusdynamics/gen-workspace/tree/main/docs`.
 
 ## How to talk
 

@@ -2,7 +2,7 @@
 
 Keep addresses for each mailbox. Contacts appear as suggestions when you write.
 
-Mailflare adds contacts automatically when you send or receive mail.
+Gen Workspace adds contacts automatically when you send or receive mail.
 
 ## Add a contact
 

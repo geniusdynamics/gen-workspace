@@ -1,6 +1,6 @@
 # Mail service, database, file storage
 
-Each is a plugin that Mailflare finds by itself. Nothing in Mailflare's own files changes: the person lists it in `mailflare.config.json` and it works.
+Each is a plugin that Gen Workspace finds by itself. Nothing in Gen Workspace's own files changes: the person lists it in `mailflare.config.json` and it works.
 
 Read the SDK types first, they are the truth: `src/plugins/sdk/mail-types.d.ts`, `src/plugins/sdk/types.d.ts` (database), `src/plugins/sdk/platform-types.d.ts` (storage). Use the service's current official docs for addresses, limits and signatures.
 
@@ -64,7 +64,7 @@ What shows up by itself:
 
 - The service is in both provider lists on the Domains page, with its name and description, plus a "Set up" button and a check line (from `check`, else from `configure` or `presence`).
 - `/api/inbound/example` and `/api/provider-events/example` reach `routes.inbound` and `routes.events`.
-- Settings go in environment variables only (`env`). A plugin cannot add columns to Mailflare's tables.
+- Settings go in environment variables only (`env`). A plugin cannot add columns to Gen Workspace's tables.
 - Left out on purpose: `sends: false` for receive-only, `receives: false` for send-only, `dns: false` when receiving does not touch DNS (core then skips the MX conflict check).
 - Ask for the service's own docs on webhook signatures. Never accept an unsigned inbound call.
 
@@ -109,7 +109,7 @@ export default defineDatabaseDriver({
 Example: `extensions/plugin-storage-r2`.
 
 - `kind` is `provider`. `exports` has `"./platform": "./src/platform.ts"`.
-- `open(env)` returns an object with the R2 bucket calls Mailflare uses: `get` (with `range`), `head`, `put`, `delete` (one key or several), `list` (`prefix`, `cursor`, `limit`), and the multipart calls. `src/lib/storage/b2-bucket.ts` is the smallest full example: copy its shape.
+- `open(env)` returns an object with the R2 bucket calls Gen Workspace uses: `get` (with `range`), `head`, `put`, `delete` (one key or several), `list` (`prefix`, `cursor`, `limit`), and the multipart calls. `src/lib/storage/b2-bucket.ts` is the smallest full example: copy its shape.
 
 `src/platform.ts`:
 
@@ -125,6 +125,6 @@ export default defineStorageConnector({
 });
 ```
 
-- `COWORKINC_STORAGE=example` makes it the only storage used, ahead of everything (`B2_*` and `S3_*` included). If it is not set up, Mailflare stops with an error that names it; it never falls back.
+- `COWORKINC_STORAGE=example` makes it the only storage used, ahead of everything (`B2_*` and `S3_*` included). If it is not set up, Gen Workspace stops with an error that names it; it never falls back.
 - With `COWORKINC_STORAGE` unset, it is used when `configured(env)` is true, but Backblaze B2 and AWS S3 (`B2_*`, `S3_*`) come first.
 - Test it with `POST /api/v1/storage` (admin key with scope `storage`): it writes, reads and deletes a small object.

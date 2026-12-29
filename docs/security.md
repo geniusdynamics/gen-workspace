@@ -1,10 +1,10 @@
 # Security notes
 
-How Mailflare handles attachments, sender checks, webhooks, forwarding and app passwords. For admins who assess or operate an installation.
+How Gen Workspace handles attachments, sender checks, webhooks, forwarding and app passwords. For admins who assess or operate an installation.
 
 ## Attachments
 
-**Mailflare has no antivirus.** It blocks one-click downloads of files that are risky by design:
+**Gen Workspace has no antivirus.** It blocks one-click downloads of files that are risky by design:
 
 - SES and Resend mail flagged as infected is dropped.
 - Files are judged by name and type: programs, scripts, macro-enabled Office files, double extensions (`invoice.pdf.exe`), hidden text-direction characters, and files that can hide others (HTML, SVG, disk images, archives).
@@ -25,7 +25,7 @@ Public share links stop working when the message goes to Trash or Spam, or the m
 | --- | --- |
 | Cloudflare | The `Authentication-Results` header written by `mx.cloudflare.net`. Any failure beats a pass. |
 | SES and Resend | The provider's verdicts |
-| Self-hosted SMTP | Mailflare checks them itself. If DNS takes over 10 seconds, there is no result and mail is delivered. |
+| Self-hosted SMTP | Gen Workspace checks them itself. If DNS takes over 10 seconds, there is no result and mail is delivered. |
 
 The SMTP listener never trusts authentication or `Received` headers written by the sender. It refuses unmanaged domains before accepting the message.
 

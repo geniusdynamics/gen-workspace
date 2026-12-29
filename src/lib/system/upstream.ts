@@ -1,4 +1,5 @@
 import { dependencyMap } from "../../../scripts/resolve-plugins-utils.mjs";
+import { PROJECT_REPOSITORY } from "@/lib/branding/defaults";
 import type { CatalogPlugin } from "@/lib/plugins/list-types";
 import { fetchPluginIndex } from "@/lib/plugins/plugin-index";
 import { indexEntry } from "@/lib/plugins/plugin-index-utils";
@@ -9,7 +10,7 @@ import { keepLastGood, type UpstreamItem } from "./versions";
 const API = "https://api.github.com";
 const RAW = "https://raw.githubusercontent.com";
 /** The repository of the system itself, and of every package that has no repository of its own. */
-const SYSTEM_REPOSITORY = "coworkinc/mailflare";
+const SYSTEM_REPOSITORY = PROJECT_REPOSITORY;
 const TIMEOUT_MS = 8000;
 
 export type UpstreamSnapshot = { checkedAt: string; systemVersion: string | null; items: UpstreamItem[] };

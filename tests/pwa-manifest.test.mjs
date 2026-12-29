@@ -36,6 +36,9 @@ test("manifest has a maskable icon entry that exists in public/", async () => {
 
 test("manifest keeps the existing any-purpose icons", async () => {
 	const manifest = await loadManifest();
+	assert.equal(manifest.name, "Gen Workspace");
+	assert.equal(manifest.short_name, "Gen Workspace");
+	assert.equal(manifest.id, "/");
 	const anyIcons = manifest.icons.filter((icon) => !icon.purpose || icon.purpose === "any");
 	assert.deepEqual(anyIcons.map((icon) => icon.src), ["/icon-192.png", "/icon-512.png"]);
 });

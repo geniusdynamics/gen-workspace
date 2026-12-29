@@ -1,6 +1,6 @@
 # Build a plugin
 
-Paths are relative to the Mailflare folder. The types in `src/plugins/sdk/` (`types.d.ts`, `ui-types.d.ts`) are the full contract.
+Paths are relative to the Gen Workspace folder. The types in `src/plugins/sdk/` (`types.d.ts`, `ui-types.d.ts`) are the full contract.
 
 Good examples to read in `extensions/`:
 
@@ -42,7 +42,7 @@ Good examples to read in `extensions/`:
 ```
 
 - `kind` is `feature` for a plugin, `provider` for a video service, `app` for an app with its own page.
-- `mailflare` is `>=` the version in Mailflare's `package.json`. `sdk` is `^` the version in `src/plugins/sdk/package.json`.
+- `mailflare` is `>=` the version in Gen Workspace's `package.json`. `sdk` is `^` the version in `src/plugins/sdk/package.json`.
 - `name` and `description` show in Admin → Plugins: write them for people.
 - Leave out `"./ui"` if there is no screen part.
 - Other libraries go in `dependencies`; `react`, `next`, `zod` go in `peerDependencies` as `"*"`.
@@ -82,7 +82,7 @@ Small data (a choice per person, a few hundred records) goes in `storage`. Do no
 
 ## Environment variables
 
-Check Mailflare and the extension for a setting that already serves the same purpose. Reuse its exact name and existing setup. For example, use Mailflare's secret settings with the installation's existing encryption key instead of asking for a new key. Add a variable only if there is no suitable one or the person specifically asks for one. Give every new variable a `COWORKINC_` prefix.
+Check Gen Workspace and the extension for a setting that already serves the same purpose. Reuse its exact name and existing setup. For example, use Gen Workspace's secret settings with the installation's existing encryption key instead of asking for a new key. Add a variable only if there is no suitable one or the person specifically asks for one. Give every new variable a `COWORKINC_` prefix.
 
 ## React to something (hooks)
 
@@ -136,8 +136,8 @@ export default definePlugin({
 
 ## Plugin UI
 
-- Before building or editing UI, read the target screen and the nearest similar screens in the app. Match their layout, navigation, control placement, and interactions. For a new app, use the closest comparable Mailflare screen.
-- Read `src/design-system/DESIGN_SYSTEM.md` before adding a component. Use Mailflare's design-system components and tokens for the UI you add or edit. Import components from `@mailflare/plugin-sdk/ui` or the app's existing `@mailflare/plugin-sdk/host/design-system` entry point.
+- Before building or editing UI, read the target screen and the nearest similar screens in the app. Match their layout, navigation, control placement, and interactions. For a new app, use the closest comparable Gen Workspace screen.
+- Read `src/design-system/DESIGN_SYSTEM.md` before adding a component. Use Gen Workspace's design-system components and tokens for the UI you add or edit. Import components from `@mailflare/plugin-sdk/ui` or the app's existing `@mailflare/plugin-sdk/host/design-system` entry point.
 - Replace raw controls in the UI you touch with the matching design-system components. No raw `<button>`, `<input>`, `<select>`, `<textarea>`, or hardcoded colours.
 
 ## Show something (screen slots)
@@ -206,7 +206,7 @@ Add `registers: { tools: async () => [...] }` to `definePlugin`. Read `ToolEntry
 
 ## An app with its own page
 
-Use this when they want their own page and an entry in the app menu. It is a plugin with `kind: "app"`. Nothing inside Mailflare changes: it appears from its own `package.json` and the list.
+Use this when they want their own page and an entry in the app menu. It is a plugin with `kind: "app"`. Nothing inside Gen Workspace changes: it appears from its own `package.json` and the list.
 
 In `package.json`:
 
@@ -239,9 +239,9 @@ In `package.json`:
 ```
 
 - `name` is what the menu and the tab title show. Put the icon at `icon.png` in the package (or give `app.icon`).
-- `href` is the address. The app owns it and everything below it. Pick a plain word of its own. The build refuses an address Mailflare already uses (`/login`, `/settings`, `/admin`, `/api`, …) or another app has taken, and says which.
+- `href` is the address. The app owns it and everything below it. Pick a plain word of its own. The build refuses an address Gen Workspace already uses (`/login`, `/settings`, `/admin`, `/api`, …) or another app has taken, and says which.
 - `exports["./pages"]` and `["./routes"]` are only needed if it has screens or its own API. `src/index.ts` is as above, with `definePlugin`.
-- `isolated: true` means it may only import the plugin SDK. For Mailflare's parts (the sign-in check, the header, buttons) use `@mailflare/plugin-sdk/host/<path>`, as `extensions/plugin-app-launcher` does. The list of what exists is `src/plugins/sdk/host-surface.json`.
+- `isolated: true` means it may only import the plugin SDK. For Gen Workspace's parts (the sign-in check, the header, buttons) use `@mailflare/plugin-sdk/host/<path>`, as `extensions/plugin-app-launcher` does. The list of what exists is `src/plugins/sdk/host-surface.json`.
 
 `src/pages.tsx` starts with `"use client"`. It maps an address to a screen. The key is the address without its first slash:
 
@@ -273,7 +273,7 @@ export default { "notes-api/items": items };
 
 `routes/items.ts` exports `GET`, `POST` … as normal handlers. Each one checks who is asking itself: `requireSessionUser(getEnv(), request)` (from `@mailflare/plugin-sdk/host/lib/api/auth` and `…/host/lib/cloudflare`) answers 401 when nobody is signed in. Limit every read to that account. A switched-off app answers 404 for you.
 
-Look at `extensions/plugin-app-launcher` (a screen and a layout, no data) and `extensions/plugin-app-drive` (screens and API). An app that keeps data in its own tables, or reacts to Mailflare events, needs more: read `docs/releasing-a-plugin.md` and `CLAUDE.md` ("Apps are plugins") first, and say what you could not test.
+Look at `extensions/plugin-app-launcher` (a screen and a layout, no data) and `extensions/plugin-app-drive` (screens and API). An app that keeps data in its own tables, or reacts to Gen Workspace events, needs more: read `docs/releasing-a-plugin.md` and `CLAUDE.md` ("Apps are plugins") first, and say what you could not test.
 
 ## Say what is missing
 
@@ -281,7 +281,7 @@ When it needs settings, add `registers: { "setup.checks": [...] }`. Admin → Sy
 
 ## Safety
 
-Plugins run inside Mailflare, next to private mail.
+Plugins run inside Gen Workspace, next to private mail.
 
 - **Who is asking.** In a route use `ctx.messages.getForUser(user.id, id)`. It applies mailbox access and draft privacy. `ctx.messages.get` does not.
 - **Public routes.** Use tokens nobody can guess, verify webhook signatures, limit body size, and answer a wrong token like a missing one.

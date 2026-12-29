@@ -1,6 +1,6 @@
-# Self-hosting Mailflare (Docker)
+# Self-hosting Gen Workspace (Docker)
 
-Run Mailflare as one container on your own server instead of Cloudflare Workers. The container includes the database (SQLite), file storage, job queue, real-time updates, backups and an SMTP listener.
+Run Gen Workspace as one container on your own server instead of Cloudflare Workers. The container includes the database (SQLite), file storage, job queue, real-time updates, backups and an SMTP listener.
 
 ## Prerequisites
 
@@ -10,7 +10,7 @@ Run Mailflare as one container on your own server instead of Cloudflare Workers.
 ## Quick start
 
 ```bash
-git clone https://github.com/coworkinc/mailflare && cd mailflare
+git clone https://github.com/geniusdynamics/gen-workspace && cd gen-workspace
 cp .env.docker.example .env.docker
 ```
 
@@ -47,13 +47,13 @@ SMTP_URL=smtps://user:pass@smtp.example.com:465
 
 ## Prebuilt image (no build)
 
-> **The image has a new address: `ghcr.io/coworkinc/mailflare`.** If your `docker-compose.image.yml` names `ghcr.io/hieunc229/mailflare`, change its `image:` line, then run `docker compose -f docker-compose.image.yml pull && docker compose -f docker-compose.image.yml up -d`. Your data stays. The old address gets no new images.
-
-Each published release publishes `ghcr.io/coworkinc/mailflare` for `linux/amd64` and `linux/arm64`. You need only `docker-compose.image.yml` and `.env.docker`:
+The release workflow publishes `ghcr.io/geniusdynamics/gen-workspace` for `linux/amd64` and `linux/arm64`. Use the source build until the first release image is available. Once it is published, you need only `docker-compose.image.yml` and `.env.docker`:
 
 ```bash
 docker compose -f docker-compose.image.yml up -d
 ```
+
+When switching an existing installation, keep its Compose project name (use `docker compose -p <existing-project>` if the checkout directory changed) so Compose reuses its `mailflare-data` volume.
 
 | Tag | Meaning |
 | --- | --- |
@@ -111,7 +111,7 @@ The relay posts signed messages to `/api/inbound` and applies the server's rejec
 | Cloudflare Email Sending (REST API, no Workers plan) | `CF_ACCOUNT_ID` and `CF_TOKEN` with Email Sending: Edit; the zone must have Email Sending set up |
 | Resend or Amazon SES, per domain | Credentials on the domain page or in the variables below; see [providers](providers.md) |
 
-Set `SMTP_TLS_REJECT_UNAUTHORIZED=false` only for a relay with a self-signed certificate on a private network. Per-domain Resend or SES needs `CF_TOKEN` so Mailflare can manage DNS, and `APP_URL` for receiving.
+Set `SMTP_TLS_REJECT_UNAUTHORIZED=false` only for a relay with a self-signed certificate on a private network. Per-domain Resend or SES needs `CF_TOKEN` so Gen Workspace can manage DNS, and `APP_URL` for receiving.
 
 ## Automatic DNS setup (optional)
 

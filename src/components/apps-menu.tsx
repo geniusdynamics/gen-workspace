@@ -8,6 +8,7 @@ import { useDismissible } from "@/components/use-dismissible";
 import { headerButtonClass } from "@/components/page-header-utils";
 import { AppIcon, ToolbarButton } from "@/design-system";
 import type { MenuApp } from "@/lib/apps/availability-utils";
+import { PROJECT_URL } from "@/lib/branding/defaults";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { builtApps } from "@/plugins/generated-apps";
 import { useVisibleApps } from "@/plugins/use-visible-apps";
@@ -47,7 +48,7 @@ export function AppsMenu({ user }: AppsMenuProps) {
 					</div>
 					<hr className="my-2 border-line" />
 					<a
-						href="https://github.com/coworkinc/mailflare/discussions"
+						href={`${PROJECT_URL}/issues`}
 						target="_blank"
 						rel="noopener noreferrer"
 						onClick={() => setOpen(false)}

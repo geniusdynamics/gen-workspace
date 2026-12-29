@@ -1,10 +1,10 @@
 # Databases
 
-Mailflare uses **Cloudflare D1** by default, with nothing to configure. Set `DATABASE_URL` to use SQLite, PostgreSQL or MySQL elsewhere.
+Gen Workspace uses **Cloudflare D1** by default, with nothing to configure. Set `DATABASE_URL` to use SQLite, PostgreSQL or MySQL elsewhere.
 
 ## Prerequisites
 
-- An **empty** database and user. Mailflare creates the tables.
+- An **empty** database and user. Gen Workspace creates the tables.
 - To move existing data, a [backup](#move-to-another-database) first.
 
 ## Use another database
@@ -72,7 +72,7 @@ Backups work across databases. Mail files stay in object storage.
 
 ### Recover a failed restore
 
-Mailflare saves a safety copy in `backups/pre-restore/` before replacing data. If a restore fails and you can’t sign in:
+Gen Workspace saves a safety copy in `backups/pre-restore/` before replacing data. If a restore fails and you can’t sign in:
 
 1. Set `BACKUP_RECOVERY_SECRET` to a random secret of at least 32 characters.
 2. Open `/backup-recovery` and enter the secret to restore the saved copy.

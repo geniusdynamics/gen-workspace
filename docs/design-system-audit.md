@@ -1,5 +1,7 @@
 # Design system audit (Phase 0)
 
+This upstream Mailflare audit is preserved as a historical reference for Gen Workspace.
+
 Counts are regex matches over `src/` (excluding `db`, `lib/i18n`, `lib/migrations` for style counts). They include variant-prefixed classes. Treat them as close estimates, not AST-exact. Nothing was built or rendered.
 
 ## 1. Stack

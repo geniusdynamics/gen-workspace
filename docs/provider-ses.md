@@ -13,7 +13,7 @@ Send and receive a domain's mail through Amazon SES (Simple Email Service).
 2. Enter its **access key ID**, **secret access key** and **region** in the SES card.
 3. Follow the [setup steps](providers.md#set-up-a-provider).
 
-Mailflare tests the key before saving and lists missing permissions. For sending only, you need just the sending permissions.
+Gen Workspace tests the key before saving and lists missing permissions. For sending only, you need just the sending permissions.
 
 ```json
 {

@@ -1,8 +1,8 @@
 # Publish and install
 
-A live Mailflare downloads each plugin from GitHub when it is built. A plugin that exists only on this computer never reaches it, so it must be published first.
+A live Gen Workspace downloads each plugin from GitHub when it is built. A plugin that exists only on this computer never reaches it, so it must be published first.
 
-Ask before each public step, in plain words. For example: "To use this on your live Mailflare, I need to put it in a public GitHub repository under your account. Anyone can see its code. OK?"
+Ask before each public step, in plain words. For example: "To use this on your live Gen Workspace, I need to put it in a public GitHub repository under your account. Anyone can see its code. OK?"
 
 Before publishing, look for keys, addresses and personal data in the files and in the git history.
 
@@ -30,7 +30,7 @@ The tag, the `package.json` version and the id must match, or the build refuses 
 
 For an app, give both install paths in [finish.md](finish.md#app-installation), in that order. For other plugins, give the person these lines with the real owner, id and version filled in.
 
-1. In the `mailflare.config.json` of the Mailflare that gets built, add this line inside `plugins`:
+1. In the `mailflare.config.json` of the Gen Workspace that gets built, add this line inside `plugins`:
 
 ```json
 "<owner>/coworkinc-<id>": "1.0.0"

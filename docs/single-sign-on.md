@@ -8,8 +8,8 @@ Single sign-on only signs in accounts that already exist and are linked to the p
 
 - An identity provider that supports OpenID Connect.
 - A client registered there (authorization code flow). It gives you a client ID and a client secret.
-- The redirect address `<APP_URL>/api/auth/oidc/callback` registered on that client. `APP_URL` must be the public https address of Mailflare.
-- The latest Mailflare with its database updates applied (two new tables).
+- The redirect address `<APP_URL>/api/auth/oidc/callback` registered on that client. `APP_URL` must be the public https address of Gen Workspace.
+- The latest Gen Workspace with its database updates applied (two new tables).
 
 ## Variables
 

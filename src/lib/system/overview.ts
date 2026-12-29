@@ -1,4 +1,5 @@
 import { isMissingTableError } from "@/lib/database-errors";
+import { DEFAULT_APP_NAME, PROJECT_REPOSITORY } from "@/lib/branding/defaults";
 import { buildPlugins } from "@/lib/plugins/host";
 import { getPluginStates, isEnabledIn } from "@/lib/plugins/state";
 import { catalog } from "@/lib/plugins/sync";
@@ -87,12 +88,12 @@ export async function getSystemOverview(env: CloudflareEnv, options: { refresh?:
 	const systemChecks = rows.filter((row) => row.owner === "system");
 	const system: SystemItem = {
 		id: "system",
-		name: "Mailflare",
+		name: DEFAULT_APP_NAME,
 		kind: "feature",
 		version: catalog.coreVersion,
 		description: "",
 		icon: null,
-		source: "coworkinc/mailflare",
+		source: PROJECT_REPOSITORY,
 		inBuild: true,
 		enabled: true,
 		status: worstStatus(systemChecks.flatMap((check) => (check.result ? [check.result] : []))),

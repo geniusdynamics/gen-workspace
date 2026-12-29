@@ -1,27 +1,27 @@
 ---
 name: create
-description: Build or edit a Mailflare plugin from a plain-language request, check it, and help publish it to the person's own GitHub. Use whenever someone wants Mailflare to do something it does not do yet, even if they never say "plugin". Examples - a button in the composer, a panel beside a message, something that happens when mail arrives or is sent, a scheduled job, a new assistant tool, a page in Settings, a new video call service, a mail service, a database or file storage.
+description: Build or edit a Gen Workspace plugin from a plain-language request, check it, and help publish it to the person's own GitHub. Use whenever someone wants Gen Workspace to do something it does not do yet, even if they never say "plugin". Examples - a button in the composer, a panel beside a message, something that happens when mail arrives or is sent, a scheduled job, a new assistant tool, a page in Settings, a new video call service, a mail service, a database or file storage.
 ---
 
-# Create a Mailflare plugin
+# Create a Gen Workspace plugin
 
-The person says what they want. You build it as a plugin: its own package, with its own GitHub repository. You never edit Mailflare's own files.
+The person says what they want. You build it as a plugin: its own package, with its own GitHub repository. You never edit Gen Workspace's own files.
 
 When building or editing plugin UI, follow the [plugin UI guidance](references/build.md#plugin-ui) for existing app patterns and design-system components.
 
 ## How to talk
 
 - Say what it does, where it shows up, and who sees it. Leave out files, hooks and manifests unless they ask.
-- Do name the real things: the service (Zoom, Slack), the account or key it needs and where to find it, the settings to fill in, and any data that leaves Mailflare.
+- Do name the real things: the service (Zoom, Slack), the account or key it needs and where to find it, the settings to fill in, and any data that leaves Gen Workspace.
 - Short, plain words. If they talk technical, answer technical.
 
 ## Steps
 
-1. **Understand.** Ask only what you cannot decide yourself, at most three questions, each with your suggested answer. If it is clear, ask nothing. Check `docs/` and `extensions/` first: if Mailflare already does it, show how to switch it on and stop.
+1. **Understand.** Ask only what you cannot decide yourself, at most three questions, each with your suggested answer. If it is clear, ask nothing. Check `docs/` and `extensions/` first: if Gen Workspace already does it, show how to switch it on and stop.
 2. **Say the plan, then wait for a yes.** A few short lines: what it does, where they see it, what they must set up, what it will not do.
 3. **Build it.** Read [references/build.md](references/build.md). For a video call service also read [references/video.md](references/video.md). For a mail service, a database or file storage read [references/providers.md](references/providers.md). Smallest version that does what was agreed.
 4. **Test, check, document.** Follow [references/finish.md](references/finish.md). Write tests, run the checks, use it for real, and write a short README with screenshots for UI and install steps. Say which part you could not test.
-5. **Publish it** if they want to use it on their live Mailflare or share it. Follow [references/publish.md](references/publish.md). Ask before every public step.
+5. **Publish it** if they want to use it on their live Gen Workspace or share it. Follow [references/publish.md](references/publish.md). Ask before every public step.
 6. **Tell them how to install it.** Follow [Tell them how to install it](references/publish.md#tell-them-how-to-install-it).
 
 ## What plugins can do
@@ -45,10 +45,10 @@ Say it in one plain sentence, then offer the closest thing from the table:
 
 - a new place on a screen that has no slot
 
-Do not work around it, and do not edit Mailflare to make it fit.
+Do not work around it, and do not edit Gen Workspace to make it fit.
 
 ## Where to work
 
-You need a Mailflare folder: its `package.json` says `"name": "mailflare"` and it has `src/plugins/sdk`. Look in the current folder and its parents. If there is none, offer to clone `https://github.com/coworkinc/mailflare` and ask where to put it. Read its `AGENTS.md`.
+You need a Gen Workspace folder: its `package.json` says `"name": "mailflare"` and it has `src/plugins/sdk`. Look in the current folder and its parents. If there is none, offer to clone `https://github.com/geniusdynamics/gen-workspace` and ask where to put it. Read its `AGENTS.md`.
 
 You only create files in `extensions/plugin-<id>/` (and one line in `mailflare.config.json`, see build.md). The code in `src/plugins/sdk/` is the truth; when it disagrees with this skill, follow the code.

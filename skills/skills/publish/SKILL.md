@@ -1,9 +1,9 @@
 ---
 name: publish
-description: Publish a Mailflare extension release and open its listing or version-update pull request on coworkinc/extensions. Also use for requests to list a release already published on GitHub.
+description: Publish a Gen Workspace extension release and open its listing or version-update pull request on coworkinc/extensions. Also use for requests to list a release already published on GitHub.
 ---
 
-# Publish a Mailflare extension
+# Publish a Gen Workspace extension
 
 The library is `extensions.json` in `coworkinc/extensions`. Admin → System → Library reads it. A pull request adds a new entry or updates an existing one.
 
@@ -14,7 +14,7 @@ The library is `extensions.json` in `coworkinc/extensions`. Admin → System →
 
 ## Choose the release
 
-1. **Find the plugin.** Use the current folder if its `package.json` has a `mailflare` block, else `extensions/plugin-*` in the Mailflare folder. If several, ask which.
+1. **Find the plugin.** Use the current folder if its `package.json` has a `mailflare` block, else `extensions/plugin-*` in the Gen Workspace folder. If several, ask which.
 2. **Check the library.** Read `extensions.json` from `coworkinc/extensions` (`gh api repos/coworkinc/extensions/contents/extensions.json --jq .content | base64 -d`). If another repository already uses the same id, stop and say which repository uses it.
 3. **Select the workflow.**
    - **Publish an existing extension.** Follow [A new version](../create/references/publish.md#a-new-version) to choose the next SemVer version and publish its GitHub release. Continue with the library pull request below. If the release was already published for this same update, use it and finish the pull request.
@@ -55,7 +55,7 @@ The library is `extensions.json` in `coworkinc/extensions`. Admin → System →
 6. **Open the pull request.**
    - `gh repo fork coworkinc/extensions --clone` in the scratchpad or a temp folder, never inside the plugin folder. Branch `add-<id>` (update: `update-<id>-<version>`).
    - Put the entry in the `plugins` array, ordered by `id`, tabs for indentation, same layout as the other entries. Do not touch any other entry.
-   - Commit `Add <name> <version>` (update: `Update <name> to <version>`), push, `gh pr create --repo coworkinc/extensions`. Description: what it does, repository and release links, what it needs (keys, settings, data that leaves Mailflare).
+   - Commit `Add <name> <version>` (update: `Update <name> to <version>`), push, `gh pr create --repo coworkinc/extensions`. Description: what it does, repository and release links, what it needs (keys, settings, data that leaves Gen Workspace).
 7. **Report** the GitHub release and pull request links. The new version appears in the Library once a maintainer merges the pull request. Until then they can install it from `mailflare.config.json` (lines in the `create` skill).
 
 ## Rules

@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = mkdtempSync(join(root, "tests", ".tmp-plugin-changes-"));
 after(() => rmSync(outDir, { recursive: true, force: true }));
 await build({
-	stdin: { contents: 'export * from "./src/lib/plugins/changes-utils"; export * from "./src/lib/plugins/plugin-index-utils"; export { moveStoredPluginId } from "./src/lib/plugins/rename";', resolveDir: root, loader: "ts" },
+	stdin: { contents: 'export * from "./src/lib/plugins/changes-utils"; export * from "./src/lib/plugins/plugin-index-utils"; export { moveStoredPluginId } from "./src/lib/plugins/rename"; export { repositoryTarget } from "./src/lib/plugins/github-list";', resolveDir: root, loader: "ts" },
 	outfile: join(outDir, "lib.mjs"),
 	bundle: true,
 	platform: "node",
@@ -61,7 +61,17 @@ test("the workflow takes its inputs only through env and pushes without force", 
 	assert.deepEqual(uses.map((line) => line.trim()), ["CHANGES: ${{ inputs.changes }}", "BASE: ${{ inputs.base }}"]);
 	assert.match(text, /MAILFLARE_UPDATE_TOKEN/);
 	assert.match(text, /workflow_dispatch/);
+	assert.match(text, /if: github\.repository != 'geniusdynamics\/gen-workspace'/);
+	assert.match(text, /git commit -m "Update the Gen Workspace plugin list"/);
 	assert.ok(!/--force|push -f|\+HEAD/.test(text));
+});
+
+test("plugin list updates are allowed only in installation repositories", () => {
+	const repositoryTarget = (repository) => lib.repositoryTarget({ GITHUB_UPDATE_TOKEN: "token", GITHUB_UPDATE_REPO: repository });
+	for (const source of ["GeniusDynamics/Gen-Workspace", "coworkinc/mailflare", "hieunc229/mailflare"]) {
+		assert.match(repositoryTarget(source).reason, /your installation repository/);
+	}
+	assert.deepEqual(repositoryTarget("example/workspace"), { token: "token", repository: "example/workspace", ref: null });
 });
 
 test("a build downloads the starter set and what its list names", () => {

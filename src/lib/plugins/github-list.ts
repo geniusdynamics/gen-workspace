@@ -1,17 +1,19 @@
 /** Reads and commits the plugin list file in the installation repository. */
+import { PROJECT_REPOSITORY } from "../branding/defaults";
+
 const API = "https://api.github.com";
 export const LIST_PATH = "mailflare.config.json";
-/** The source repository, under its current and former name: an app deployed from it must never commit its own plugin list there. */
-const UPSTREAM_REPOSITORIES = ["coworkinc/mailflare", "hieunc229/mailflare"];
+/** Never write an installation's plugin list to the source or either upstream repository. */
+const UPSTREAM_REPOSITORIES = [PROJECT_REPOSITORY, "coworkinc/mailflare", "hieunc229/mailflare"];
 
 export type RepositoryTarget = { token: string; repository: string; ref: string | null };
 
 export function repositoryTarget(env: CloudflareEnv): RepositoryTarget | { reason: string } {
 	const token = env.GITHUB_UPDATE_TOKEN?.trim();
 	const repository = env.GITHUB_UPDATE_REPO?.trim();
-	if (!token || !repository) return { reason: "Set GITHUB_UPDATE_TOKEN and GITHUB_UPDATE_REPO so Mailflare can update the plugin list" };
+	if (!token || !repository) return { reason: "Set GITHUB_UPDATE_TOKEN and GITHUB_UPDATE_REPO so Gen Workspace can update the plugin list" };
 	if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) return { reason: "GITHUB_UPDATE_REPO must be owner/repository" };
-	if (UPSTREAM_REPOSITORIES.includes(repository.toLowerCase())) return { reason: "The plugin list is not committed to the Mailflare source repository" };
+	if (UPSTREAM_REPOSITORIES.includes(repository.toLowerCase())) return { reason: "Set GITHUB_UPDATE_REPO to your installation repository to update the plugin list" };
 	return { token, repository, ref: env.GITHUB_UPDATE_REF?.trim() || null };
 }
 
@@ -47,17 +49,17 @@ export async function writeListFile(target: RepositoryTarget, text: string, sha:
 	const content = btoa(Array.from(new TextEncoder().encode(text), (byte) => String.fromCharCode(byte)).join(""));
 	const response = await request(target, fetcher, `/contents/${LIST_PATH}`, {
 		method: "PUT",
-		body: JSON.stringify({ message: "Update the Mailflare plugin list", content, ...(sha ? { sha } : {}), ...(target.ref ? { branch: target.ref } : {}) }),
+		body: JSON.stringify({ message: "Update the Gen Workspace plugin list", content, ...(sha ? { sha } : {}), ...(target.ref ? { branch: target.ref } : {}) }),
 	});
 	if (!response.ok) throw await failure(response);
 }
 
-/** The workflow that changes the plugin list (`.github/workflows/plugin-update.yml`), which arrives with a Mailflare update. */
+/** The workflow that changes the plugin list (`.github/workflows/plugin-update.yml`), which arrives with a Gen Workspace update. */
 export const PLUGIN_UPDATE_WORKFLOW = "plugin-update.yml";
 
 export class WorkflowMissingError extends Error {
 	constructor() {
-		super("This installation's repository does not have the plugin update workflow yet. Update Mailflare first (Admin overview → Update), then try again.");
+		super("This installation's repository does not have the plugin update workflow yet. Update Gen Workspace first (Admin overview → Update), then try again.");
 	}
 }
 

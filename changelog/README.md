@@ -1,4 +1,7 @@
-# Changelog
+# Gen Workspace changelog
+
+The entries below are inherited from Mailflare and describe upstream releases.
+They do not describe Gen Workspace releases.
 
 One file per version, newest first. Dates are the day `package.json` was bumped to that version.
 
