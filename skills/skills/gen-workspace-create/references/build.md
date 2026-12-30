@@ -4,8 +4,8 @@ Source paths below are relative to the [Gen Workspace](https://github.com/genius
 
 ## Choose the SDK
 
-- The current public host uses `@mailflare/plugin-sdk`. Use it for plugins supporting that host or both host generations.
-- `@genius/workspace-plugin-sdk` is the private, host-provided name for the updated host. Use it only after confirming the target checkout or deployed build supports it. The updated host also supports the legacy imports. The examples use the new name; to target the current public host, replace that package name in dependencies and imports, keeping subpaths such as `/ui`, `/mail`, or `/host/...`.
+- Use the private, host-provided `@genius/workspace-plugin-sdk` for Gen Workspace (1.4.0 in the published host at `b2e37b1`).
+- Gen Workspace still accepts `@mailflare/plugin-sdk`. Use that alias for plugins that also target older hosts without the canonical name. Keep subpaths such as `/ui`, `/mail`, or `/host/...` the same in either case.
 - Use the host checkout's bundled SDK and normal build; do not install either SDK package independently from npm. Verify the host and SDK ranges against the target versions before publishing. Keep the `mailflare` manifest block, its `mailflare` and `sdk` ranges, and existing plugin IDs and runtime names.
 
 Good examples to read in `extensions/`:

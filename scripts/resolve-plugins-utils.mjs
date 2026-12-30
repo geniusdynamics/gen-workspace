@@ -51,15 +51,12 @@ const stringList = (value, what) => {
 	return value;
 };
 
-/** Official plugins live in `plugin-<id>` of the main organization; others name theirs `coworkinc-<id>` by convention. */
 export const OFFICIAL_REPOSITORY_PREFIX = "plugin-";
 export const COMMUNITY_REPOSITORY_PREFIX = "coworkinc-";
 
 /**
- * The starter set: what an installation with no plugin list builds, and the version used for a name listed without
- * one (the first shape of the file). An installation with a list downloads only the plugins that list names (plus what
- * `requiredDownloads` says its environment cannot do without). Change a version here with each plugin release this
- * Mailflare should ship.
+ * The downloadable starter set and the versions used by the old versionless list format.
+ * DEFAULT_CONFIG selects which starters to build when there is no installation config.
  */
 export const DEFAULT_PLUGINS = WORKSPACE_PLUGIN_VERSIONS;
 
@@ -174,7 +171,7 @@ export function pluginDownloads(entries, local, defaults = DEFAULT_PLUGINS, orga
 }
 
 /**
- * Built into every installation whatever its list says: S3 and Backblaze storage used to be part of Mailflare, their
+ * Built into every installation whatever its list says: S3 and Backblaze storage used to be part of Gen Workspace, their
  * variables are usually set only at run time, and a build without them would silently store mail in R2.
  */
 export const ALWAYS_BUILT = ["storage-s3"];
@@ -345,7 +342,7 @@ export function validateSettingAddresses(catalog, root) {
 			const segments = address.split("/").filter(Boolean);
 			const files = [join(root, "src", "app", "(admin)", ...segments, "page.tsx"), ...(scope === "user" ? [join(root, "src", "app", "(settings)", "settings", ...segments, "page.tsx")] : [])];
 			const names = [id, ...oldNames].map((name) => `app="${name}"`);
-			if (!files.some((file) => existsSync(file) && names.some((name) => readFileSync(file, "utf8").includes(name)))) throw new Error(`App ${id}: Mailflare has no screen at "${address}" for it; leave "address" out to get a general one`);
+			if (!files.some((file) => existsSync(file) && names.some((name) => readFileSync(file, "utf8").includes(name)))) throw new Error(`App ${id}: Gen Workspace has no screen at "${address}" for it; leave "address" out to get a general one`);
 		}
 	}
 }
@@ -355,7 +352,7 @@ const APP_ENTRY = /<AppPage\s+app="|appRoute\("|<AppCatchAll|dispatchAppRoute\(/
 const METADATA_FILES = new Map([["manifest", "manifest.webmanifest"], ["robots", "robots.txt"], ["sitemap", "sitemap.xml"]]);
 
 /**
- * What Mailflare itself serves: the pages and API routes in `src/app` that are not a thin entry of an app, and the
+ * What Gen Workspace itself serves: the pages and API routes in `src/app` that are not a thin entry of an app, and the
  * files in `public`. Each is `{ segments, catchAll, file }`; `catchAll` means it answers everything below its address.
  * `pages` is by browser address (API routes included, under "api"), `api` is by address below /api.
  */
@@ -376,7 +373,7 @@ export function scanCorePaths(root) {
 			if (!(stem === "page" || stem === "route" || metadata) || !/\.[cm]?[jt]sx?$/.test(name)) continue;
 			const source = readFileSync(path, "utf8");
 			if (APP_ENTRY.test(source)) continue;
-			// Code of Mailflare that belongs to one app (its handler names it when it checks the app) may lie inside that app's own folders.
+			// Code of Gen Workspace that belongs to one app (its handler names it when it checks the app) may lie inside that app's own folders.
 			const owner = /(?:appGate|isAppBuilt|isAppAvailable)\((?:[a-z]\w*, )?"([a-z0-9-]+)"/.exec(source)?.[1];
 			const own = metadata ? [metadata] : segments;
 			const cut = own.findIndex((segment) => /^\[\[?\.\.\./.test(segment));
@@ -393,29 +390,29 @@ export function scanCorePaths(root) {
 
 /**
  * A claimed address clashes with a core entry that lies inside it, or with a core catch-all that already answers it.
- * For pages (`topLevel`) the first part of the address is Mailflare's too once it serves anything there (/settings/x, /admin/x).
+ * For pages (`topLevel`) the first part of the address is Gen Workspace's too once it serves anything there (/settings/x, /admin/x).
  */
 function clashesWith(claim, entries, id, topLevel = false, oldNames = []) {
 	return entries.filter((entry) => entry.owner !== id && !oldNames.includes(entry.owner)).find((entry) => isInside(claim, entry.segments) || (entry.catchAll && isInside(entry.segments, claim)) || (topLevel && entry.segments.length > 0 && claim.length > 0 && sameSegment(entry.segments[0], claim[0])));
 }
 
-/** What an app's addresses run into in what Mailflare serves itself (`core` comes from `scanCorePaths`). Empty when nothing. */
+/** What an app's addresses run into in what Gen Workspace serves itself (`core` comes from `scanCorePaths`). Empty when nothing. */
 export function coreAddressProblems(plugin, core) {
 	const { app, id } = plugin;
 	const problems = [];
 	for (const page of pagesOf(plugin)) {
 		const clash = clashesWith(pathSegments(page), core.pages, id, true, plugin.oldNames);
-		if (clash) problems.push(`App ${id} claims the page "${page}", which Mailflare already serves (${clash.file}); pick another address`);
+		if (clash) problems.push(`App ${id} claims the page "${page}", which Gen Workspace already serves (${clash.file}); pick another address`);
 	}
 	for (const route of app.routes ?? []) {
 		const clash = clashesWith(pathSegments(route), core.api, id, false, plugin.oldNames);
-		if (clash) problems.push(`App ${id} claims the route "${route}", which Mailflare already serves (${clash.file}); pick another path`);
+		if (clash) problems.push(`App ${id} claims the route "${route}", which Gen Workspace already serves (${clash.file}); pick another path`);
 	}
 	return problems;
 }
 
 /**
- * Whether an app's addresses are free next to the apps already there and what Mailflare serves itself. First in, first
+ * Whether an app's addresses are free next to the apps already there and what Gen Workspace serves itself. First in, first
  * served: `others` are the apps in the build, and the one being added is told what is taken. Empty when it fits.
  */
 export function appAddressProblems(candidate, others, core) {
@@ -424,7 +421,7 @@ export function appAddressProblems(candidate, others, core) {
 }
 
 /**
- * The pages and routes of the apps in a build against what Mailflare serves itself, so an app cannot take over
+ * The pages and routes of the apps in a build against what Gen Workspace serves itself, so an app cannot take over
  * the login, the settings or an API of the system. `core` comes from `scanCorePaths`.
  */
 export function validateAppPaths(catalog, core) {
@@ -543,7 +540,7 @@ export function selectPlugins({ catalog, list, preset, coreVersion, required = [
 	}
 	for (const id of selected) {
 		const plugin = byId.get(id);
-		if (plugin.mailflare && !satisfies(coreVersion, plugin.mailflare)) throw new Error(`Plugin ${id} supports Mailflare ${plugin.mailflare}, not ${coreVersion}`);
+		if (plugin.mailflare && !satisfies(coreVersion, plugin.mailflare)) throw new Error(`Plugin ${id} supports Gen Workspace ${plugin.mailflare}, not ${coreVersion}`);
 		for (const [needed, range] of Object.entries(dependencyMap(plugin.requires, `${id} requires`))) {
 			if (!selected.has(needed)) throw new Error(`Plugin ${id} requires ${needed}, which is not in this build; add it to "plugins" in mailflare.config.json`);
 			const have = byId.get(needed).version;
@@ -646,10 +643,10 @@ export function validateSdkRanges(catalog, sdkVersion) {
 }
 
 
-/** Oldest releases this Mailflare can run with. A list that pins an older one is built with this version instead. */
+/** Oldest releases this Gen Workspace can run with. A list that pins an older one is built with this version instead. */
 export const MINIMUM_PLUGIN_VERSIONS = { "app-email": "1.1.0" };
 
-/** Raises official plugins pinned below what this core needs, so updating Mailflare alone never leaves mail unreceived. */
+/** Raises official plugins pinned below what this core needs, so updating Gen Workspace alone never leaves mail unreceived. */
 export function withMinimumVersions(entries, organization = PLUGIN_ORGANIZATION, minimums = MINIMUM_PLUGIN_VERSIONS) {
 	const parts = (version) => version.split(".").map(Number);
 	const older = (a, b) => {

@@ -63,7 +63,7 @@ if (entries.length) {
 	}
 }
 for (const [what, ids] of Object.entries(changed)) if (ids.length) console.log(`Plugins ${what}: ${ids.join(", ")}`);
-// Plugins' npm dependencies: the default ones are in Mailflare's own package.json, so `npm ci` installed them; anything
+// Plugins' npm dependencies: the default ones are in the host's package.json, so `npm ci` installed them; anything
 // else is installed here. `--no-save` keeps package.json and the lock file.
 const missing = Object.keys(pins).flatMap((id) => {
 	const manifest = join(extensionsDir, `plugin-${id}`, "package.json");

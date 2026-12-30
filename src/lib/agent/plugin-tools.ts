@@ -13,7 +13,7 @@ export function pluginTools(context: AgentToolContext): ToolSet {
 	if (!isPrimaryAdmin(context.user) || !catalog.available.length) return {};
 	return {
 		list_plugins: {
-			description: "List Mailflare plugins: what each does, its permissions, whether it is in this build, enabled, in use, and whether a rebuild is pending.",
+			description: "List Gen Workspace plugins: what each does, its permissions, whether it is in this build, enabled, in use, and whether a rebuild is pending.",
 			inputSchema: z.object({}),
 			execute: async () => getPluginOverview(context.env),
 		},

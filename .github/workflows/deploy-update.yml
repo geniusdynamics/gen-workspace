@@ -1,10 +1,11 @@
 name: Dashboard Update
 
+# The Gen Workspace admin dashboard dispatches this workflow in the installation repository.
 on:
   workflow_dispatch:
     inputs:
       target:
-        description: Release tag or full commit SHA to install. Empty installs the latest release.
+        description: Published release tag or full commit SHA on the source default branch. Leave empty for the latest release.
         required: false
         type: string
 
@@ -74,8 +75,8 @@ jobs:
 
           # Keep the installation repository's commit history while replacing
           # its complete tracked tree with the target upstream tree.
-          # The config file is the installation's own (which plugins are built, and at which release); upstream's copy is
-          # only a starting point, so the replacement would overwrite it. Keep the installation's copy across the update.
+          # Keep the installation's own plugin list. The Gen Workspace source
+          # ships defaults in the resolver, not in mailflare.config.json.
           if git cat-file -e "HEAD:mailflare.config.json" 2>/dev/null; then
             git show "HEAD:mailflare.config.json" > "${RUNNER_TEMP}/mailflare.config.json"
           fi

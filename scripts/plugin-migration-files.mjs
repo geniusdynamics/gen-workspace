@@ -18,7 +18,7 @@ export function readMigrationFiles(plugin) {
 	}));
 }
 
-/** Permanent tables explicitly created by these migrations. Identifiers are local to Mailflare's database schema. */
+/** Permanent tables explicitly created by these migrations. Identifiers are local to Gen Workspace's database schema. */
 export function createdMigrationTables(migrations) {
 	const tables = new Set();
 	for (const { statements } of migrations) {

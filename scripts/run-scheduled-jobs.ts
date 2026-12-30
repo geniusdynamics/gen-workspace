@@ -1,6 +1,6 @@
 /**
  * Runs every scheduled job once, frequent and daily, against the database in DATA_DIR and reports which failed.
- * Used to prove the rest of Mailflare keeps running after an app's data was removed.
+ * Used to prove the rest of Gen Workspace keeps running after an app's data was removed.
  *   DATA_DIR=./data node scripts/run-ts.mjs scripts/run-scheduled-jobs.ts
  */
 import { createNodeRuntime } from "../server/runtime/env";

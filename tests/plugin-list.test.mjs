@@ -77,7 +77,7 @@ test("a plugin list builds exactly those plugins, and an unknown id only warns",
 });
 
 test("incompatible plugins fail the build", () => {
-	assert.throws(() => selectPlugins({ catalog, preset: "full", list: null, coreVersion: "9.0.0" }), /supports Mailflare/);
+	assert.throws(() => selectPlugins({ catalog, preset: "full", list: null, coreVersion: "9.0.0" }), /supports Gen Workspace/);
 });
 
 test("list file parsing", () => {
@@ -242,7 +242,7 @@ test("version ranges between items fail the build naming both sides, soft ones o
 });
 
 test("a hard range on the system fails the build", () => {
-	assert.throws(() => selectPlugins({ catalog: [{ id: "app-email", kind: "app", required: true, mailflare: "^2.0.0", requires: [] }], preset: "full", coreVersion: "1.0.0" }), /supports Mailflare \^2\.0\.0, not 1\.0\.0/);
+	assert.throws(() => selectPlugins({ catalog: [{ id: "app-email", kind: "app", required: true, mailflare: "^2.0.0", requires: [] }], preset: "full", coreVersion: "1.0.0" }), /supports Gen Workspace \^2\.0\.0, not 1\.0\.0/);
 });
 
 test("a build names one storage", () => {

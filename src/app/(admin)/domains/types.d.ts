@@ -4,9 +4,9 @@ export type { DomainPlatform };
 
 export type ProviderCopy = { titleKey: import("@/lib/i18n/types").TranslationKey; descriptionKey: import("@/lib/i18n/types").TranslationKey };
 
-/** `none`, a provider that ships with Mailflare (cloudflare, resend, ses, smtp), or the id of a connector plugin. */
+/** `none`, a provider that ships with Gen Workspace (cloudflare, resend, ses, smtp), or the id of a connector plugin. */
 export type SendingProvider = string;
-/** `none`, a provider that ships with Mailflare (cloudflare, resend, ses, imap), or the id of a connector plugin. */
+/** `none`, a provider that ships with Gen Workspace (cloudflare, resend, ses, imap), or the id of a connector plugin. */
 export type ReceivingProvider = string;
 
 /** A mail provider the build offers, from `GET /api/mail-providers`. */
@@ -235,7 +235,7 @@ export type DnsRecordsSectionProps = {
 	records: DnsTableRecord[];
 	hostname: string;
 	storageKey: string;
-	/** Given when Mailflare can write this domain's records itself, which offers the Automatic mode. */
+	/** Given when Gen Workspace can write this domain's records itself, which offers the Automatic mode. */
 	automatic?: { missing: number; busy: boolean; run: () => void };
 	recheck: { busy: boolean; run: () => void };
 };

@@ -1,8 +1,9 @@
 name: Plugin list update
 
-# Started by the Admin → System screen. Changes mailflare.config.json (which plugins are built, at which version),
-# checks that each changed plugin's release downloads and matches its id and version, then commits and pushes once.
-# The push is what deploys.
+# Saving plugin changes in Gen Workspace Admin → System dispatches this workflow in the installation repository.
+# It verifies the Workspace starter pins against the lock and downloads changed third-party pins at their exact
+# release tags before writing mailflare.config.json. If the list changed, the push triggers any deployment
+# configured for that branch.
 
 on:
   workflow_dispatch:

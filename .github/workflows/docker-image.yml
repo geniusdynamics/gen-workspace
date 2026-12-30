@@ -1,7 +1,7 @@
 name: Docker image
 
-# Publishes the prebuilt self-hosting image to GHCR. Each architecture builds on
-# a native runner (no QEMU), then the merge job joins them into one multi-arch tag.
+# Publishes the Gen Workspace self-hosting image to ghcr.io/geniusdynamics/gen-workspace.
+# Each architecture builds on a native runner, then the merge job publishes the multi-arch tags.
 
 # Runs when a release is published, building the code of that release's tag. It can
 # also be started by hand on a branch or a tag (run it on a tag to rebuild an older

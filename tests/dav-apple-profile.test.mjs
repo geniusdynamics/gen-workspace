@@ -14,6 +14,9 @@ test("the profile sets up a calendar and an address book account on the server",
 	const xml = buildAppleProfile(input);
 	assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<!DOCTYPE plist/);
 	for (const type of ["com.apple.caldav.account", "com.apple.carddav.account", "Configuration"]) assert.ok(xml.includes(`<string>${type}</string>`), type);
+	assert.match(xml, /<key>PayloadDisplayName<\/key>\s*<string>Gen Workspace calendar and contacts<\/string>/);
+	assert.match(xml, /<key>CalDAVAccountDescription<\/key>\s*<string>Gen Workspace Calendar<\/string>/);
+	assert.match(xml, /<key>CardDAVAccountDescription<\/key>\s*<string>Gen Workspace Contacts<\/string>/);
 	for (const prefix of ["CalDAV", "CardDAV"]) {
 		assert.ok(xml.includes(`<key>${prefix}HostName</key>\n\t\t\t<string>mail.example.com</string>`), prefix);
 		assert.ok(xml.includes(`<key>${prefix}Port</key>\n\t\t\t<integer>443</integer>`), prefix);

@@ -37,10 +37,10 @@ test("a release that fits can be installed, the recommended option first", () =>
 	assert.equal(upgrade.notes, "Adds things");
 });
 
-test("a release that needs a newer Mailflare or plugin says which, by name, and offers to update first", () => {
+test("a release that needs a newer Workspace host or plugin says which, by name, and offers to update first", () => {
 	const core = assess({ mailflare: ">=0.6.0" });
 	assert.equal(core.fits, false);
-	assert.deepEqual(core.problems, ["Needs Mailflare >=0.6.0; this is 0.5.8"]);
+	assert.deepEqual(core.problems, ["Needs Gen Workspace >=0.6.0; this is 0.5.8"]);
 	assert.deepEqual(ids(core), ["update-core-first", "cancel"]);
 	const dependency = assess({ requires: { "app-calendar": ">=2.0.0" } });
 	assert.deepEqual(dependency.problems, ["Needs Calendar >=2.0.0; this is 1.0.0"]);

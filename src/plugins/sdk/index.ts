@@ -1,4 +1,4 @@
-/** The Mailflare plugin SDK. Server safe: UI lives in `./ui`, so server code never reaches the browser. */
+/** The Gen Workspace plugin SDK. Server safe: UI lives in `./ui`, so server code never reaches the browser. */
 import type { DatabaseDriverConnector, PluginDefinition } from "./types";
 
 export type * from "./types";
@@ -25,7 +25,7 @@ export function definePlugin(plugin: PluginDefinition): PluginDefinition {
 }
 
 /**
- * A database connector: the library behind one `DATABASE_DRIVER`. Mailflare keeps the dialect logic and loads
+ * A database connector: the library behind one `DATABASE_DRIVER`. Gen Workspace keeps the dialect logic and loads
  * the library only when that driver is in use.
  */
 export function defineDatabaseDriver(connector: DatabaseDriverConnector): DatabaseDriverConnector {

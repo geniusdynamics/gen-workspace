@@ -1,5 +1,5 @@
 /*
- * The whole contract between Mailflare and a plugin. Plugins import types from here, never from core,
+ * The whole contract between Gen Workspace and a plugin. Plugins import types from here, never from core,
  * so a core refactor does not break them.
  */
 
@@ -88,7 +88,7 @@ export type PluginContext = {
 		getByHostname(hostname: string): Promise<PluginDomain | null>;
 		getForUser(userId: string, id: string): Promise<PluginDomain | null>;
 	};
-	/** Absent on an older Mailflare. */
+	/** Absent on older hosts. */
 	domainHosts?: {
 		/** False where this installation cannot add custom domains itself. */
 		available: boolean;
@@ -122,11 +122,11 @@ export type SpamSignalsEvent = {
 	replyTo: string | null;
 	text: string | null;
 	html: string | null;
-	/** The mailbox the message is for, so a plugin can keep what it learns apart. Missing on an older Mailflare. */
+	/** The mailbox the message is for, so a plugin can keep what it learns apart. Missing on older hosts. */
 	mailboxId?: string;
 	/** Names and types only, never the files. */
 	attachments: { filename: string; type: string }[];
-	/** What only Mailflare knows about the sender. Missing on an older Mailflare: treat the sender as not verified. */
+	/** What only the host knows about the sender. If absent on an older host, treat the sender as unverified. */
 	sender?: {
 		/** The From address these facts are about. */
 		address: string;
@@ -169,7 +169,7 @@ export type HookEvents = {
 	"email:spamFeedback": { event: SpamFeedbackEvent; result: void };
 	/**
 	 * Takes over spam scoring and "report spam" training; needs `messages:content`. The handler returns the engine
-	 * object (see `SpamEngine` in Mailflare's `lib/spam/types`). The first enabled plugin with one wins.
+	 * object (see `SpamEngine` in the host's `lib/spam/types`). The first enabled plugin with one wins.
 	 */
 	"email:spamEngine": { event: undefined; result: unknown };
 	/** Extra fields per message id; core files them under `message.plugins[pluginId]`. */
@@ -221,7 +221,7 @@ export type PluginMigration = { name: string; statements: string[] };
 export type PluginDefinition = {
 	id: string;
 	version: string;
-	/** Compatible core versions, for example ">=0.5.0 <1.0.0". */
+	/** Compatible Workspace host versions, for example ">=0.7.2 <1.0.0". Keep this manifest key for compatibility. */
 	mailflare: string;
 	name: string;
 	description?: string;
@@ -277,7 +277,7 @@ export type AccountEventInput = {
 	/** `user.transferred`: the display name of the account the data came from, and who receives it. */
 	fromName?: string;
 	toUserId?: string;
-	/** The system environment. Only apps shipped with Mailflare receive it; the type is left open on purpose. */
+	/** The system environment. Only apps shipped with Gen Workspace receive it; the type is left open on purpose. */
 	env: unknown;
 };
 
@@ -373,7 +373,7 @@ export type CalendarServiceV1 = {
 
 /** Quick and read only: every app's count runs when the launcher opens. Zero shows no badge. */
 export type AppBadge = (ctx: {
-	/** The system environment. Only apps shipped with Mailflare receive it; the type is left open on purpose. */
+	/** The system environment. Only apps shipped with Gen Workspace receive it; the type is left open on purpose. */
 	env: unknown;
 	user: { id: string; email: string; role: string };
 }) => Promise<number>;
@@ -425,7 +425,7 @@ export type ActivityTypeEntry = {
 export type RegisterName = keyof PluginRegisters;
 
 /**
- * A database library. The five libraries and their executors that ship with Mailflare need only `load`. A connector
+ * A database library. The five libraries and their executors that ship with Gen Workspace need only `load`. A connector
  * plugin for another library also gives `open`, which turns what `load` returned into a `SqlExecutor`: the one thing a
  * driver provides (run a statement with parameters, return rows). The executor's `dialect` must be the dialect the
  * address says (`postgres://` PostgreSQL, `mysql://` MySQL, `libsql://` or `file:` SQLite) or `MAILFLARE_DB_DIALECT`.

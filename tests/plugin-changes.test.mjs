@@ -155,10 +155,10 @@ test("installing a plugin together with the one it needs is judged as a whole", 
 	assert.match(missing.problems[0], /needs app-dep, which is not in the plugin list/);
 });
 
-test("what does not fit is named: Mailflare version, SDK, dependency range and address", () => {
+test("what does not fit is named: Gen Workspace version, SDK, dependency range and address", () => {
 	const listed = listOf(entry("app-new", { kind: "app", mailflare: ">=2.0.0", sdk: "^9.0.0", app: { href: "/inbox", pages: [], routes: [] } }));
 	const plan = lib.planChanges(base({ listed, request: { action: "install", ids: ["app-new"] } }));
-	assert.ok(plan.problems.some((problem) => /needs Mailflare >=2\.0\.0; this is 1\.0\.0/.test(problem)));
+	assert.ok(plan.problems.some((problem) => /needs Gen Workspace >=2\.0\.0; this is 1\.0\.0/.test(problem)));
 	assert.ok(plan.problems.some((problem) => /plugin SDK/.test(problem)));
 	assert.ok(plan.problems.length >= 3, "the address clash with the Email app is listed too");
 	assert.equal(lib.canSave(plan), false);

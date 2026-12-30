@@ -1,3 +1,5 @@
+import { DEFAULT_APP_NAME } from "@/lib/branding/defaults";
+
 export const APPLE_PROFILE_FILE_NAME = "mailflare-calendar-contacts.mobileconfig";
 
 export type AppleProfileInput = {
@@ -55,10 +57,10 @@ export function buildAppleProfile({ origin, userId, username, password, calendar
 		"<dict>",
 		"\t<key>PayloadContent</key>",
 		"\t<array>",
-		...(calendar ? [account("CalDAV", "com.apple.caldav.account", "Mailflare Calendar")] : []),
-		...(contacts ? [account("CardDAV", "com.apple.carddav.account", "Mailflare Contacts")] : []),
+		...(calendar ? [account("CalDAV", "com.apple.caldav.account", `${DEFAULT_APP_NAME} Calendar`)] : []),
+		...(contacts ? [account("CardDAV", "com.apple.carddav.account", `${DEFAULT_APP_NAME} Contacts`)] : []),
 		"\t</array>",
-		"\t<key>PayloadDisplayName</key>\n\t<string>Mailflare calendar and contacts</string>",
+		`\t<key>PayloadDisplayName</key>\n\t<string>${DEFAULT_APP_NAME} calendar and contacts</string>`,
 		`\t<key>PayloadIdentifier</key>\n\t<string>com.mailflare.dav.${host}.${escapeXml(userId)}</string>`,
 		"\t<key>PayloadType</key>\n\t<string>Configuration</string>",
 		`\t<key>PayloadUUID</key>\n\t<string>${uuid()}</string>`,

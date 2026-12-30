@@ -2,7 +2,11 @@
 
 Every plugin and app lives in its own git repository and is installed at an exact release. This page is for plugin authors and administrators.
 
-The starter plugins use their upstream repositories, `coworkinc/plugin-<id>` (for example `coworkinc/plugin-app-booking`). The plugin SDK ships with Gen Workspace in `src/plugins/sdk`.
+Gen Workspace ships the private `@genius/workspace-plugin-sdk` v1.4.0 in `src/plugins/sdk`. Develop against a checkout of the target host; the SDK and its subpaths resolve through that checkout and are not installed separately from npm. Existing plugins can still import `@mailflare/plugin-sdk` and its subpaths. Use that alias only if your plugin must also support older hosts that lack the canonical name.
+
+Declare `"@genius/workspace-plugin-sdk": "*"` in the plugin's `dependencies`. Set `mailflare.sdk` to the SDK range you tested (for example `^1.4.0`) and `mailflare.mailflare` to the host release range you support. Keep the package import name consistent with the declared dependency.
+
+Starter sources are pinned to exact Git commits in [`scripts/workspace-plugin-lock.json`](../scripts/workspace-plugin-lock.json), for example `geniusdynamics/gw-plugin-app-booking`. The [Gen Workspace extensions catalog](https://github.com/geniusdynamics/gen-workspace-extensions) supplies public listing metadata; the host lock determines which starter sources are downloaded. The `mailflare` manifest keys and `mailflare.config.json` remain the supported names.
 
 ## What a plugin repository holds
 
@@ -12,7 +16,7 @@ The repository root is the plugin package: `package.json`, `src/`, and `migratio
 | --- | --- |
 | `id`, `name`, `kind` | Identity. `kind` is `app`, `feature`, `provider` or `database` |
 | `description` | Short text, shown on the plugin's card |
-| `author` | Optional plain text for the plugin page: who made it (up to 80 characters, for example `Cowork Inc`). The job that builds `extensions.json` copies it from the latest release's `package.json`. The page text is the `README.md` of the plugin's repository, read when the page opens and shown as markdown |
+| `author` | Optional plain text for the plugin page: who made it (up to 80 characters, for example `Genius Dynamics`). The catalog records the author from the published release or locked starter snapshot. The plugin page displays the source's `README.md` as markdown |
 | `repository` | `owner/repository` where releases are published. Needed for Admin → System to offer upgrades |
 | `mailflare` | Range of Gen Workspace versions it works with, for example `>=0.5.0` |
 | `sdk` | Range of the plugin SDK it works with, for example `^1.0.0` |
@@ -59,7 +63,7 @@ An app is found by Gen Workspace from its own `package.json` and `mailflare.conf
 | `pages` | More address prefixes the app owns, each with everything below it |
 | `routes` | Folders under `/api` the app owns |
 
-**Screens.** `exports["./pages"]` is a file with `"use client"` whose default export maps an address to a screen. The key is the address without its first slash: `notes` is `/notes`, `notes/[id]` is `/notes/5`, `notes/[...rest]` is any depth. The values of `[id]` arrive in the `params` prop. A key `layout` is the frame around every screen: put `AuthGuard` in it (from `@mailflare/plugin-sdk/host/components/auth/auth-guard`; `mode="public"` for pages anyone may open), the header, the sidebar. Without a `layout` the screens are shown to signed-in accounts only, on a plain page. `settings` is the app's settings screen in Admin → System, not an address. An address with no screen shows "not found".
+**Screens.** `exports["./pages"]` is a file with `"use client"` whose default export maps an address to a screen. The key is the address without its first slash: `notes` is `/notes`, `notes/[id]` is `/notes/5`, `notes/[...rest]` is any depth. The values of `[id]` arrive in the `params` prop. A key `layout` is the frame around every screen: put `AuthGuard` in it (from `@genius/workspace-plugin-sdk/host/components/auth/auth-guard`; `mode="public"` for pages anyone may open), the header, the sidebar. Without a `layout` the screens are shown to signed-in accounts only, on a plain page. `settings` is the app's settings screen in Admin → System, not an address. An address with no screen shows "not found".
 
 **Settings.** An app owns its settings and registers them in `mailflare.app.settings`; Gen Workspace only draws the menu and frame around them, and shows them while the app is on.
 
@@ -109,14 +113,14 @@ registers: {
 Record one after the action succeeded:
 
 ```ts
-import { recordActivity } from "@mailflare/plugin-sdk/host/lib/activity/record";
+import { recordActivity } from "@genius/workspace-plugin-sdk/host/lib/activity/record";
 
 await recordActivity(env, { type: "drive.link_created", actorUserId: user.id, metadata: { fileName: item.name }, request });
 ```
 
 Nothing is written while the switch is off, and the call never throws. `request` adds the location and device. Metadata may hold ids, counts, file names, domain names, mailbox addresses, account emails, key or webhook names and role names. Never subjects or bodies, file contents, event titles, contact details, secrets, tokens, key values or link addresses.
 
-To show your switches on your settings screen, render `<ActivitySwitches app="<your id>" />` from `@mailflare/plugin-sdk/host/components/activity/activity-switches`. They are also all listed under Admin → Activity → Activity settings.
+To show your switches on your settings screen, render `<ActivitySwitches app="<your id>" />` from `@genius/workspace-plugin-sdk/host/components/activity/activity-switches`. They are also all listed under Admin → Activity → Activity settings.
 
 ## Judging incoming mail
 
@@ -128,7 +132,7 @@ The same capability allows `email:spamFeedback`, called after someone marks a re
 
 None of these needs a change to Gen Workspace. The plugin is listed in `mailflare.config.json` like any other and found by what it exports.
 
-- **Mail service.** `kind: "provider"`, `sends: true`, and `exports` has `"./mail"` with `defineMailConnector` from `@mailflare/plugin-sdk/mail`. The provider id is the plugin id without `email-`, or `mailflare.provider`. Domains save that id as their sending or receiving provider. The connector sets its name, `check`, `setup`, `send` and the `inbound` and `events` routes; settings are environment variables. Example: `extensions/plugin-email-smtp`.
+- **Mail service.** `kind: "provider"`, `sends: true`, and `exports` has `"./mail"` with `defineMailConnector` from `@genius/workspace-plugin-sdk/mail`. The provider id is the plugin id without `email-`, or `mailflare.provider`. Domains save that id as their sending or receiving provider. The connector sets its name, `check`, `setup`, `send` and the `inbound` and `events` routes; settings are environment variables. Example: `extensions/plugin-email-smtp`.
 - **Database.** `kind: "database"`, `mailflare.driver` and `exports` `"./driver"` with `defineDatabaseDriver`. Besides `load` (the library) it gives `open(options, library)`, which returns a `SqlExecutor`: run one statement with its parameters and return rows. Selected with `DATABASE_DRIVER`. Check it with `npm run db:smoke -- <DATABASE_URL> <driver>`. Example: `extensions/plugin-db-neon`.
 - **File storage.** `exports` `"./platform"` with `defineStorageConnector`: `id`, `name`, `open(env)` returning a bucket (`get`, `head`, `put`, `delete`, `list`, multipart; `src/lib/storage/b2-bucket.ts` shows the shape) and optionally `configured(env)`. Selected with `COWORKINC_STORAGE=<id>`. Example: `extensions/plugin-storage-r2`.
 
@@ -159,7 +163,7 @@ Verify the plugin's license at the release tag before bundling or redistributing
 - A starter ID such as `app-email` selects its source from the Workspace lock. The corresponding mapped repository name and former `coworkinc/plugin-*` name are accepted as aliases for the same snapshot. For example, `geniusdynamics/gw-plugin-app-mail` keeps the ID `app-email`, and `geniusdynamics/gw-spamml` keeps the ID `email-spamml`.
 - Use `owner/name` for a third-party download or a bare ID for a local third-party checkout.
 - Versions are exact (`1.2.0`), never a range or `latest`.
-- Without the file, the build uses the default config (`DEFAULT_CONFIG` in `scripts/resolve-plugins-utils.mjs`); a file replaces it. An empty list (`{}`) builds the starter set: the official plugins at the default version of this Gen Workspace release (`DEFAULT_PLUGINS` in `scripts/resolve-plugins-utils.mjs`). That set is only a starting point; once a list names plugins, the list is final.
+- Without the file, `DEFAULT_CONFIG` in `scripts/resolve-plugins-utils.mjs` selects 25 starters, plus required plugins such as `storage-s3`. A config file replaces that selection. If its `plugins` map is empty, the resolver selects all available plugins, including the entire locked starter set. A non-empty selection builds the listed plugins plus required plugins and selected dependency or feature providers.
 
 The build downloads the whole starter set, the listed third-party plugins and any plugin the environment requires. It fetches each starter by exact commit into `extensions/plugin-<id>@<version>+<commit>` and checks the complete Git tree before linking `extensions/plugin-<id>` to it. A previous cache named only by version cannot satisfy the lock. A starter pin at an unsupported version stops the build; review its data and upgrade path before changing the installation's selection. A starter checkout or a conflicting link blocks the build and is left in place. Third-party downloads still use exact tags. If a cache at that version has no recorded source or belongs to a different repository, the build downloads to a separate repository-qualified cache and leaves the old folder in place.
 
@@ -169,9 +173,8 @@ The list decides what is built, not what is downloaded: a starter plugin the lis
 
 Develop a starter plugin in its own repository. Gen Workspace only uses the verified tree in its lock for that ID. For third-party development, clone the repository into `extensions/plugin-<id>`, without a version in the name. If a download link of that name is there, remove the link first (`rm extensions/plugin-<id>`). Versioned folders hold downloads.
 
-- The build uses your folder, whatever version `mailflare.config.json` names, and prints which plugins came from your folders. This includes a deploy from your computer.
-- When your folder is older than the version Gen Workspace lists, the build warns you. `npm run plugins:update` runs `git pull` in all your plugin folders and skips those with uncommitted changes.
-- In CI, a folder that differs from the list stops the build with both versions named.
+- For a selected third-party plugin, its local Git checkout takes precedence over a download. The build prints the local checkouts it uses. A version mismatch or an explicit `owner/name` entry for a local checkout stops CI; use the bare ID for local development.
+- `npm run plugins:update` fast-forwards only third-party Git checkouts. It skips folders with uncommitted changes or branches without an upstream. Starter snapshots are updated through the host lock.
 - To go back to the downloaded release, move your folder out of `extensions/`.
 
 Commit and publish your release from your folder.
@@ -218,7 +221,7 @@ A selection can mix plugins: what an action does not apply to is skipped, and th
 
 Before saving, a confirmation lists what will be in the list, what else is needed, what does not fit (Gen Workspace, SDK or dependency versions, address clashes) and what is skipped. The whole set is judged together, so installing a plugin together with the one it needs works. Install, update and remove are **one save and one deploy**, however many plugins are ticked.
 
-**How a save works.** The screen starts `.github/workflows/plugin-update.yml` in the installation repository (the same `GITHUB_UPDATE_TOKEN`, `GITHUB_UPDATE_REPO`, `GITHUB_UPDATE_REF` and `MAILFLARE_UPDATE_TOKEN` as the update button). The workflow reads its inputs through `env` only, validates ids, repositories and exact versions, checks that each changed plugin's release can be downloaded and is the plugin and version it claims, changes `mailflare.config.json` (every other setting, such as `entry`, stays), then commits and pushes once. The push deploys. The screen shows **Deploying** until the new build is live, and shows a failed run with a link; it never reports a failed run as saved. If someone changed the file after the screen read it, the run stops and nothing is written.
+**How a save works.** The screen starts `.github/workflows/plugin-update.yml` in the installation repository (the same `GITHUB_UPDATE_TOKEN`, `GITHUB_UPDATE_REPO`, `GITHUB_UPDATE_REF` and `MAILFLARE_UPDATE_TOKEN` as the update button). The workflow reads its inputs through `env` and validates the resulting pins against the host lock. For a changed starter pin, it downloads the locked commit and verifies its tree; for a changed third-party pin, it downloads the exact `v<version>` tag. Both must match the requested ID and version. The workflow then updates `mailflare.config.json`, keeps settings such as `entry`, and commits and pushes once to deploy. The screen shows **Deploying** until the new build is live and links to failed runs. If the file changed after the screen read it, the workflow stops before writing it.
 
 - If the repository does not have the workflow yet, the screen asks you to update Gen Workspace first (one time).
 - Self-hosted, or without the token: the screen shows the file to copy by hand.
@@ -227,14 +230,14 @@ Before saving, a confirmation lists what will be in the list, what else is neede
 
 ## Upgrade and go back (Admin → System)
 
-Once a day, and on **Check for updates**, Gen Workspace looks for newer releases (public data; nothing about the installation is sent). A plugin with a `repository` lists its releases with **Fits** or **Does not fit**.
+Once a day, and on **Check for updates**, Gen Workspace looks up public release metadata. A starter shows only the snapshot verified by the current host lock; a new upstream tag or catalog listing does not expand that selection. A third-party plugin with a repository lists its releases with **Fits** or **Does not fit**.
 
 Published builds read one `extensions.json` from the Genius Dynamics catalog. If a starter is missing from the catalog, release checks use its locked source commit. **Show older versions** can only offer snapshots trusted by this Workspace build; it never queries former starter tags. For third-party plugins, the admin can still check the source repository's published releases. Catalog metadata describes the plugin and its declared compatibility; Workspace verifies starter identity, version and commit against its own lock.
 
 The "update available" line uses the same sources: the latest published release of Gen Workspace, the verified snapshot for each starter, and published releases for third-party plugins.
 
-- **Upgrade**: choose a release. If it needs a newer Gen Workspace, SDK or plugin, the screen names both sides and offers to update that first, or cancel. Otherwise choosing it is one save through the same workflow as above: it writes the exact version to `mailflare.config.json`, the deploy fetches it and its new migrations run afterwards, while the plugin is on. Without `GITHUB_UPDATE_TOKEN` the screen shows the file to change by hand.
-- **Go back**: choose an older release. Migrations only add, so an older release can usually read newer data. If the plugin applied a migration the older release does not know, a warning says so and offers: stay, go back anyway (the newer columns stay and are ignored), restore a backup made on that version, or cancel. There are no undo migrations.
+- **Upgrade a third-party plugin**: choose a release. If it needs a newer Gen Workspace, SDK or plugin, the screen names both sides and offers to update that first, or cancel. Otherwise choosing it is one save through the same workflow as above: it writes the exact version to `mailflare.config.json`, the deploy fetches it and its new migrations run afterwards, while the plugin is on. Without `GITHUB_UPDATE_TOKEN` the screen shows the file to change by hand.
+- **Go back to an older third-party release**: if the plugin applied a migration the older release does not know, the screen offers to stay, go back anyway (the newer columns stay), restore a backup made on that version, or cancel. There are no undo migrations.
 - **Rollback of Gen Workspace itself**: when the running build is older than the version that last ran a plugin's install step, Admin → System shows a warning and the install step does not run again.
 
 `.github/workflows/deploy-update.yml` keeps `mailflare.config.json` when an installation updates from upstream, so the chosen versions survive.

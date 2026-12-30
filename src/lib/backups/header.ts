@@ -10,7 +10,7 @@ const catalog = catalogJson as unknown as PluginCatalog;
 /** File keys kept per app; a longer list is cut and marked, with the real count beside it. */
 export const BACKUP_FILE_KEY_LIMIT = 20000;
 
-/** Mailflare's version and every plugin's id, version, on/off state and newest applied migration. */
+/** Gen Workspace's version and every plugin's id, version, on/off state and newest applied migration. */
 export async function buildBackupHeader(db: D1Database): Promise<BackupHeader> {
 	const dialect = dialectOf(db);
 	const off = await switchedOffPlugins(db, dialect);

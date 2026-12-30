@@ -10,7 +10,7 @@ const outDir = mkdtempSync(join(root, "node_modules", "mailflare-push-notificati
 after(() => rmSync(outDir, { recursive: true, force: true }));
 
 await build({
-	entryPoints: { push: join(root, "src/lib/push/server.ts") },
+	entryPoints: { push: join(root, "src/lib/push/server.ts"), native: join(root, "src/lib/push/native.ts") },
 	outdir: outDir,
 	outExtension: { ".js": ".mjs" },
 	bundle: true,
@@ -23,6 +23,7 @@ await build({
 });
 
 const { buildNewMessagePushContent } = await import(pathToFileURL(join(outDir, "push.mjs")).href);
+const { buildApnsPayload } = await import(pathToFileURL(join(outDir, "native.mjs")).href);
 
 const payload = {
 	type: "new_message",
@@ -32,6 +33,12 @@ const payload = {
 	fromName: "Example",
 	subject: "Your verification code",
 };
+
+test("APNs fallback uses the Workspace name and leaves the private payload shape unchanged", async () => {
+	const result = await buildApnsPayload({ publicKey: null, previews: false }, "account_123", payload);
+	assert.deepEqual(result.aps.alert, { title: "Gen Workspace", body: "New message" });
+	assert.deepEqual(result.mf, { v: 1, accountId: "account_123", mailboxId: "mbx_123" });
+});
 
 test("Web Push shows the subject and the sender", () => {
 	const content = buildNewMessagePushContent(payload);

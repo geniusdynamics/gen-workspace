@@ -1,5 +1,5 @@
 /*
- * The contract between Mailflare and a platform connector: the part of the Cloudflare platform that used to be
+ * The contract between Gen Workspace and a platform connector: the part of the Cloudflare platform that used to be
  * built into core (object storage in R2, the D1 database). Connectors see only what core hands them and never
  * import core code.
  */
@@ -13,7 +13,7 @@ export type StorageConnector = {
 	/** The bucket this connector serves, from the Worker's own bindings or variables; null when it is not set up. */
 	open(env: Readonly<Record<string, unknown>>): R2Bucket | null;
 	/**
-	 * For a storage connector plugin: whether its variables are set, so Mailflare uses it without being told. Without
+	 * For a storage connector plugin: whether its variables are set, so Gen Workspace uses it without being told. Without
 	 * it, the connector is used only when `COWORKINC_STORAGE` names its id. When `COWORKINC_STORAGE` is unset, the S3-compatible plugin (`B2_*`, `S3_*`) wins over other plugins; when it names a storage, that one is used and nothing else.
 	 */
 	configured?(env: Readonly<Record<string, unknown>>): boolean;
@@ -21,7 +21,7 @@ export type StorageConnector = {
 	problem?(env: Readonly<Record<string, unknown>>): string | null;
 	/** The bucket in use, for the storage status. Never credentials. */
 	status?(env: Readonly<Record<string, unknown>>): { provider: string; bucket: string; endpoint: string } | null;
-	/** A URL that lets a browser PUT exactly `size` bytes to `key`; without it, uploads go through Mailflare. */
+	/** A URL that lets a browser PUT exactly `size` bytes to `key`; without it, uploads go through Gen Workspace. */
 	presignPut?(env: Readonly<Record<string, unknown>>, key: string, size: number, expiresSeconds: number): Promise<string>;
 };
 

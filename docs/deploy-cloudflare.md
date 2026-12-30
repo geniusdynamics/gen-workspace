@@ -157,7 +157,7 @@ The assistant uses the Workers AI `AI` binding and the `mailflare-agent` queue.
 
 Auto-drafting is a separate opt-in. It skips spam, automated mail and mailboxes with out-of-office replies on. The reviewer must open each draft and confirm it before it is sent. The five-minute cron recovers pending drafts.
 
-External AI tools connect to `https://<your-mailflare-origin>/mcp`, and outside MCP servers need `MCP_ENCRYPTION_KEY`. See [Email assistant and MCP](email-assistant-and-mcp.md).
+External AI tools connect to `https://<your-workspace-host>/mcp`, and outside MCP servers need `MCP_ENCRYPTION_KEY`. See [Email assistant and MCP](email-assistant-and-mcp.md).
 
 ## Related
 

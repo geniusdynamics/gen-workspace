@@ -5,7 +5,7 @@
  */
 export type DatabaseDialect = "sqlite" | "postgres" | "mysql";
 
-/** The drivers that ship with Mailflare, each with an executor in `src/db/drivers`. */
+/** The drivers that ship with Gen Workspace, each with an executor in `src/db/drivers`. */
 export type BuiltinDatabaseDriver =
 	| "d1"
 	| "libsql"

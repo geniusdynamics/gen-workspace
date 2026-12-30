@@ -106,8 +106,8 @@ export function buildRestorePreview(input: { document: DatabaseBackupDocument; c
 		conflicts.push({ id: `not-included:${app.id}`, appId: app.id, kind: "not-included", message: `The backup does not include ${app.name}. Restoring may remove the ${app.name} data here (a safety copy is saved first).`, options: [{ id: "restore-anyway", label: "Restore anyway" }, cancel] });
 	}
 	if (header) {
-		if (compareVersions(header.mailflare, current.mailflare) > 0) conflicts.push({ id: "newer:core", appId: null, kind: "newer", message: `The backup was made on Mailflare ${header.mailflare}; this installation is ${current.mailflare}.`, options: [{ id: "fix-first", label: "Update Mailflare, then restore again", recommended: true }, { id: "drop-fields", label: "Restore anyway and drop the fields this version does not have" }, cancel] });
-		else if (compareVersions(header.mailflare, current.mailflare) < 0) conflicts.push({ id: "older:core", appId: null, kind: "older", message: `The backup was made on Mailflare ${header.mailflare}; this installation is ${current.mailflare}.`, options: [{ id: "migrate-after", label: "Restore, then run the pending migrations (automatic)", recommended: true }, cancel] });
+		if (compareVersions(header.mailflare, current.mailflare) > 0) conflicts.push({ id: "newer:core", appId: null, kind: "newer", message: `The backup was made on Gen Workspace ${header.mailflare}; this installation is ${current.mailflare}.`, options: [{ id: "fix-first", label: "Update Gen Workspace, then restore again", recommended: true }, { id: "drop-fields", label: "Restore anyway and drop the fields this version does not have" }, cancel] });
+		else if (compareVersions(header.mailflare, current.mailflare) < 0) conflicts.push({ id: "older:core", appId: null, kind: "older", message: `The backup was made on Gen Workspace ${header.mailflare}; this installation is ${current.mailflare}.`, options: [{ id: "migrate-after", label: "Restore, then run the pending migrations (automatic)", recommended: true }, cancel] });
 	}
 	for (const file of input.files ?? []) {
 		if (!file.missing.length) continue;

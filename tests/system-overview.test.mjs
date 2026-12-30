@@ -33,7 +33,7 @@ const all = [email, resend, contacts];
 
 test("compatibility names the item and both versions", () => {
 	assert.deepEqual(checkCompatibility(email, all, "0.5.8", () => true), { ok: true, problems: [] });
-	assert.deepEqual(checkCompatibility(email, all, "0.4.0", () => true).problems, ["Needs Mailflare >=0.5.0; this is 0.4.0"]);
+	assert.deepEqual(checkCompatibility(email, all, "0.4.0", () => true).problems, ["Needs Gen Workspace >=0.5.0; this is 0.4.0"]);
 	const soft = checkCompatibility(resend, all, "0.5.8", () => true);
 	assert.equal(soft.ok, false);
 	assert.deepEqual(soft.problems, ["Works better with Contacts ^2.0.0; this is 1.0.0"]);
@@ -48,7 +48,7 @@ test("updates say what has to update first", () => {
 	assert.equal(isNewer("1.0.0", "1.0.0"), false);
 	assert.deepEqual(updateStatus(email, undefined, all, "0.5.8", null), { available: null, after: [] });
 	assert.deepEqual(updateStatus(email, { id: "app-email", version: "1.2.0", mailflare: ">=0.5.0", requires: {} }, all, "0.5.8", null), { available: null, after: [] });
-	assert.deepEqual(updateStatus(email, { id: "app-email", version: "2.0.0", mailflare: "^0.6.0", requires: {} }, all, "0.5.8", "0.6.0"), { available: "2.0.0", after: ["Mailflare 0.6.0"] });
+	assert.deepEqual(updateStatus(email, { id: "app-email", version: "2.0.0", mailflare: "^0.6.0", requires: {} }, all, "0.5.8", "0.6.0"), { available: "2.0.0", after: ["Gen Workspace 0.6.0"] });
 	assert.deepEqual(updateStatus(resend, { id: "email-resend", version: "1.1.0", mailflare: ">=0.1.0", requires: { "app-email": "^2.0.0" } }, all, "0.5.8", null), { available: "1.1.0", after: ["Email ^2.0.0"] });
 });
 

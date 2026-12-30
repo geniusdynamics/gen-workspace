@@ -4,8 +4,8 @@ Run from repo root with the ownership map from the analysis (own.json)."""
 import json,os,re,sys,subprocess
 own=json.load(open(sys.argv[1]))
 root='.'
-HOST='@mailflare/plugin-sdk/host/'
-HOST_PREFIXES=(HOST,'@genius/workspace-plugin-sdk/host/')
+HOST='@genius/workspace-plugin-sdk/host/'
+HOST_PREFIXES=(HOST,'@mailflare/plugin-sdk/host/')
 def dest(f): return f"extensions/plugin-app-{own[f]}/src/system/{f[4:]}"
 moved={f:dest(f) for f in own}
 S=set()

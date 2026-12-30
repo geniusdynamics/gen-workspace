@@ -124,7 +124,8 @@ test("alert email goes to the domain owner only for new alerts, and a send failu
 	assert.equal(f.mails.length, 1);
 	assert.equal(f.mails[0].to, "owner@example.com");
 	assert.equal(f.mails[0].hostname, "example.com");
-	assert.match(f.mails[0].subject, /example\.com/);
+	assert.match(f.mails[0].subject, /^Gen Workspace: .*\(example\.com\)$/);
+	assert.match(f.mails[0].text, /^Gen Workspace noticed something about example\.com:/);
 	assert.match(f.mails[0].text, /198\.51\.100\.1/);
 	const g = await fixture(t, { alertEmail: true });
 	g.stat({ day: dayOf(1), ip: "198.51.100.1", pass: false, count: 25 });

@@ -28,7 +28,7 @@ npx wrangler secret put B2_BUCKET
 npx wrangler secret put B2_ENDPOINT
 ```
 
-S3 and Backblaze are served by the `storage-s3` plugin (`coworkinc/plugin-storage-s3`). Every build includes it, so there is nothing to add to `mailflare.config.json`.
+S3 and Backblaze are served by the `storage-s3` plugin, from the Genius Dynamics source in the [Workspace lock](../scripts/workspace-plugin-lock.json). Every build includes it, so there is nothing to add to `mailflare.config.json`.
 
 **AWS S3.** Set `COWORKINC_S3_BUCKET`, `COWORKINC_S3_REGION`, `COWORKINC_S3_ACCESS_KEY_ID` and `COWORKINC_S3_SECRET_ACCESS_KEY`. The two keys fall back to `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, so one IAM user can serve SES and storage. The user needs `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` and `s3:AbortMultipartUpload` on `arn:aws:s3:::<bucket>/*`.
 
@@ -90,6 +90,8 @@ The button runs `.github/workflows/deploy-update.yml` in your installation repos
    | GitHub → Actions | `MAILFLARE_UPDATE_TOKEN` | Secret | The same token |
    | GitHub → Actions | `UPDATE_SOURCE_REPOSITORY` | Variable, optional | Source repository; defaults to `geniusdynamics/gen-workspace`. Clear any old value that points elsewhere unless you intend to update from that source. |
 
+   `UPDATE_SOURCE_REPOSITORY` changes only the GitHub Actions source. The dashboard still discovers system updates from `geniusdynamics/gen-workspace`, so a dashboard-provided tag or SHA may fail validation against a different source. For a custom source, run the workflow with a published release tag from that repository or a full commit SHA reachable from its default branch. Leaving the workflow target empty selects that source’s latest published release.
+
 3. Check that `.github/workflows/deploy-update.yml` exists on the branch. If it is missing or older, copy the [current workflow](https://github.com/geniusdynamics/gen-workspace/blob/main/.github/workflows/deploy-update.yml) once by hand. The source repository does not run installation update jobs.
 
 4. Installing, updating and removing plugins (Admin → System) uses a second workflow, `.github/workflows/plugin-update.yml`, with the same token and variables. It arrives with a Gen Workspace update, so an installation made before it exists must **update Gen Workspace once**; until then the screen says so. The workflow needs the same `MAILFLARE_UPDATE_TOKEN` secret (Contents: read and write on this repository).
@@ -111,7 +113,7 @@ Deploying and migrating are separate steps.
 
 ## Branding license
 
-Apply all migrations, then activate a Pro or Team key under **Admin → Licenses**. Gen Workspace sends the key to Paymug and stores only a one-way hash and the activation state.
+The Community installation does not need Paymug to build or run. Paid license actions under **Admin → Licenses** use the existing Paymug integration. Activation and validation send the key, product ID, installation ID and URL, and host version to Paymug; deactivation sends the product and installation IDs. The local license record stores a one-way hash of the key and activation metadata.
 
 ## Related
 

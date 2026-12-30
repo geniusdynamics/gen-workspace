@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { SMTPServer } from "smtp-server";
 import type { SMTPServerSession } from "smtp-server";
+import { DEFAULT_APP_NAME } from "@/lib/branding/defaults";
 import { intakeIncomingMail } from "@/lib/email/incoming-service";
 import { inboundAttachmentLimitReasonFromRaw } from "@/lib/email/inbound-attachments";
 import { recordRuleMatch, resolveInboundAddress } from "@/lib/email/routing";
@@ -76,7 +77,7 @@ export function startSmtpListener(
 		disabledCommands: options.tls ? ["AUTH"] : ["AUTH", "STARTTLS"],
 		...(options.tls ? { key: readFileSync(options.tls.keyPath), cert: readFileSync(options.tls.certPath) } : {}),
 		size: options.maxSize,
-		banner: "Mailflare",
+		banner: DEFAULT_APP_NAME,
 		onData(stream, session: SMTPServerSession, callback) {
 			const chunks: Buffer[] = [];
 			let received = 0;

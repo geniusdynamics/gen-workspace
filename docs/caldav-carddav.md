@@ -64,7 +64,7 @@ Add a CalDAV and a CardDAV account with the server address, your email and the a
 
 ## What syncs
 
-- **One calendar** named "Mailflare" by default for CalDAV clients (renamable on the device) and **one address book**. Events appear in the Gen Workspace calendar, reminders, booking availability and the assistant tools.
+- **One calendar** named “Gen Workspace” by default for CalDAV clients (renamable on the device) and **one address book**. Events appear in the Gen Workspace calendar, reminders, booking availability and the assistant tools.
 - **Repeats:** every repeat rule a phone creates shows correctly in Gen Workspace and on every device. A rule Gen Workspace's editor cannot express (every 2 weeks, 2nd Tuesday, yearly) shows as "Custom repeat (set in another app)": title, time, place and guests stay editable, the rule is kept. Changing one occurrence on a phone shows that occurrence moved in Gen Workspace.
 - **Invitations** still waiting for an answer, and declined or cancelled events, are not on the device calendar.
 - **Contacts** added on the phone with an email address appear on the Contacts page and in composer suggestions; contacts you add in Gen Workspace appear on the phone. Contacts collected automatically from mail are not pushed to phones.

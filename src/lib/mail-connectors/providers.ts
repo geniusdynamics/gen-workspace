@@ -2,7 +2,7 @@ import type { ConnectorProvider } from "@genius/workspace-plugin-sdk/mail";
 import { mailConnectors } from "@/plugins/generated-mail";
 
 /**
- * The mail providers a domain can choose. Five ship with Mailflare and are always accepted by name (their
+ * The mail providers a domain can choose. Five ship with Gen Workspace and are always accepted by name (their
  * connector may still be missing from a build, which later answers with `MissingConnectorError`). Every other
  * provider is a connector plugin: listing the plugin in `mailflare.config.json` is all it takes.
  */
@@ -20,7 +20,7 @@ export type ListedMailProvider = {
 	description: string | null;
 	sends: boolean;
 	receives: boolean;
-	/** One of the five that ship with Mailflare, which have their own screens on the Domains page. */
+	/** One of the five that ship with Gen Workspace, which have their own screens on the Domains page. */
 	builtin: boolean;
 };
 

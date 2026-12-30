@@ -13,7 +13,7 @@ MCP mail tools need no AI provider in Gen Workspace.
 
    | Setting | Value |
    | --- | --- |
-   | URL | `https://<your-mailflare-origin>/mcp` |
+   | URL | `https://<your-workspace-host>/mcp` |
    | Transport | Streamable HTTP |
    | Header | `Authorization: Bearer <key>` |
 

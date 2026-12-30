@@ -3,7 +3,7 @@ import type { AppRoutePageProps } from "./types";
 
 /**
  * The one page entry every app can use. An address that no file in src/app answers ends here, and the app that
- * claims it (`mailflare.app` in its package.json) shows its own screen. A new app needs no file in Mailflare.
+ * claims it (`mailflare.app` in its package.json) shows its own screen. A new app needs no file in Gen Workspace.
  */
 export default async function Page({ params }: AppRoutePageProps) {
 	const { path } = await params;

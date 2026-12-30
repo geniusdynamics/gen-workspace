@@ -108,6 +108,8 @@ Other notes:
 
 ### Docker Compose with PostgreSQL
 
+These examples assume a fresh database. Keep the database name, role and volume of an existing installation.
+
 1. Add this under `services:` in your Compose file:
 
    ```yaml
@@ -115,24 +117,24 @@ Other notes:
        image: postgres:17
        restart: unless-stopped
        environment:
-         POSTGRES_USER: mailflare
+         POSTGRES_USER: gen_workspace
          POSTGRES_PASSWORD: change-me
-         POSTGRES_DB: mailflare
+         POSTGRES_DB: gen_workspace
        volumes:
-         - mailflare-db:/var/lib/postgresql/data
+         - gen-workspace-db:/var/lib/postgresql/data
    ```
 
-2. Add `mailflare-db:` under the top-level `volumes:`.
+2. Add `gen-workspace-db:` under the top-level `volumes:`.
 3. Set this in `.env.docker`:
 
    ```bash
-   DATABASE_URL=postgres://mailflare:change-me@db:5432/mailflare
+   DATABASE_URL=postgres://gen_workspace:change-me@db:5432/gen_workspace
    ```
 
 ### Run from source
 
 ```bash
-DATABASE_URL=postgres://postgres:pw@127.0.0.1:5432/mailflare npm run dev:node
+DATABASE_URL=postgres://postgres:pw@127.0.0.1:5432/gen_workspace npm run dev:node
 ```
 
 ## Test a database
@@ -144,10 +146,10 @@ DATABASE_URL=postgres://postgres:pw@127.0.0.1:5432/mailflare npm run dev:node
 MAILFLARE_DB_DIALECT=postgres npm run db:smoke -- pglite://memory
 
 # Real servers
-docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=pw -e POSTGRES_DB=mailflare postgres:17
-docker run -d -p 3306:3306 -e MYSQL_ROOT_PASSWORD=pw -e MYSQL_DATABASE=mailflare mysql:8.4
-MAILFLARE_DB_DIALECT=postgres npm run db:smoke -- postgres://postgres:pw@127.0.0.1:5432/mailflare
-MAILFLARE_DB_DIALECT=mysql npm run db:smoke -- mysql://root:pw@127.0.0.1:3306/mailflare
+docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=pw -e POSTGRES_DB=gen_workspace postgres:17
+docker run -d -p 3306:3306 -e MYSQL_ROOT_PASSWORD=pw -e MYSQL_DATABASE=gen_workspace mysql:8.4
+MAILFLARE_DB_DIALECT=postgres npm run db:smoke -- postgres://postgres:pw@127.0.0.1:5432/gen_workspace
+MAILFLARE_DB_DIALECT=mysql npm run db:smoke -- mysql://root:pw@127.0.0.1:3306/gen_workspace
 ```
 
 ## Migrations

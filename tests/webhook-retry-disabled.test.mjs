@@ -13,7 +13,7 @@ await build({
 		contents: `
 			export { SqliteDatabase } from "./server/runtime/sqlite-database.ts";
 			export { applyMigrations } from "./server/runtime/migrate.ts";
-			export { processWebhookRetry, runDelivery } from "./src/lib/email/webhooks.ts";
+			export { processWebhookRetry, runDelivery, sendTestDelivery } from "./src/lib/email/webhooks.ts";
 		`,
 		resolveDir: root,
 		sourcefile: "webhook-retry-entry.ts",
@@ -35,7 +35,7 @@ await build({
 		},
 	}],
 });
-const { SqliteDatabase, applyMigrations, processWebhookRetry, runDelivery } = await import(pathToFileURL(join(directory, "entry.mjs")).href);
+const { SqliteDatabase, applyMigrations, processWebhookRetry, runDelivery, sendTestDelivery } = await import(pathToFileURL(join(directory, "entry.mjs")).href);
 
 async function setup(t) {
 	const database = new SqliteDatabase(":memory:");
@@ -69,4 +69,14 @@ test("the manual retry button still runs a delivery of a disabled webhook", asyn
 	const result = await runDelivery(env, "d", { userId: "admin" });
 	assert.deepEqual(posted, ["https://hooks.example.com/in"]);
 	assert.equal(result.status, "retrying");
+});
+
+test("the operator's test event uses Workspace branding", async (t) => {
+	const { env } = await setup(t);
+	const { deliveryId } = await sendTestDelivery(env, { id: "hook", url: "https://hooks.example.com/in", secret: "secret", maxAttempts: 5 });
+	const { payload } = env.DB.db.prepare("SELECT payload FROM webhook_deliveries WHERE id = ?").get(deliveryId);
+	const event = JSON.parse(payload);
+	assert.equal(event.type, "message.inbound");
+	assert.equal(event.test, true);
+	assert.equal(event.data.subject, "Gen Workspace test delivery");
 });

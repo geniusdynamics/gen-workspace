@@ -5,7 +5,7 @@ import { listBackupTables } from "./tables";
 
 const catalog = catalogJson as unknown as PluginCatalog;
 
-/** Every table Mailflare itself owns. Always backed up. */
+/** Every table Gen Workspace itself owns. Always backed up. */
 export const SYSTEM_SECTION = "system";
 /** Tables no plugin in this build claims (an app that was removed or is not in the build). */
 export const OTHER_SECTION = "other";

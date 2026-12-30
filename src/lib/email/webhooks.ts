@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import type { AppDatabase } from "@/db";
 import { users, webhookDeliveries, webhooks } from "@/db/schema";
+import { DEFAULT_APP_NAME } from "@/lib/branding/defaults";
 import { newId } from "@/lib/ids";
 import { assertResolvesPublic, isPublicHttpsUrl, PUBLIC_HTTPS_URL_MESSAGE } from "@/lib/security/public-url";
 import { publicFetch } from "@/lib/security/public-fetch";
@@ -222,7 +223,7 @@ export async function sendTestDelivery(
 			messageId: "test",
 			from: "postmaster@example.com",
 			to: "inbox@example.com",
-			subject: "Mailflare test delivery",
+			subject: `${DEFAULT_APP_NAME} test delivery`,
 		},
 	});
 	const delivery = await createDelivery(db, hook.id, "message.inbound", body);

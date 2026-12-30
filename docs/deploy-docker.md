@@ -71,7 +71,7 @@ With Compose, set the same build arg under `build:` in `docker-compose.yml`.
 
 ### Plugins from their own repositories
 
-Plugins live in their own repositories: `docker build` downloads the official ones and any other listed in `mailflare.config.json` (tag `v<version>`) and installs them in the image. The prebuilt image has only the official plugins. See [Releasing a plugin](releasing-a-plugin.md#docker). To build without reaching GitHub, pass `--build-arg MAILFLARE_PLUGIN_REPOSITORY_BASE=<mirror>`.
+Plugins live in their own repositories: `docker build` downloads starters at the commits in the [Workspace lock](../scripts/workspace-plugin-lock.json) and other plugins listed in `mailflare.config.json` at their exact `v<version>` tags. See [Releasing a plugin](releasing-a-plugin.md#docker). To use a Git mirror for plugin downloads, pass `--build-arg MAILFLARE_PLUGIN_REPOSITORY_BASE=<mirror>`.
 
 ## Receiving mail
 

@@ -113,6 +113,13 @@ test("the calendar home lists the one calendar at depth 1 and none at depth 0", 
 	assert.deepEqual(hrefs(await (await propfind(env, "/dav/addressbooks/u1/", key, "<A:resourcetype/>", "1")).text()), ["/dav/addressbooks/u1/", BOOK]);
 });
 
+test("a configured calendar display name takes precedence over the Workspace default", async (t) => {
+	const { env, key, sql } = await fixture(t);
+	sql.prepare("INSERT INTO dav_collections (id, user_id, kind, display_name, created_at, updated_at) VALUES ('cal:u1', 'u1', 'calendar', ?, 1, 1)").run("Mailflare & Partners");
+	const response = await propfind(env, CAL, key, "<A:displayname/>");
+	assert.match(await response.text(), /<D:displayname>Mailflare &amp; Partners<\/D:displayname>/);
+});
+
 test("the calendar collection carries the properties clients ask for", async (t) => {
 	const { env, key } = await fixture(t);
 	const names = "<A:resourcetype/><A:displayname/><C:supported-calendar-component-set/><C:supported-calendar-data/><C:max-resource-size/><C:min-date-time/><C:max-date-time/><C:max-instances/><C:max-attendees-per-instance/><C:calendar-timezone/><S:getctag/><A:sync-token/><A:supported-report-set/><A:current-user-privilege-set/><A:owner/>";
@@ -120,7 +127,7 @@ test("the calendar collection carries the properties clients ask for", async (t)
 	assert.equal(response.status, 207);
 	const text = await response.text();
 	assert.match(text, /<D:resourcetype><D:collection\/><C:calendar\/><\/D:resourcetype>/);
-	assert.match(text, /<D:displayname>Mailflare<\/D:displayname>/);
+	assert.match(text, /<D:displayname>Gen Workspace<\/D:displayname>/);
 	assert.match(text, /<C:supported-calendar-component-set><C:comp name="VEVENT"\/><\/C:supported-calendar-component-set>/);
 	assert.match(text, /<C:max-resource-size>1048576<\/C:max-resource-size>/);
 	assert.match(text, /<C:min-date-time>19000101T000000Z<\/C:min-date-time><C:max-date-time>22000101T000000Z<\/C:max-date-time>/);

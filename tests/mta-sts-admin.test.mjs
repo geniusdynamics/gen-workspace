@@ -105,7 +105,9 @@ test("an MX host that is not a plain host name refuses the publish instead of be
 
 test("a record at _mta-sts that is not ours blocks publishing, and nothing is stored", async (t) => {
 	const foreign = await fixture(t, { record: "v=STSv1; id=handmade1" });
-	assert.deepEqual(await put(foreign, { mode: "testing" }).then((r) => [r.status, r.code]), [409, "MTA_STS_RECORD_EXISTS"]);
+	const result = await put(foreign, { mode: "testing" });
+	assert.deepEqual([result.status, result.code], [409, "MTA_STS_RECORD_EXISTS"]);
+	assert.match(result.message, /Gen Workspace did not publish/);
 	assert.equal(foreign.row(), undefined);
 	assert.equal(foreign.state.record, "v=STSv1; id=handmade1");
 	const many = await fixture(t, { record: ["v=STSv1; id=a", "v=STSv1; id=b"] });

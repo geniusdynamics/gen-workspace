@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Each installation has its own config file; one in this repository would reach all of them.
+      # Installations own their plugin list. The template uses the Workspace defaults.
       - name: No mailflare.config.json in the template
         run: |
           if git ls-files --error-unmatch mailflare.config.json >/dev/null 2>&1; then
@@ -29,7 +29,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Lint, the type check and one test read the generated migration bundle.
+      # Prepare the migration bundle and resolve the locked Workspace starters before the checks.
       - run: npm run db:bundle
       - run: npm run lint
       - run: npx tsc --noEmit

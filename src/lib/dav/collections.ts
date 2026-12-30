@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { davCollections } from "@/db/schema";
+import { DEFAULT_APP_NAME } from "@/lib/branding/defaults";
 import { davArea } from "./area";
 import { ensureSyncState, etagFromSeq, formatSyncToken, currentSeq, addressBookCollectionId, calendarCollectionId } from "./changes";
 import { collection, el, href, MAX_LISTED, NS, precondition, selectProps, streamMultistatus, XML_HEADERS, type ListedRow, type Property } from "./common";
@@ -69,7 +70,7 @@ export function collectionProperties(area: Area, ctx: DavContext): Property[] {
 	const calendar = area === "calendars";
 	const props: Property[] = [
 		{ ns: NS.dav, name: "resourcetype", value: () => collection(calendar ? el(NS.caldav, "calendar") : el(NS.carddav, "addressbook")) },
-		{ ns: NS.dav, name: "displayname", value: async () => el(NS.dav, "displayname", escapeXml((await settings())?.displayName || (calendar ? "Mailflare" : "Contacts"))) },
+		{ ns: NS.dav, name: "displayname", value: async () => el(NS.dav, "displayname", escapeXml((await settings())?.displayName || (calendar ? DEFAULT_APP_NAME : "Contacts"))) },
 		{ ns: NS.dav, name: "owner", value: () => el(NS.dav, "owner", href(principal)) },
 		{ ns: NS.dav, name: "current-user-principal", value: () => el(NS.dav, "current-user-principal", href(principal)) },
 		{ ns: NS.dav, name: "current-user-privilege-set", value: privilegeSet },

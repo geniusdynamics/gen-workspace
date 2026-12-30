@@ -21,7 +21,7 @@ export function StatusBadge({ ok, tone = "red", circle = false }: { ok: boolean;
 
 /**
  * A status line of a domain's setup: mark and label left, value and action right. Also part of the plugin SDK,
- * so `hint`, `badge` and `surface` stay for released plugins; Mailflare's own rows pass none of them.
+ * so `hint`, `badge` and `surface` stay for released plugins; Gen Workspace's own rows pass none of them.
  */
 export function StatusRow({ ok, title, hint, hintTone, children, action, className, badge, surface }: { ok: boolean; title: ReactNode; hint?: string; hintTone?: "warning"; children?: ReactNode; action?: ReactNode; className?: string; /** Replace the pass/fail mark, for rows that are not simply right or wrong. */ badge?: ReactNode; /** Draw the row as its own card, for a row outside a section. */ surface?: string }) {
 	return (

@@ -161,7 +161,7 @@ function ItemCard({ item, description, author, onChoose, onOlder, loadingOlder, 
 	);
 }
 
-/** Every plugin with a waiting update, one row each. Mailflare itself is in the blocks above. */
+/** Every plugin with a waiting update, one row each. Gen Workspace itself is in the blocks above. */
 function ExtensionUpdates({ items, manager }: { items: SystemItem[]; manager: PluginManager }) {
 	const { t } = useLanguage();
 	const router = useRouter();

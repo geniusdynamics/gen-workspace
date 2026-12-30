@@ -1,4 +1,5 @@
-export const SDK_NAMES = ["@genius/workspace-plugin-sdk", "@mailflare/plugin-sdk"];
+export const WORKSPACE_SDK_NAME = "@genius/workspace-plugin-sdk";
+export const SDK_NAMES = [WORKSPACE_SDK_NAME, "@mailflare/plugin-sdk"];
 
 export const SDK_HOST_PREFIXES = SDK_NAMES.map((name) => `${name}/host/`);
 export const SDK_HOST_SPECIFIER = new RegExp(`^(${SDK_HOST_PREFIXES.join("|")})(.+)$`);

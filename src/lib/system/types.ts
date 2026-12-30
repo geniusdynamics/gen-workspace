@@ -21,7 +21,7 @@ export type SystemItem = {
 	description: string;
 	/** Image address of the plugin's icon, when it has one. */
 	icon: string | null;
-	/** Where it comes from: its repository (`owner/name`), or null when it ships inside Mailflare. */
+	/** Where it comes from: its repository (`owner/name`), or null when it ships inside Gen Workspace. */
 	source: string | null;
 	inBuild: boolean;
 	enabled: boolean;
@@ -29,7 +29,7 @@ export type SystemItem = {
 	checks: { id: string; title: string; status: SetupCheckResult["status"]; message: string; fix: string | null }[];
 	compatibility: { ok: boolean; problems: string[] };
 	update: UpdateStatus | null;
-	/** Releases published in the plugin's own repository, each with whether it fits and the options. Empty for a plugin that ships inside Mailflare. */
+	/** Releases published in the plugin's own repository, each with whether it fits and the options. Empty for a plugin that ships inside Gen Workspace. */
 	releases: { repository: string; checkedAt: string | null; error: string | null; olderAvailable: boolean; items: (ReleaseAssessment & { publishedAt: string | null })[] } | null;
 	/** The plugin list has a newer release of it, or one under a new name (a rename). Null when nothing is newer or the list could not be read. */
 	listUpdate: { id: string; name: string; version: string; renamed: boolean } | null;

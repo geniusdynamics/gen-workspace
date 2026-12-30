@@ -1,6 +1,6 @@
 # Apps and plugins
 
-Gen Workspace is made of **apps** (Email, Calendar, Booking, Drive, Contacts, Calls) and **plugins** (mail providers, database and storage drivers, read receipts). An administrator can switch an app off without breaking the others. Each lives in its own repository (`coworkinc/plugin-<id>`) and is downloaded when Gen Workspace is built; see [Releasing a plugin](releasing-a-plugin.md).
+Gen Workspace is made of **apps** (Email, Calendar, Booking, Drive, Contacts, Calls) and **plugins** (mail providers, database and storage drivers, read receipts). An administrator can switch an app off without breaking the others. Each lives in its own repository and is downloaded when Gen Workspace is built. The [Workspace lock](../scripts/workspace-plugin-lock.json) records every starter source; see [Releasing a plugin](releasing-a-plugin.md) for third-party plugins.
 
 ## Your own app
 
@@ -46,7 +46,7 @@ With the Email app **off**:
 
 ## Where people land after sign-in
 
-`"entry"` in `mailflare.config.json` names the app to open first (default `"app-email"`; a change needs a redeploy). When that app is off for the account: the inbox when Email is on; otherwise the first app that is on for it, in menu order; otherwise a small page that says no app is available and offers sign out. The installed web app opens `/` and follows the same rule.
+`"entry"` in `mailflare.config.json` names the app to open first. The template opens the Launcher; a custom config without `"entry"` starts with Email. Changing the entry needs a redeploy. When that app is off for the account: the inbox when Email is on; otherwise the first app that is on for it, in menu order; otherwise a small page that says no app is available and offers sign out. The installed web app opens `/` and follows the same rule.
 
 ## Booking without Calendar
 

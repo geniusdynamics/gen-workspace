@@ -26,7 +26,7 @@ export function usedConnectors(available: CatalogPlugin[], usage: Map<string, Pl
 export function removalBlocker(id: string, available: CatalogPlugin[], usage: Map<string, PluginUsage>, wanted: string[]): string | null {
 	const plugin = available.find((candidate) => candidate.id === id);
 	if (!plugin) return "This plugin is not in the catalog";
-	if (plugin.required) return `${plugin.name} is required by Mailflare`;
+	if (plugin.required) return `${plugin.name} is required by Gen Workspace`;
 	const dependent = available.find((other) => other.id !== id && wanted.includes(other.id) && other.requires.includes(id));
 	if (dependent) return `${dependent.name} needs this plugin`;
 	if (plugin.app?.menu && !available.some((other) => other.app?.menu && other.id !== id && wanted.includes(other.id))) return "At least one app must stay";

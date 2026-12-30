@@ -4,7 +4,7 @@
  *
  * `src/plugins/sdk/host-surface.json` lists the core modules apps may use. For each, this writes a one-line facade
  * `src/plugins/sdk/host/<path>.ts` that re-exports the module, and apps import
- * `@mailflare/plugin-sdk/host/<path>` instead of `@/<path>`. The list is the contract: a module reaches apps only by being
+ * `@genius/workspace-plugin-sdk/host/<path>` instead of `@/<path>`. The list is the contract: a module reaches apps only by being
  * on it, and the SDK version changes when it does. An isolated app (and, in the end, every app) may import nothing else.
  *
  *   node scripts/generate-sdk-host.mjs           # write the facades from the list
@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pluginDirectories } from "./plugin-dirs.mjs";
-import { SDK_HOST_IMPORT } from "./plugin-sdk-names.mjs";
+import { SDK_HOST_IMPORT, WORKSPACE_SDK_NAME } from "./plugin-sdk-names.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sdk = join(root, "src", "plugins", "sdk");
@@ -72,7 +72,7 @@ if (process.argv.includes("--adopt")) {
 			const next = source.replace(SPECIFIER, (whole, lead, quote, path) => {
 				if (!resolveTarget(path)) throw new Error(`${relative(root, file)}: cannot find @/${path}`);
 				surface.add(path);
-				return `${lead}${quote}@mailflare/plugin-sdk/host/${path}${quote}`;
+				return `${lead}${quote}${WORKSPACE_SDK_NAME}/host/${path}${quote}`;
 			});
 			if (next !== source) writeFileSync(file, next);
 		}

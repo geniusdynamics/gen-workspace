@@ -1,3 +1,5 @@
+import { DEFAULT_APP_NAME } from "@/lib/branding/defaults";
+
 /*
  * The address system mail (password reset) is sent from. One shared variable, `SYSTEM_EMAIL_FROM`, and one per
  * provider that overrides it for that provider only (`CF_SYSTEM_EMAIL_FROM`, `RESEND_SYSTEM_EMAIL_FROM`,
@@ -8,7 +10,7 @@ export const SHARED_SYSTEM_FROM = "SYSTEM_EMAIL_FROM";
 
 export type SystemSenderCandidate = { provider: string; variable: string; address: string; name: string; hostname: string };
 
-/** `no-reply@example.com` or `Mailflare <no-reply@example.com>`; null when it is not an address. */
+/** `no-reply@example.org` or `Gen Workspace <no-reply@example.org>`; null when it is not an address. */
 export function parseSystemFrom(value: string | undefined | null): { address: string; name: string | null; hostname: string } | null {
 	const text = value?.trim();
 	if (!text) return null;
@@ -29,7 +31,7 @@ export function systemSenderCandidates(env: Readonly<Record<string, string | und
 		const own = parseSystemFrom(env[variable]);
 		const parsed = own ?? parseSystemFrom(env[SHARED_SYSTEM_FROM]);
 		if (!parsed) continue;
-		candidates.push({ provider, variable: own ? variable : SHARED_SYSTEM_FROM, address: parsed.address, name: parsed.name ?? "Mailflare", hostname: parsed.hostname });
+		candidates.push({ provider, variable: own ? variable : SHARED_SYSTEM_FROM, address: parsed.address, name: parsed.name ?? DEFAULT_APP_NAME, hostname: parsed.hostname });
 	}
 	return candidates;
 }

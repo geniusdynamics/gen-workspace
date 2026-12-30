@@ -152,7 +152,7 @@ async function main() {
 	const selected = catalog.filter((plugin) => ids.includes(plugin.id));
 	const entry = oldNameMap(catalog).get(list?.entry ?? "app-email") ?? list?.entry ?? "app-email";
 	if (list?.entry && !selected.some((plugin) => plugin.id === entry && plugin.app)) console.warn(`"entry" in mailflare.config.json names "${entry}", which is not an app in this build; accounts open the default page`);
-	// An app may open its own address, but not one Mailflare serves itself or another app owns.
+	// An app may open its own address, but not one Gen Workspace serves itself or another app owns.
 	const coreAddresses = scanCorePaths(root);
 	validateAppPaths(selected, coreAddresses);
 	validateSettingAddresses(selected, root);
@@ -162,14 +162,14 @@ async function main() {
 	const output = join(root, "src", "plugins");
 	const withUi = selected.filter((plugin) => plugin.ui);
 	writeFileSync(join(output, "generated.ts"), `// Written by scripts/resolve-plugins.mjs. Server only.
-import type { PluginDefinition } from "@mailflare/plugin-sdk";
+import type { PluginDefinition } from "@genius/workspace-plugin-sdk";
 ${selected.map((plugin) => `import ${identifier(plugin.id)} from "${plugin.package}";\n`).join("")}
 export const plugins: PluginDefinition[] = [${selected.map((plugin) => identifier(plugin.id)).join(", ")}];
 `);
 	writeFileSync(join(output, "generated-ui.tsx"), `"use client";
 
 // Written by scripts/resolve-plugins.mjs. Kept apart from generated.ts so server code never reaches the browser.
-import type { PluginUi } from "@mailflare/plugin-sdk/ui";
+import type { PluginUi } from "@genius/workspace-plugin-sdk/ui";
 ${withUi.map((plugin) => `import ${identifier(plugin.id)} from "${plugin.package}/ui";\n`).join("")}
 export const pluginUis: PluginUi[] = [${withUi.map((plugin) => identifier(plugin.id)).join(", ")}];
 
@@ -178,26 +178,26 @@ export const pluginApps: Record<string, string> = ${JSON.stringify(pluginOwners(
 `);
 	const drivers = selected.filter((plugin) => plugin.databaseDriver);
 	writeFileSync(join(output, "generated-db.ts"), `// Written by scripts/resolve-plugins.mjs. Database connectors, loaded before any plugin host exists.
-import type { DatabaseDriverConnector } from "@mailflare/plugin-sdk";
+import type { DatabaseDriverConnector } from "@genius/workspace-plugin-sdk";
 ${drivers.map((plugin) => `import ${identifier(plugin.id)} from "${plugin.package}/driver";\n`).join("")}
 export const databaseDrivers: DatabaseDriverConnector[] = [${drivers.map((plugin) => identifier(plugin.id)).join(", ")}];
 `);
 	const connectors = selected.filter((plugin) => plugin.mailConnector);
 	writeFileSync(join(output, "generated-mail.ts"), `// Written by scripts/resolve-plugins.mjs. Mail provider connectors. Server only.
-import type { MailConnector } from "@mailflare/plugin-sdk/mail";
+import type { MailConnector } from "@genius/workspace-plugin-sdk/mail";
 ${connectors.map((plugin) => `import ${identifier(plugin.id)} from "${plugin.package}/mail";\n`).join("")}
 // Each connector types its own send config; core only passes it back.
 export const mailConnectors = [${connectors.map((plugin) => identifier(plugin.id)).join(", ")}] as unknown as MailConnector[];
 `);
 	const platform = selected.filter((plugin) => plugin.platformConnector);
 	writeFileSync(join(output, "generated-platform.ts"), `// Written by scripts/resolve-plugins.mjs. Platform connectors: object storage and D1. Server only.
-import type { PlatformConnector } from "@mailflare/plugin-sdk/platform";
+import type { PlatformConnector } from "@genius/workspace-plugin-sdk/platform";
 ${platform.map((plugin) => `import ${identifier(plugin.id)} from "${plugin.package}/platform";\n`).join("")}
 export const platformConnectors: PlatformConnector[] = [${platform.map((plugin) => identifier(plugin.id)).join(", ")}];
 `);
 	const video = selected.filter((plugin) => plugin.videoProvider);
 	writeFileSync(join(output, "generated-video.ts"), `// Written by scripts/resolve-plugins.mjs. Video providers for the Calls app. Server only.
-import type { VideoProvider } from "@mailflare/plugin-sdk/video";
+import type { VideoProvider } from "@genius/workspace-plugin-sdk/video";
 ${video.map((plugin) => `import ${identifier(plugin.id)} from "${plugin.package}/video";\n`).join("")}
 export const videoProviders: VideoProvider[] = [${video.map((plugin) => identifier(plugin.id)).join(", ")}];
 `);
