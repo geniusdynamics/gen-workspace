@@ -14,8 +14,9 @@ COPY package.json package-lock.json mailflare.config.json* ./
 # npm workspaces: npm ci needs the plugin SDK's manifest.
 COPY src/plugins/sdk/package.json ./src/plugins/sdk/package.json
 RUN npm ci --ignore-scripts && npm rebuild better-sqlite3
-# The plugins are downloaded into extensions/plugin-<id>@<version> and linked into node_modules.
+# The plugins are downloaded into versioned directories and linked into node_modules.
 COPY scripts/fetch-plugins.mjs scripts/fetch-plugins-utils.mjs scripts/plugin-dirs.mjs scripts/resolve-plugins-utils.mjs scripts/plugin-migration-files.mjs ./scripts/
+COPY scripts/workspace-plugin-sources.mjs scripts/workspace-plugin-lock.json ./scripts/
 COPY src/lib/plugins/migration-sql.mjs ./src/lib/plugins/migration-sql.mjs
 # A mirror for plugin repositories (default: github.com), for builds that cannot reach GitHub.
 ARG MAILFLARE_PLUGIN_REPOSITORY_BASE
@@ -36,6 +37,8 @@ RUN npm run build:node && rm -rf .next-node/cache
 FROM deps AS prod-deps
 RUN npm prune --omit=dev --ignore-scripts \
 	&& rm -rf node_modules/wrangler node_modules/miniflare node_modules/workerd node_modules/@cloudflare node_modules/cloudflare node_modules/@aws-sdk node_modules/esbuild node_modules/@esbuild node_modules/typescript
+# npm prune removes plugin symlinks because the plugins aren't npm workspaces.
+RUN node --input-type=module -e 'import { linkPlugins } from "./scripts/fetch-plugins-utils.mjs"; linkPlugins(process.cwd())'
 
 FROM base AS runtime
 ENV NODE_ENV=production DATA_DIR=/data PORT=3000 SMTP_INBOUND_PORT=25

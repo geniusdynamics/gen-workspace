@@ -1,10 +1,8 @@
 #!/usr/bin/env node
 /**
  * Downloads the plugins `mailflare.config.json` names (the starter set when it names none), each at its exact version, into
- * `extensions/plugin-<id>@<version>` (gitignored), with the link `extensions/plugin-<id>` pointing to the one in use. `<id>`
- * comes from the main organization's `plugin-<id>`, `owner/name` from that GitHub account. Run before the resolver.
- * A Git checkout in `extensions/plugin-<id>` is a development folder: it is used as it is, whatever version the list
- * names, except in CI, where a difference stops the build.
+ * `extensions/plugin-<id>@<version>[+<commit>]` (gitignored). The active link is `extensions/plugin-<id>`.
+ * The Workspace lock is authoritative for starter plugins. Other Git checkouts remain development folders.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readdirSync, readFileSync, renameSync } from "node:fs";
@@ -12,7 +10,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchPinnedPlugins, linkPlugins } from "./fetch-plugins-utils.mjs";
 import { pluginFolders } from "./plugin-dirs.mjs";
-import { checkoutMismatches, DEFAULT_CONFIG_TEXT, outdatedCheckouts, parseListFile, pluginDownloads, requiredDownloads, withDependencies, withMinimumVersions, keepPreviousProviders } from "./resolve-plugins-utils.mjs";
+import { checkoutMismatches, DEFAULT_CONFIG_TEXT, outdatedCheckouts, parseListFile, pluginDownloads, requiredDownloads, withDependencies, keepPreviousProviders } from "./resolve-plugins-utils.mjs";
+import { PluginSourceError } from "./workspace-plugin-sources.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const listPath = join(root, "mailflare.config.json");
@@ -28,11 +27,12 @@ let disabled = [];
 try {
 	const list = parseListFile(existsSync(listPath) ? readFileSync(listPath, "utf8") : DEFAULT_CONFIG_TEXT);
 	disabled = list.disabled ?? [];
-	entries = withMinimumVersions(keepPreviousProviders(list.entries, disabled));
+	entries = keepPreviousProviders(list.entries, disabled);
 } catch (error) {
+	if (error instanceof PluginSourceError) throw error;
 	console.warn(`mailflare.config.json is unreadable, downloading no plugins: ${error.message}`);
 }
-const checkouts = new Map(pluginFolders(root).filter(({ checkout, manifest }) => checkout && manifest.mailflare?.id).map(({ manifest, name }) => [manifest.mailflare.id, { version: manifest.version, name }]));
+const checkouts = new Map(pluginFolders(root, { includeWorkspace: false }).filter(({ checkout, manifest }) => checkout && manifest.mailflare?.id).map(({ manifest, name }) => [manifest.mailflare.id, { version: manifest.version, name }]));
 const mismatches = checkoutMismatches(entries, checkouts);
 if (mismatches.length && process.env.CI) {
 	console.error(mismatches.join("\n"));
@@ -57,8 +57,9 @@ if (entries.length) {
 	const manifests = pluginFolders(root).filter(({ manifest }) => manifest.mailflare?.id).map(({ manifest }) => ({ ...manifest.mailflare, version: manifest.version }));
 	const extra = withDependencies(entries, manifests, disabled).filter((entry) => !(entry.id in pins) && !checkouts.has(entry.id));
 	if (extra.length) {
-		Object.assign(pins, Object.fromEntries(extra.map((entry) => [entry.id, { repo: entry.repo, version: entry.version }])));
-		for (const [what, ids] of Object.entries(fetchPinnedPlugins({ root, pins }))) changed[what] = [...new Set([...(changed[what] ?? []), ...ids])];
+		const extraPins = pluginDownloads(extra, checkouts, {});
+		Object.assign(pins, extraPins);
+		for (const [what, ids] of Object.entries(fetchPinnedPlugins({ root, pins: extraPins }))) changed[what] = [...new Set([...(changed[what] ?? []), ...ids])];
 	}
 }
 for (const [what, ids] of Object.entries(changed)) if (ids.length) console.log(`Plugins ${what}: ${ids.join(", ")}`);

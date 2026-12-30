@@ -17,6 +17,7 @@ export type PluginIndexEntry = {
 	/** `owner/repository` the entry was read from. */
 	repository: string;
 	version: string;
+	sourceCommit?: string;
 	publishedAt: string | null;
 	notes: string;
 	/** Ranges the listed release states in its manifest. */

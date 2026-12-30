@@ -13,6 +13,8 @@ export const hostAliases = () => ({ "@mailflare/plugin-sdk/host": join(root, "sr
 export const hostAlias = {
 	name: "mailflare-host-alias",
 	setup(build) {
+		// Plugin fixtures stub imports by their active extensions/plugin-<id> path.
+		build.initialOptions.preserveSymlinks = true;
 		build.onResolve({ filter: /^@mailflare\/plugin-sdk\/host\// }, (args) => build.resolve(`@/${args.path.slice(PREFIX.length)}`, { kind: args.kind, resolveDir: args.resolveDir, importer: args.importer }));
 	},
 };

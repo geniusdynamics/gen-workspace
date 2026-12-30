@@ -82,6 +82,8 @@ export type CatalogPlugin = {
 	oldNames?: string[];
 	/** Where the plugin's releases are published (`owner/repository`). */
 	repository?: string;
+	/** Immutable source commit of a Workspace plugin built from the lock. */
+	sourceCommit?: string;
 	/** The plugin imports nothing from core or another app (enforced by the resolver). */
 	isolated?: boolean;
 	/** PostgreSQL trigger functions that belong to those tables. */

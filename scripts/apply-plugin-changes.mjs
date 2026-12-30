@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchPinnedPlugins } from "./fetch-plugins-utils.mjs";
 import { applyChanges, changedEntries, parseChanges } from "./plugin-changes-utils.mjs";
-import { DEFAULT_CONFIG_TEXT } from "./resolve-plugins-utils.mjs";
+import { DEFAULT_CONFIG_TEXT, parseListFile, pluginDownloads } from "./resolve-plugins-utils.mjs";
 
 const fail = (message) => {
 	console.error(`::error::${message.replace(/\r?\n/g, " ")}`);
@@ -34,10 +34,12 @@ try {
 	const beforePlugins = JSON.parse(before ?? DEFAULT_CONFIG_TEXT).plugins ?? {};
 	const { text, plugins } = applyChanges(before, changes);
 	const changed = changedEntries(beforePlugins, plugins);
+	// A change cannot leave an unverified or conflicting starter pin behind.
+	pluginDownloads(parseListFile(text).entries, new Map(), {});
 	// Every changed plugin must download, and be the plugin and version its name says.
 	const staging = mkdtempSync(join(tmpdir(), "mailflare-check-"));
 	try {
-		fetchPinnedPlugins({ root: staging, pins: Object.fromEntries(changed.map((entry) => [entry.id, { repo: entry.repo, version: entry.version }])) });
+		fetchPinnedPlugins({ root: staging, pins: pluginDownloads(changed, new Map(), {}) });
 	} finally {
 		rmSync(staging, { recursive: true, force: true });
 	}

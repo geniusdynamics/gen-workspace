@@ -29,7 +29,7 @@ export function checkCompatibility(item: Versioned, all: Versioned[], systemVers
 	return { ok: problems.length === 0, problems };
 }
 
-export type UpstreamItem = { id: string; version: string; mailflare: string | null; requires: Record<string, string> };
+export type UpstreamItem = { id: string; version: string; sourceCommit?: string; mailflare: string | null; requires: Record<string, string> };
 
 export type UpdateStatus = {
 	/** A newer version exists upstream. */

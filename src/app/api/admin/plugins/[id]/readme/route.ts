@@ -16,7 +16,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 	const entry = (await readPluginLibrary(env).catch(() => null))?.entries.get(id);
 	if (!entry) return Response.json({ error: "Plugin not found" }, { status: 404 });
 	try {
-		const response = await fetch(`https://raw.githubusercontent.com/${entry.repository}/HEAD/README.md`, { signal: AbortSignal.timeout(8000), headers: { Accept: "text/plain", "User-Agent": "mailflare" } });
+		const response = await fetch(`https://raw.githubusercontent.com/${entry.repository}/${entry.sourceCommit ?? "HEAD"}/README.md`, { signal: AbortSignal.timeout(8000), headers: { Accept: "text/plain", "User-Agent": "mailflare" } });
 		if (!response.ok) return Response.json({ content: "" }, { headers: { "Cache-Control": "no-store" } });
 		return Response.json({ content: (await response.text()).slice(0, MAX_BYTES) }, { headers: { "Cache-Control": "no-store" } });
 	} catch {

@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import Database from "better-sqlite3";
 import { DEFAULT_PLUGINS, oldNameMap, parseListFile, pluginDownloads, renameDependencies, requiredDownloads, requiredPluginProblems } from "../scripts/resolve-plugins-utils.mjs";
+import { workspaceSource } from "../scripts/workspace-plugin-sources.mjs";
 import { applyChanges, changedEntries, parseChanges } from "../scripts/plugin-changes-utils.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -79,7 +80,7 @@ test("a build downloads the starter set and what its list names", () => {
 	assert.ok(!requiredDownloads({ DATABASE_URL: "postgres://x" }).includes("db-d1"));
 	const starter = pluginDownloads([], new Map(), DEFAULT_PLUGINS);
 	assert.ok(starter["email-client"] && starter["app-email"], "no list: the starter set, email-client included");
-	const listed = pluginDownloads(parseListFile('{"plugins":{"app-email":"1.0.0"}}').entries, new Map(), DEFAULT_PLUGINS, undefined, ["db-d1"]);
+	const listed = pluginDownloads(parseListFile('{"plugins":{"app-email":"1.1.1"}}').entries, new Map(), DEFAULT_PLUGINS, undefined, ["db-d1"]);
 	assert.deepEqual(Object.keys(listed).sort(), Object.keys(DEFAULT_PLUGINS).sort(), "the whole starter set is downloaded; the list decides what is built");
 	assert.equal(requiredPluginProblems([{ id: "app-email" }], ["db-d1"], ["postgres"]).length, 2);
 	assert.match(requiredPluginProblems([{ id: "app-email" }], ["db-d1"])[0], /add it to "plugins" in mailflare\.config\.json/);
@@ -94,7 +95,10 @@ test("a dependency that names an old id is read as the new one; two claims on on
 	assert.throws(() => oldNameMap([{ id: "a", oldNames: ["b"] }, { id: "b" }]), /plugin of its own/);
 });
 
-const entry = (id, extra = {}) => ({ id, name: id, kind: "feature", description: "", author: null, icon: null, repository: `coworkinc/plugin-${id}`, version: "1.0.0", publishedAt: null, notes: "", mailflare: null, sdk: null, requires: {}, oldNames: [], app: null, ...extra });
+const entry = (id, extra = {}) => {
+	const source = workspaceSource(id);
+	return { id, name: id, kind: "feature", description: "", author: null, icon: null, repository: source?.repo ?? `coworkinc/plugin-${id}`, version: source?.version ?? "1.0.0", sourceCommit: source?.commit, publishedAt: null, notes: "", mailflare: null, sdk: null, requires: {}, oldNames: [], app: null, ...extra };
+};
 const plugin = (id, extra = {}) => ({ id, name: id, description: null, version: "1.0.0", kind: "feature", legacy: false, requires: [], capabilities: [], repository: `coworkinc/plugin-${id}`, ...extra });
 const emailApp = () => plugin("app-email", { kind: "app", app: { href: "/inbox", pages: [], routes: [], menu: true } });
 const base = (over) => ({ installed: [emailApp(), plugin("email-tracking")], included: ["app-email", "email-tracking"], listed: new Map(), usage: new Map(), coreVersion: "1.0.0", sdkVersion: "1.0.0", core: { pages: [], api: [] }, organization: "coworkinc", ...over });
@@ -112,6 +116,26 @@ test("the plugin list is untrusted text: cleaned, cut, and unusable entries left
 	assert.equal(lib.parsePluginIndex({ format: 2, plugins: [] }), null);
 });
 
+test("only an exact lock match can advertise a Workspace plugin; catalog aliases and duplicate IDs cannot replace it", () => {
+	const email = entry("app-email");
+	const spam = entry("email-spamml");
+	const wrongVersion = { ...email, version: "1.1.2" };
+	const movingRef = { ...email, sourceCommit: "main" };
+	const oldSource = { ...email, repository: "coworkinc/plugin-app-email" };
+	const otherSource = { ...email, repository: "other/app-email" };
+	const wrongId = { ...spam, id: "spamml" };
+	const unknown = entry("app-extra", { oldNames: ["app-email", "tracking", "older-extra"] });
+	const catalog = lib.parsePluginIndex({ format: 1, plugins: [wrongVersion, movingRef, oldSource, otherSource, wrongId, email, spam, unknown] });
+	assert.deepEqual([...catalog.keys()], ["app-email", "email-spamml", "app-extra"]);
+	assert.deepEqual(catalog.get("app-extra").oldNames, ["older-extra"]);
+	assert.equal(lib.parsePluginIndex({ format: 1, plugins: [email, email] }).has("app-email"), false);
+	assert.equal(lib.libraryMatch(catalog, { id: "app-email", repository: "other/app-email" }, "coworkinc"), null);
+	const install = lib.planChanges(base({ listed: catalog, installed: [plugin("app-extra", { repository: "other/app-extra" })], included: [], request: { action: "install", ids: ["app-extra"] } }));
+	assert.match(install.skipped[0].reason, /Another source/);
+	const installedNewer = lib.planChanges(base({ listed: catalog, installed: [plugin("app-email", { version: "1.1.2" })], request: { action: "update", ids: ["app-email"] } }));
+	assert.deepEqual(installedNewer.set, []);
+});
+
 test("a plugin is found by its id, or by an old name when it is an official plugin", () => {
 	const index = listOf(entry("email-tracking", { oldNames: ["tracking"] }));
 	assert.equal(lib.libraryMatch(index, { id: "tracking", repository: "coworkinc/plugin-tracking" }, "coworkinc")?.renamed, true);
@@ -125,7 +149,7 @@ test("installing a plugin together with the one it needs is judged as a whole", 
 	const plan = lib.planChanges(base({ listed, request: { action: "install", ids: ["app-notes"] } }));
 	assert.deepEqual(plan.problems, []);
 	assert.deepEqual(plan.set.map((item) => [item.id, item.neededBy]), [["app-notes", null], ["app-dep", "app-notes"]]);
-	assert.deepEqual(Object.keys(plan.changes.set).sort(), ["app-dep", "app-notes"]);
+	assert.deepEqual(Object.keys(plan.changes.set).sort(), ["coworkinc/plugin-app-dep", "coworkinc/plugin-app-notes"]);
 	assert.equal(lib.canSave(plan), true);
 	const missing = lib.planChanges(base({ listed: listOf(listed.get("app-notes")), request: { action: "install", ids: ["app-notes"] } }));
 	assert.match(missing.problems[0], /needs app-dep, which is not in the plugin list/);
@@ -138,8 +162,8 @@ test("what does not fit is named: Mailflare version, SDK, dependency range and a
 	assert.ok(plan.problems.some((problem) => /plugin SDK/.test(problem)));
 	assert.ok(plan.problems.length >= 3, "the address clash with the Email app is listed too");
 	assert.equal(lib.canSave(plan), false);
-	const range = lib.planChanges(base({ installed: [emailApp(), plugin("email-tracking", { requires: ["app-email"], requiresRanges: { "app-email": "^1.0.0" } })], listed: listOf(entry("app-email", { kind: "app", version: "2.0.0", app: { href: "/inbox", pages: [], routes: [] } })), request: { action: "update", ids: ["app-email"] } }));
-	assert.ok(range.problems.some((problem) => /email-tracking needs app-email \^1\.0\.0; this would be 2\.0\.0/.test(problem)));
+	const range = lib.planChanges(base({ installed: [emailApp(), plugin("email-tracking", { requires: ["app-email"], requiresRanges: { "app-email": "<1.1.0" } })], listed: listOf(entry("app-email", { kind: "app", app: { href: "/inbox", pages: [], routes: [] } })), request: { action: "update", ids: ["app-email"] } }));
+	assert.ok(range.problems.some((problem) => /email-tracking needs app-email <1\.1\.0; this would be 1\.1\.1/.test(problem)));
 });
 
 test("an update shows a rename as an update and replaces the entry; fixed ids are refused", () => {
@@ -149,11 +173,12 @@ test("an update shows a rename as an update and replaces the entry; fixed ids ar
 	assert.deepEqual(plan.problems, []);
 	assert.deepEqual(plan.changes, { set: { "email-tracking": "1.1.0" }, remove: ["tracking"] });
 	assert.equal(plan.set[0].renamedFrom, "tracking");
-	// No id is fixed: the main apps can be renamed too.
 	const app = lib.planChanges(base({ listed: listOf(entry("app-mail", { oldNames: ["app-email"], kind: "app" })), request: { action: "update", ids: ["app-email"] } }));
-	assert.deepEqual(app.skipped, []);
-	assert.equal(app.set[0].renamedFrom, "app-email");
-	const same = lib.planChanges(base({ listed: listOf(entry("email-tracking")), request: { action: "update", ids: ["email-tracking"] } }));
+	assert.equal(app.skipped.length, 1, "a listing cannot rename a Workspace app");
+	assert.deepEqual(app.set, []);
+	const renamedApp = lib.planChanges(base({ installed: [plugin("app-old", { kind: "app" })], included: ["app-old"], listed: listOf(entry("app-new", { oldNames: ["app-old"], kind: "app" })), request: { action: "update", ids: ["app-old"] } }));
+	assert.equal(renamedApp.set[0].renamedFrom, "app-old", "a non-starter app can still be renamed");
+	const same = lib.planChanges(base({ installed: [emailApp(), plugin("email-tracking", { version: "1.1.0" })], listed: listOf(entry("email-tracking")), request: { action: "update", ids: ["email-tracking"] } }));
 	assert.match(same.skipped[0].reason, /newest/);
 });
 
@@ -176,7 +201,7 @@ test("a dependency the build has under an old id is renamed, not installed a sec
 	const plan = lib.planChanges({ ...input, request: { action: "install", ids: ["app-notes"] } });
 	assert.deepEqual(plan.problems, []);
 	assert.deepEqual(plan.changes.remove, ["tracking"]);
-	assert.deepEqual(Object.keys(plan.changes.set).sort(), ["app-notes", "email-tracking"]);
+	assert.deepEqual(Object.keys(plan.changes.set).sort(), ["coworkinc/plugin-app-notes", "email-tracking"]);
 	assert.equal(plan.set.find((item) => item.id === "email-tracking").renamedFrom, "tracking");
 });
 

@@ -1,4 +1,6 @@
 import type { CatalogPlugin, PluginListFile, PluginUsage } from "./list-types";
+import { isWorkspaceId, matchesWorkspaceRepository, PLUGIN_ORGANIZATION, pluginKeyId, RENAMED_PLUGINS, workspaceSource } from "../../../scripts/workspace-plugin-sources.mjs";
+export { PLUGIN_ORGANIZATION, RENAMED_PLUGINS } from "../../../scripts/workspace-plugin-sources.mjs";
 
 const CONNECTOR_KINDS: CatalogPlugin["kind"][] = ["database", "sending", "receiving", "provider"];
 
@@ -32,32 +34,23 @@ export function removalBlocker(id: string, available: CatalogPlugin[], usage: Ma
 	return plugin.kind !== "feature" && used?.used ? used.reason : null;
 }
 
-/** The main organization, for a catalog written before it carried one. Same as `PLUGIN_ORGANIZATION` in scripts/resolve-plugins-utils.mjs. */
-export const PLUGIN_ORGANIZATION = "coworkinc";
-
-/**
- * Plugins that changed their id before plugins declared `mailflare.oldNames`. Same as `RENAMED_PLUGINS` in
- * scripts/resolve-plugins-utils.mjs. Later renames come from the plugin itself: see `renameMap`.
- */
-export const RENAMED_PLUGINS: Record<string, string> = { tracking: "email-tracking" };
-
 /** Old id to current id: the built-in `RENAMED_PLUGINS` plus every plugin's own `oldNames`. */
 export function renameMap(available: Pick<CatalogPlugin, "id" | "oldNames">[]): Record<string, string> {
-	return { ...RENAMED_PLUGINS, ...Object.fromEntries(available.flatMap((plugin) => (plugin.oldNames ?? []).map((name): [string, string] => [name, plugin.id]))) };
+	return { ...RENAMED_PLUGINS, ...Object.fromEntries(available.flatMap((plugin) => (plugin.oldNames ?? []).filter((name) => !isWorkspaceId(name)).map((name): [string, string] => [name, plugin.id]))) };
 }
 
 /** The plugin id of a `plugins` key: `<id>`, or `<owner>/<name>` without the repository's conventional prefix. */
 export function listKeyId(key: string): string {
-	const slash = key.lastIndexOf("/");
-	if (slash < 0) return key;
-	return key.slice(slash + 1).replace(key.slice(0, slash) === PLUGIN_ORGANIZATION ? /^plugin-/ : /^coworkinc-/, "");
+	return pluginKeyId(key.includes("/") ? key.toLowerCase() : key);
 }
 
-/** How the list names a plugin: its id when it lives in the main organization (or nowhere yet), else `owner/id`. */
+/** How the list names a plugin: its stable ID for Workspace, otherwise its explicit source. */
 export function listKey(plugin: Pick<CatalogPlugin, "id" | "repository">, organization: string): string {
-	const owner = plugin.repository?.split("/")[0];
-	if (!owner || owner === organization) return plugin.id;
-	return listKeyId(plugin.repository as string) === plugin.id ? (plugin.repository as string) : plugin.id;
+	if (!plugin.repository) return plugin.id;
+	const source = workspaceSource(plugin.id);
+	if (source && matchesWorkspaceRepository(source, plugin.repository)) return plugin.id;
+	if (organization !== PLUGIN_ORGANIZATION && plugin.repository.split("/")[0] === organization) return plugin.id;
+	return pluginKeyId(plugin.repository.toLowerCase(), organization) === plugin.id ? plugin.repository : plugin.id;
 }
 
 /**
@@ -72,11 +65,11 @@ export function parseListText(text: string): Record<string, string | null> {
 	if (value === undefined) return {};
 	if (Array.isArray(value)) {
 		if (value.some((item) => typeof item !== "string")) throw new Error("plugins");
-		return Object.fromEntries(value.map((id: string) => [RENAMED_PLUGINS[id] ?? id, null]));
+		return Object.fromEntries(value.map((id: string) => [Object.hasOwn(RENAMED_PLUGINS, id) ? RENAMED_PLUGINS[id] : id, null]));
 	}
 	if (!value || typeof value !== "object" || Object.values(value).some((version) => typeof version !== "string")) throw new Error("plugins");
 	// A renamed plugin loses its version (released under the old id), so the next write fills in this build's.
-	return Object.fromEntries(Object.entries(value as Record<string, string>).map(([key, version]): [string, string | null] => (RENAMED_PLUGINS[key] ? [RENAMED_PLUGINS[key], null] : [key, version])));
+	return Object.fromEntries(Object.entries(value as Record<string, string>).map(([key, version]): [string, string | null] => (Object.hasOwn(RENAMED_PLUGINS, key) ? [RENAMED_PLUGINS[key], null] : [key, version])));
 }
 
 /**

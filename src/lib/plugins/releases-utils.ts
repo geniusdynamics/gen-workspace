@@ -9,6 +9,7 @@ import type { CatalogPlugin, CoreAddress, PluginCatalog } from "./list-types";
 export type PluginRelease = {
 	version: string;
 	tag: string;
+	sourceCommit?: string;
 	notes: string;
 	publishedAt: string | null;
 	/** Ranges the release states in its manifest. */

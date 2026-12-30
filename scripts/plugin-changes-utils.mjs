@@ -65,7 +65,12 @@ export function applyChanges(text, changes, organization = PLUGIN_ORGANIZATION) 
 		if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("mailflare.config.json must be a JSON object");
 	}
 	const plugins = baseList(data);
-	const byId = new Map(Object.keys(plugins).map((key) => [listEntry(key, plugins[key], organization).id, key]));
+	const byId = new Map();
+	for (const [key, version] of Object.entries(plugins)) {
+		const { id } = listEntry(key, version, organization);
+		if (byId.has(id)) throw new Error(`plugins names ${id} twice`);
+		byId.set(id, key);
+	}
 	for (const name of changes.remove) {
 		const key = byId.get(idOf(name));
 		if (key) delete plugins[key];
@@ -77,7 +82,8 @@ export function applyChanges(text, changes, organization = PLUGIN_ORGANIZATION) 
 		for (const entry of keepPreviousProviders(listed, [], organization).slice(listed.length)) if (!changes.remove.some((name) => idOf(name) === entry.id)) plugins[entry.key] = entry.version;
 	}
 	for (const [key, version] of Object.entries(changes.set)) {
-		const existing = byId.get(listEntry(key, version, organization).id);
+		const entry = listEntry(key, version, organization);
+		const existing = byId.get(entry.id);
 		if (existing && existing !== key) delete plugins[existing];
 		plugins[key] = version;
 	}

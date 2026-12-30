@@ -1,8 +1,9 @@
 import { appAddressProblems, DEFAULT_PLUGINS, satisfies } from "../../../scripts/resolve-plugins-utils.mjs";
+import { isWorkspaceId } from "../../../scripts/workspace-plugin-sources.mjs";
 import type { CatalogPlugin, CoreAddress, PluginUsage } from "./list-types";
 import { listKey, removalBlocker } from "./list-utils";
 import type { PluginIndexEntry } from "./plugin-index-types";
-import { libraryMatch } from "./plugin-index-utils";
+import { indexEntry, libraryMatch } from "./plugin-index-utils";
 import { compareVersionStrings } from "./releases-utils";
 
 /**
@@ -83,7 +84,7 @@ function asCatalogPlugin(entry: PluginIndexEntry): CatalogPlugin {
 
 /** The current id for an id that may be an old name, over the installed plugins and the list. */
 function currentId(id: string, installed: CatalogPlugin[], listed: Map<string, PluginIndexEntry> | null): string {
-	if (installed.some((plugin) => plugin.id === id) || listed?.has(id)) return id;
+	if (isWorkspaceId(id) || installed.some((plugin) => plugin.id === id) || listed?.has(id)) return id;
 	return installed.find((plugin) => plugin.oldNames?.includes(id))?.id ?? [...(listed?.values() ?? [])].find((entry) => entry.oldNames.includes(id))?.id ?? id;
 }
 
@@ -101,8 +102,10 @@ export function planChanges(input: PlanInput): ChangePlan {
 		const plugin = byId.get(id);
 		if (request.action === "install") {
 			const entry = listed?.get(id);
+			const existing = installed.find((candidate) => candidate.id === id && candidate.repository);
 			if (plugin) skip(id, "Already installed");
 			else if (!entry) skip(id, "It is not in the plugin list");
+			else if (existing && !indexEntry(listed, existing)) skip(id, "Another source already uses this plugin ID");
 			else candidates.set(id, { entry, from: null, renamedFrom: null, neededBy: null });
 		} else if (request.action === "update") {
 			if (!plugin) {
@@ -135,8 +138,11 @@ export function planChanges(input: PlanInput): ChangePlan {
 				const id = resolve(needed);
 				if ((byId.has(id) && !removing.has(id)) || candidates.has(id)) continue;
 				const entry = listed?.get(id);
+				const existing = installed.find((plugin) => plugin.id === id && plugin.repository);
 				const old = renamedBuilt(id);
-				if (entry && old) {
+				if (entry && existing && !indexEntry(listed, existing)) {
+					plan.problems.push(`${candidate.entry.name} needs ${needed}, but another source already uses that plugin ID`);
+				} else if (entry && old) {
 					candidates.set(id, { entry, from: old.version, renamedFrom: old.id, neededBy: candidate.entry.name });
 					again = true;
 				} else if (entry) {

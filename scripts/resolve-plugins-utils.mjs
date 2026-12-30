@@ -2,6 +2,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { createdMigrationTables, MIGRATION_FOLDERS } from "./plugin-migration-files.mjs";
+import { isPluginRepository, isSkeletonRepository, isWorkspaceId, lockedPluginPin, matchesWorkspaceRepository, PLUGIN_ORGANIZATION, PluginSourceError, pluginKeyId, RENAMED_PLUGINS, workspaceSource, WORKSPACE_PLUGIN_VERSIONS } from "./workspace-plugin-sources.mjs";
+export { PLUGIN_ORGANIZATION, RENAMED_PLUGINS } from "./workspace-plugin-sources.mjs";
 
 export const PRESETS = ["minimal", "full", "legacy"];
 
@@ -48,9 +50,6 @@ const stringList = (value, what) => {
 	return value;
 };
 
-/** The GitHub account that holds the plugins `mailflare.config.json` names without an owner. */
-export const PLUGIN_ORGANIZATION = "coworkinc";
-
 /** Official plugins live in `plugin-<id>` of the main organization; others name theirs `coworkinc-<id>` by convention. */
 export const OFFICIAL_REPOSITORY_PREFIX = "plugin-";
 export const COMMUNITY_REPOSITORY_PREFIX = "coworkinc-";
@@ -61,11 +60,7 @@ export const COMMUNITY_REPOSITORY_PREFIX = "coworkinc-";
  * `requiredDownloads` says its environment cannot do without). Change a version here with each plugin release this
  * Mailflare should ship.
  */
-export const DEFAULT_PLUGINS = Object.fromEntries([
-	"db-d1", "db-libsql", "db-mysql", "db-neon", "db-pglite", "db-planetscale", "db-postgres", "db-postgres-js",
-	"email-cloudflare", "email-imap", "email-resend", "email-ses", "email-smtp", "email-unified-inbox", "storage-r2",
-	"calls-cloudflare", "calls-jitsi",
-].map((id) => [id, "1.0.2"]).concat([["email-notes", "1.0.0"], ["app-calls", "1.0.2"], ["app-launcher", "1.0.2"], ["app-booking", "1.1.0"], ["app-calendar", "1.1.1"], ["app-contacts", "1.1.0"], ["app-drive", "1.1.0"], ["app-email", "1.1.1"], ["email-client", "1.1.0"], ["email-tracking", "1.1.0"], ["storage-s3", "0.1.0"], ["email-spamml", "0.2.1"], ["email-spamlite", "0.1.0"]]));
+export const DEFAULT_PLUGINS = WORKSPACE_PLUGIN_VERSIONS;
 
 /**
  * The config of an installation that has no `mailflare.config.json` of its own. A file, when there is one, replaces it
@@ -73,61 +68,34 @@ export const DEFAULT_PLUGINS = Object.fromEntries([
  */
 export const DEFAULT_CONFIG = {
 	entry: "app-launcher",
-	plugins: {
-		"email-client": "1.1.0",
-		"app-launcher": "1.0.2",
-		"app-booking": "1.1.0",
-		"app-calendar": "1.1.1",
-		"app-calls": "1.0.2",
-		"app-contacts": "1.1.0",
-		"app-drive": "1.1.0",
-		"app-email": "1.1.1",
-		"calls-cloudflare": "1.0.2",
-		"db-d1": "1.0.2",
-		"db-libsql": "1.0.2",
-		"db-mysql": "1.0.2",
-		"db-neon": "1.0.2",
-		"db-pglite": "1.0.2",
-		"db-planetscale": "1.0.2",
-		"db-postgres": "1.0.2",
-		"db-postgres-js": "1.0.2",
-		"email-cloudflare": "1.0.2",
-		"email-notes": "1.0.0",
-		"email-spamml": "0.2.1",
-		"email-unified-inbox": "1.0.2",
-		"email-resend": "1.0.2",
-		"email-ses": "1.0.2",
-		"storage-r2": "1.0.2",
-		"email-tracking": "1.1.0",
-	},
+	plugins: Object.fromEntries([
+		"email-client", "app-launcher", "app-booking", "app-calendar", "app-calls", "app-contacts", "app-drive", "app-email",
+		"calls-cloudflare", "db-d1", "db-libsql", "db-mysql", "db-neon", "db-pglite", "db-planetscale", "db-postgres", "db-postgres-js",
+		"email-cloudflare", "email-notes", "email-spamml", "email-unified-inbox", "email-resend", "email-ses", "storage-r2", "email-tracking",
+	].map((id) => [id, DEFAULT_PLUGINS[id]])),
 };
 export const DEFAULT_CONFIG_TEXT = `${JSON.stringify(DEFAULT_CONFIG, null, "\t")}\n`;
 
-/**
- * Plugins that changed their id before plugins carried `mailflare.oldNames`: a list written then still names the old
- * one. New renames are declared by the plugin itself (`oldNames`), never added here. Same as `RENAMED_PLUGINS` in src/lib/plugins/list-utils.ts.
- */
-export const RENAMED_PLUGINS = { tracking: "email-tracking" };
-
-const PLUGIN_KEY = /^(?:([\w.-]+)\/)?([a-z0-9][a-z0-9-]*)$/;
+const PLUGIN_ID = /^[a-z0-9][a-z0-9-]*$/;
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/;
 
 /**
- * One entry of `plugins`: `"<id>": "<version>"` is the repository `plugin-<id>` of the main organization,
- * `"<owner>/<name>": "<version>"` is the repository `<name>` of that GitHub account, whose plugin id is `<name>`
- * without the conventional `coworkinc-`.
+ * A bare ID selects the Workspace source or a local checkout. An owner-qualified name selects an explicit repository.
  */
 export function listEntry(key, version, organization = PLUGIN_ORGANIZATION) {
-	const match = PLUGIN_KEY.exec(key);
-	if (!match) throw new Error(`plugins: "${key}" is not a plugin name (use name or owner/name)`);
+	const owner = key.includes("/") ? key.split("/")[0] : null;
+	if (!(owner ? isPluginRepository(key) : PLUGIN_ID.test(key))) throw new Error(`plugins: "${key}" is not a plugin name (use name or owner/name)`);
 	if (typeof version !== "string" || !EXACT_VERSION.test(version)) throw new Error(`plugins.${key} must be one exact version such as 1.2.3`);
-	const [, owner = null, name] = match;
-	const prefix = !owner || owner === organization ? OFFICIAL_REPOSITORY_PREFIX : COMMUNITY_REPOSITORY_PREFIX;
-	const id = owner && name.startsWith(prefix) ? name.slice(prefix.length) : name;
-	return { key, id, owner, repo: owner ? key : officialRepository(name, organization), version };
+	const id = pluginKeyId(owner ? key.toLowerCase() : key, organization);
+	if (!PLUGIN_ID.test(id)) throw new Error(`plugins: "${key}" does not identify a plugin`);
+	const source = workspaceSource(id);
+	const repo = owner ? key.toLowerCase() : officialRepository(id, organization);
+	if (isSkeletonRepository(repo)) throw new PluginSourceError(`${repo} is a skeleton and cannot be installed`);
+	if (owner && isWorkspaceId(id) && (!source || !matchesWorkspaceRepository(source, repo))) throw new PluginSourceError(`${repo} cannot supply Workspace plugin "${id}"`);
+	return { key, id, owner, repo: source && matchesWorkspaceRepository(source, repo) ? source.repo : repo, version };
 }
 
-export const officialRepository = (id, organization = PLUGIN_ORGANIZATION) => `${organization}/${OFFICIAL_REPOSITORY_PREFIX}${id}`;
+export const officialRepository = (id, organization = PLUGIN_ORGANIZATION) => (organization === PLUGIN_ORGANIZATION && workspaceSource(id)?.repo) || `${organization}/${OFFICIAL_REPOSITORY_PREFIX}${id}`;
 
 /**
  * `mailflare.config.json`: `{ "plugins": { "<name>": "1.2.3" } }`, each plugin at one exact version (empty or
@@ -140,16 +108,16 @@ export function parseListFile(text, organization = PLUGIN_ORGANIZATION) {
 	const value = data.plugins;
 	let entries;
 	if (value === undefined) entries = [];
-	else if (Array.isArray(value)) entries = stringList(value, "plugins").map((old) => RENAMED_PLUGINS[old] ?? old).map((id) => ({ key: id, id, owner: null, repo: null, version: null }));
+	else if (Array.isArray(value)) entries = stringList(value, "plugins").map((old) => Object.hasOwn(RENAMED_PLUGINS, old) ? RENAMED_PLUGINS[old] : old).map((id) => ({ key: id, id, owner: null, repo: null, version: null }));
 	else if (value && typeof value === "object") entries = Object.entries(value).map(([key, version]) => {
-		const renamed = RENAMED_PLUGINS[key];
+		const renamed = Object.hasOwn(RENAMED_PLUGINS, key) ? RENAMED_PLUGINS[key] : null;
 		// The old version was released under the old id only, so a renamed plugin takes its default version.
 		return renamed ? listEntry(renamed, DEFAULT_PLUGINS[renamed], organization) : listEntry(key, version, organization);
 	});
 	else throw new Error("plugins must map each plugin to its version, for example { \"app-email\": \"1.0.0\" }");
 	const seen = new Set();
 	for (const entry of entries) {
-		if (seen.has(entry.id)) throw new Error(`plugins names ${entry.id} twice`);
+		if (seen.has(entry.id)) throw new PluginSourceError(`plugins names ${entry.id} twice`);
 		seen.add(entry.id);
 	}
 	// `entry`: the app an account opens first. A wrong type is ignored here and reported by the resolver.
@@ -193,9 +161,13 @@ export function pluginDownloads(entries, local, defaults = DEFAULT_PLUGINS, orga
 	const extra = required.filter((id) => !named.has(id) && !(id in defaults) && defaults[id]).map((id) => listEntry(id, defaults[id], organization));
 	const listed = [...entries, ...starter, ...extra];
 	for (const entry of listed) {
-		if (local.has(entry.id)) continue;
+		const source = organization === PLUGIN_ORGANIZATION && workspaceSource(entry.id);
+		if (local.has(entry.id) && !source) continue;
 		const version = entry.version ?? defaults[entry.id];
-		if (version) downloads[entry.id] = { repo: entry.repo ?? officialRepository(entry.id, organization), version };
+		if (!version) continue;
+		const repo = entry.repo ?? officialRepository(entry.id, organization);
+		if (organization === PLUGIN_ORGANIZATION && !entry.owner && !source) throw new PluginSourceError(`No Workspace source for "${entry.id}"; use an explicit owner/repository or a local checkout`);
+		downloads[entry.id] = source ? lockedPluginPin(entry.id, repo, version) : { repo, version };
 	}
 	return downloads;
 }
@@ -229,6 +201,7 @@ export function requiredPluginProblems(catalog, needed, drivers = []) {
 export function oldNameMap(catalog) {
 	const map = new Map();
 	for (const plugin of catalog) for (const name of plugin.oldNames ?? []) {
+		if (isWorkspaceId(name) && RENAMED_PLUGINS[name] !== plugin.id) throw new Error(`Plugin ${plugin.id} cannot claim Workspace plugin id "${name}"`);
 		if (catalog.some((other) => other.id === name)) throw new Error(`Plugin ${plugin.id} lists "${name}" as an old name, but "${name}" is a plugin of its own`);
 		if (map.has(name) && map.get(name) !== plugin.id) throw new Error(`Plugins ${map.get(name)} and ${plugin.id} both claim the old name "${name}"`);
 		map.set(name, plugin.id);
@@ -252,9 +225,10 @@ export function parsePinnedPlugins(value) {
 	for (const [id, pin] of Object.entries(value)) {
 		if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error(`"${id}" is not a plugin id`);
 		if (!pin || typeof pin !== "object" || typeof pin.repo !== "string" || typeof pin.version !== "string") throw new Error(`${id} needs a repository and a version`);
-		if (!/^[\w.-]+\/[\w.-]+$/.test(pin.repo)) throw new Error(`${id}: the repository must be owner/repository`);
+		if (!isPluginRepository(pin.repo)) throw new Error(`${id}: the repository must be owner/repository`);
 		if (!EXACT_VERSION.test(pin.version)) throw new Error(`${id} must be one exact version such as 1.2.3`);
-		result[id] = { repo: pin.repo, version: pin.version };
+		result[id] = lockedPluginPin(id, pin.repo.toLowerCase(), pin.version);
+		if ((pin.commit !== undefined && pin.commit !== result[id].commit) || (pin.tree !== undefined && pin.tree !== result[id].tree)) throw new PluginSourceError(`${id}: the download ref must match the Workspace lock`);
 	}
 	return result;
 }

@@ -88,7 +88,7 @@ An app's `admin/…` and `settings/…` screens are drawn inside Gen Workspace's
 
 **API.** `exports["./routes"]` is a file whose default export maps a path below `/api` to a module of handlers (`GET`, `POST`, …): `"notes-api/items/[id]": itemRoute`. The path must be inside one of the `routes` folders. Each handler checks who is asking itself, like any Gen Workspace route; a switched-off app answers 404 for all of them.
 
-**Addresses: first in, first served.** The app that is already there keeps its address; the newcomer is refused with a message that names who has it. An address is taken when Gen Workspace serves it itself (`/login`, `/settings/…`, `/admin`, `/api`, a file in `public`, …), when another app claims it or a page inside it, or when another app uses the same first word for its API routes (a page `/jmap` while Email serves `/jmap`). The same rule is applied three times: `npm run db:bundle` stops with the message; Admin → System lists a release that takes a used address as "does not fit" with the reason, and the only option is to cancel; and Admin → System refuses to install such an app. Admin → System also keeps a health line, "App addresses are free", for apps waiting to be installed. Official releases listed in `coworkinc/extensions` carry no address list, so they are only checked at build time. The app is shown to an account only while it is on (`Admin → System`).
+**Addresses: first in, first served.** The app that is already there keeps its address; the newcomer is refused with a message that names who has it. An address is taken when Gen Workspace serves it itself (`/login`, `/settings/…`, `/admin`, `/api`, a file in `public`, …), when another app claims it or a page inside it, or when another app uses the same first word for its API routes (a page `/jmap` while Email serves `/jmap`). The same rule is applied three times: `npm run db:bundle` stops with the message; Admin → System lists a release that takes a used address as "does not fit" with the reason, and the only option is to cancel; and Admin → System refuses to install such an app. Admin → System also keeps a health line, "App addresses are free", for apps waiting to be installed. The Genius Dynamics catalog carries declared app addresses for Admin's preflight checks; the build checks the plugin manifests directly. The app is shown to an account only while it is on (`Admin → System`).
 
 Gen Workspace's own apps keep small files in `src/app` that open their screens; they are not needed for a new app.
 
@@ -134,6 +134,8 @@ None of these needs a change to Gen Workspace. The plugin is listed in `mailflar
 
 ## Publish a release
 
+For a Workspace starter plugin, review the source and its notices, publish the approved source snapshot, and update `scripts/workspace-plugin-lock.json` in Gen Workspace alongside the catalog listing. The listing must use the original plugin ID, exact package version, the mapped `geniusdynamics/<repository>`, and the full `sourceCommit` from the lock. List only snapshots compatible with the core and SDK. A catalog update alone cannot change what an existing Workspace release installs. Use the steps below for plugins distributed by release tag.
+
 1. Set `version` in `package.json` and add migrations for new columns or tables (new numbered files in all three dialects; never edit `0000_baseline.sql`).
 2. Tag the commit `v<version>` (for example `v1.2.0`) and publish a GitHub release for the tag. The release notes are shown to the administrator.
 3. Keep the version in `package.json` equal to the tag. A tag that holds another version, or another plugin id, is refused when installed.
@@ -148,25 +150,24 @@ Verify the plugin's license at the release tag before bundling or redistributing
 ```json
 {
 	"plugins": {
-		"app-email": "1.0.0",
-		"app-example": "1.2.0",
+		"app-email": "1.1.1",
 		"acme/app-other": "2.0.1"
 	}
 }
 ```
 
-- A name without an owner (`app-example`) is the repository of that name in the main organization (`coworkinc`).
-- `owner/name` (`acme/app-other`) is the repository `name` on that GitHub account. The plugin id is `name`.
+- A starter ID such as `app-email` selects its source from the Workspace lock. The corresponding mapped repository name and former `coworkinc/plugin-*` name are accepted as aliases for the same snapshot. For example, `geniusdynamics/gw-plugin-app-mail` keeps the ID `app-email`, and `geniusdynamics/gw-spamml` keeps the ID `email-spamml`.
+- Use `owner/name` for a third-party download or a bare ID for a local third-party checkout.
 - Versions are exact (`1.2.0`), never a range or `latest`.
 - Without the file, the build uses the default config (`DEFAULT_CONFIG` in `scripts/resolve-plugins-utils.mjs`); a file replaces it. An empty list (`{}`) builds the starter set: the official plugins at the default version of this Gen Workspace release (`DEFAULT_PLUGINS` in `scripts/resolve-plugins-utils.mjs`). That set is only a starting point; once a list names plugins, the list is final.
 
-The build runs `node scripts/fetch-plugins.mjs`, which downloads the plugins the list names plus the whole starter set (so a backup of any starter app can always be read), and the plugins the environment needs: it clones tag `v<version>` into `extensions/plugin-<id>@<version>` (gitignored), so several versions can lie side by side, and points the link `extensions/plugin-<id>` to the one in use. A folder whose `package.json` already has that version (and repository) is left as it is. A folder with `.git` is never touched. If the source cannot be reached or the release is not there, the build stops.
+The build downloads the whole starter set, the listed third-party plugins and any plugin the environment requires. It fetches each starter by exact commit into `extensions/plugin-<id>@<version>+<commit>` and checks the complete Git tree before linking `extensions/plugin-<id>` to it. A previous cache named only by version cannot satisfy the lock. A starter pin at an unsupported version stops the build; review its data and upgrade path before changing the installation's selection. A starter checkout or a conflicting link blocks the build and is left in place. Third-party downloads still use exact tags. If a cache at that version has no recorded source or belongs to a different repository, the build downloads to a separate repository-qualified cache and leaves the old folder in place.
 
 The list decides what is built, not what is downloaded: a starter plugin the list leaves out is downloaded but not built. A plugin that is not in the starter set and owns tables can only be removed together with its data, because Gen Workspace could not find that data afterwards. Besides the list, the build adds what its environment cannot do without: `db-d1` unless `DATABASE_URL` or `DATABASE_DRIVER` names a database, and the storage plugin `COWORKINC_STORAGE` or the storage variables name (`storage-r2` on Workers). A connector for a database you name is not guessed: if it is not in the list, the build stops and says which plugin to add (for example `db-postgres`). A plugin that `requires` another one that the list lacks stops the build the same way. `npm run db:bundle` does the download, and the dev, build and test commands run it first.
 
 ## Change a plugin
 
-Clone its repository into `extensions/plugin-<id>`, without a version in the name. If a link of that name is there, remove the link first (`rm extensions/plugin-<id>`). Do not edit a folder with a version in its name: those are downloads.
+Develop a starter plugin in its own repository. Gen Workspace only uses the verified tree in its lock for that ID. For third-party development, clone the repository into `extensions/plugin-<id>`, without a version in the name. If a download link of that name is there, remove the link first (`rm extensions/plugin-<id>`). Versioned folders hold downloads.
 
 - The build uses your folder, whatever version `mailflare.config.json` names, and prints which plugins came from your folders. This includes a deploy from your computer.
 - When your folder is older than the version Gen Workspace lists, the build warns you. `npm run plugins:update` runs `git pull` in all your plugin folders and skips those with uncommitted changes.
@@ -196,13 +197,13 @@ A plugin may change its name, its source or its id. In the plugin's `package.jso
 - Admin → System compares installed plugins with the list by id and by `oldNames`, and shows a rename as an **update**. Updating replaces the entry in `mailflare.config.json` (new id, source and version) in the same save. Until then the installation keeps building the old id and version.
 - A plugin whose `requires` or `uses` names an old id keeps working: the build reads it as the new id.
 - After the id changed, what is stored under the old id moves to the new one before plugin migrations run: the on/off state (`plugin_states`), the migration ledger (`plugin_migrations`, so no migration runs twice) and the plugin's records (`plugin_records`). It is safe to run twice, works on SQLite, PostgreSQL and MySQL, and a row the new id already has is kept. Backups made under the old id still restore. Object storage is not keyed by plugin id.
-- Any plugin can change its id, including the main apps. List every former id in `mailflare.oldNames`: Gen Workspace routes an old id to the plugin that lists it, including routes, pages, settings, the landing app and `entry` in `mailflare.config.json`. Require a core version that understands `oldNames` in the manifest's `mailflare` range so older versions refuse the renamed plugin.
-- The automatic rename flow is limited to installed plugins from the starter organization, `coworkinc`. Listing an external repository does not transfer an existing plugin's identity.
+- List every former id in `mailflare.oldNames`: Gen Workspace routes an old id to the plugin that lists it, including routes, pages, settings, the landing app and `entry` in `mailflare.config.json`. Require a core version that understands `oldNames` in the manifest's `mailflare` range so older versions refuse the renamed plugin.
+- Starter IDs are reserved by the lock. Changing a starter's ID needs a coordinated Gen Workspace change; an external listing or an `oldNames` alias cannot take it over.
 - `tracking` → `email-tracking` is built in (`RENAMED_PLUGINS`) from before plugins carried `oldNames`; a new rename never adds to that list.
 
 ## Install, update and remove (Admin → System)
 
-Submit listing changes to [Gen Workspace Extensions](https://github.com/geniusdynamics/gen-workspace-extensions). This catalog is public and has its own review process. Published builds still populate **Library** from [`coworkinc/extensions`](https://github.com/coworkinc/extensions), so a listing merged only into Gen Workspace Extensions does not appear in Admin yet. To use a listed release before the switch, follow the [exact-version configuration](#install-a-release) in your installation.
+Submit listing changes to [Gen Workspace Extensions](https://github.com/geniusdynamics/gen-workspace-extensions). Admin and release checks read its public `extensions.json`. Starter entries must match the built Workspace lock before Admin offers them. The Inbuxa and GenDrive repository skeletons are not installable.
 
 In **Library**, tick one or more plugins and choose an action:
 
@@ -228,9 +229,9 @@ Before saving, a confirmation lists what will be in the list, what else is neede
 
 Once a day, and on **Check for updates**, Gen Workspace looks for newer releases (public data; nothing about the installation is sent). A plugin with a `repository` lists its releases with **Fits** or **Does not fit**.
 
-Published builds read one `extensions.json` from the upstream catalog, so checks can use a single request for listed plugins. The file holds one listed release per plugin; **Show older versions** reads the others from the plugin's repository. A plugin that is not in the file, or every plugin when the file cannot be read, is asked at its own repository. The file also names each plugin, its kind, `description` (short, shown on the card), `author`, icon, `oldNames` and any declared app addresses, so Admin can offer installs and check declared addresses before installing. All catalog text is treated as untrusted. A check that fails keeps the last good answer.
+Published builds read one `extensions.json` from the Genius Dynamics catalog. If a starter is missing from the catalog, release checks use its locked source commit. **Show older versions** can only offer snapshots trusted by this Workspace build; it never queries former starter tags. For third-party plugins, the admin can still check the source repository's published releases. Catalog metadata describes the plugin and its declared compatibility; Workspace verifies starter identity, version and commit against its own lock.
 
-The "update available" line on Admin → System follows the same rule: it counts only versions that were published as a GitHub release. Gen Workspace is compared with the newest release of its repository, and each app or plugin with the newest release of its own `repository`. A version that is only on a branch is not offered, and a repository with no release shows no update.
+The "update available" line uses the same sources: the latest published release of Gen Workspace, the verified snapshot for each starter, and published releases for third-party plugins.
 
 - **Upgrade**: choose a release. If it needs a newer Gen Workspace, SDK or plugin, the screen names both sides and offers to update that first, or cancel. Otherwise choosing it is one save through the same workflow as above: it writes the exact version to `mailflare.config.json`, the deploy fetches it and its new migrations run afterwards, while the plugin is on. Without `GITHUB_UPDATE_TOKEN` the screen shows the file to change by hand.
 - **Go back**: choose an older release. Migrations only add, so an older release can usually read newer data. If the plugin applied a migration the older release does not know, a warning says so and offers: stay, go back anyway (the newer columns stay and are ignored), restore a backup made on that version, or cancel. There are no undo migrations.

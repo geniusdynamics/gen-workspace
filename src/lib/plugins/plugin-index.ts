@@ -1,4 +1,3 @@
-import { PLUGIN_ORGANIZATION } from "./list-utils";
 import type { PluginIndexEntry, PluginLibrary } from "./plugin-index-types";
 import { parsePluginIndex } from "./plugin-index-utils";
 import { createPluginStorage } from "./storage";
@@ -8,7 +7,7 @@ import { createPluginStorage } from "./storage";
  * request instead of several per plugin. It is also the library of plugins that can be installed. Public data only:
  * nothing about this installation is sent.
  */
-export const PLUGIN_INDEX_URL = `https://raw.githubusercontent.com/${PLUGIN_ORGANIZATION}/extensions/main/extensions.json`;
+export const PLUGIN_INDEX_URL = "https://raw.githubusercontent.com/geniusdynamics/gen-workspace-extensions/main/extensions.json";
 
 /** The saved copy is used without asking GitHub for this long. */
 const FRESH_MS = 60 * 60 * 1000;
@@ -27,6 +26,7 @@ export async function fetchPluginIndex(fetcher: typeof fetch = fetch): Promise<M
 const store = (env: CloudflareEnv) => createPluginStorage(env, "$core");
 
 type SavedLibrary = { checkedAt: string; plugins: PluginIndexEntry[] };
+const cacheKey = "genius-dynamics";
 
 /**
  * The plugin list for the Admin screen: the copy saved less than an hour ago, else the list from GitHub (saved as the
@@ -35,14 +35,14 @@ type SavedLibrary = { checkedAt: string; plugins: PluginIndexEntry[] };
  */
 export async function readPluginLibrary(env: CloudflareEnv, options: { fetcher?: typeof fetch; now?: Date; refresh?: boolean } = {}): Promise<PluginLibrary | null> {
 	const now = options.now ?? new Date();
-	const saved = (await store(env).get<SavedLibrary>("library", "latest").catch(() => null))?.data ?? null;
+	const saved = (await store(env).get<SavedLibrary>("library", cacheKey).catch(() => null))?.data ?? null;
 	const savedEntries = saved ? parsePluginIndex({ format: 1, plugins: saved.plugins }) : null;
 	const age = saved ? now.getTime() - Date.parse(saved.checkedAt) : Infinity;
 	if (savedEntries && !options.refresh && age < FRESH_MS) return { entries: savedEntries, checkedAt: saved!.checkedAt, stale: false };
 	const fresh = await fetchPluginIndex(options.fetcher);
 	if (fresh) {
 		const checkedAt = now.toISOString();
-		await store(env).put("library", "latest", { checkedAt, plugins: [...fresh.values()] } satisfies SavedLibrary).catch((error) => console.error("Saving the plugin list failed", error));
+		await store(env).put("library", cacheKey, { checkedAt, plugins: [...fresh.values()] } satisfies SavedLibrary).catch((error) => console.error("Saving the plugin list failed", error));
 		return { entries: fresh, checkedAt, stale: false };
 	}
 	return savedEntries ? { entries: savedEntries, checkedAt: saved!.checkedAt, stale: true } : null;

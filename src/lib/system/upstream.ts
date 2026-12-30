@@ -1,4 +1,5 @@
 import { dependencyMap } from "../../../scripts/resolve-plugins-utils.mjs";
+import { matchesWorkspaceRepository, workspaceSource } from "../../../scripts/workspace-plugin-sources.mjs";
 import { PROJECT_REPOSITORY } from "@/lib/branding/defaults";
 import type { CatalogPlugin } from "@/lib/plugins/list-types";
 import { fetchPluginIndex } from "@/lib/plugins/plugin-index";
@@ -12,6 +13,7 @@ const RAW = "https://raw.githubusercontent.com";
 /** The repository of the system itself, and of every package that has no repository of its own. */
 const SYSTEM_REPOSITORY = PROJECT_REPOSITORY;
 const TIMEOUT_MS = 8000;
+const cacheKey = "genius-dynamics";
 
 export type UpstreamSnapshot = { checkedAt: string; systemVersion: string | null; items: UpstreamItem[] };
 
@@ -48,17 +50,20 @@ export async function fetchUpstream(available: Pick<CatalogPlugin, "id" | "packa
 	const [systemTag, index] = await Promise.all([tagOf(SYSTEM_REPOSITORY), fetchPluginIndex(fetcher)]);
 	const items = (await Promise.all(available.map(async (plugin): Promise<UpstreamItem | null> => {
 		const listed = indexEntry(index, plugin);
-		if (listed) return { id: plugin.id, version: listed.version, mailflare: listed.mailflare, requires: listed.requires };
+		if (listed) return { id: plugin.id, version: listed.version, ...(listed.sourceCommit ? { sourceCommit: listed.sourceCommit } : {}), mailflare: listed.mailflare, requires: listed.requires };
+		const source = workspaceSource(plugin.id);
+		if (source && !matchesWorkspaceRepository(source, plugin.repository)) return null;
 		const own = plugin.repository && plugin.repository !== SYSTEM_REPOSITORY ? plugin.repository : null;
-		const tag = own ? await tagOf(own) : systemTag;
+		const tag = source?.commit ?? (own ? await tagOf(own) : systemTag);
 		if (!tag || (!own && !plugin.package)) return null;
-		const manifest = await readJson(own ? `${RAW}/${own}/${tag}/package.json` : `${RAW}/${SYSTEM_REPOSITORY}/${tag}/packages/${plugin.package}/package.json`, fetcher);
+		const manifest = await readJson(own ? `${RAW}/${source?.repo ?? own}/${tag}/package.json` : `${RAW}/${SYSTEM_REPOSITORY}/${tag}/packages/${plugin.package}/package.json`, fetcher);
 		const info = manifest?.mailflare as { id?: string; mailflare?: string; requires?: unknown } | undefined;
 		if (!manifest || !info || typeof manifest.version !== "string") return null;
 		// A plugin's own release must carry the version its tag names; anything else is a mislabelled release.
-		if (own && manifest.version !== versionOfTag(tag)) return null;
+		if (source && (manifest.license !== "MIT" || info.id !== plugin.id)) return null;
+		if (own && manifest.version !== (source?.version ?? versionOfTag(tag))) return null;
 		try {
-			return { id: plugin.id, version: manifest.version, mailflare: info.mailflare ?? null, requires: dependencyMap(info.requires) };
+			return { id: plugin.id, version: manifest.version, ...(source ? { sourceCommit: source.commit } : {}), mailflare: info.mailflare ?? null, requires: dependencyMap(info.requires) };
 		} catch {
 			return null;
 		}
@@ -69,12 +74,18 @@ export async function fetchUpstream(available: Pick<CatalogPlugin, "id" | "packa
 const store = (env: CloudflareEnv) => createPluginStorage(env, "$core");
 
 export async function readUpstream(env: CloudflareEnv): Promise<UpstreamSnapshot | null> {
-	return (await store(env).get<UpstreamSnapshot>("upstream", "latest").catch(() => null))?.data ?? null;
+	const snapshot = (await store(env).get<UpstreamSnapshot>("upstream", cacheKey).catch(() => null))?.data;
+	if (!snapshot) return null;
+	const items = snapshot.items.filter((item) => {
+		const source = workspaceSource(item.id);
+		return !source || (item.version === source.version && item.sourceCommit === source.commit);
+	});
+	return { ...snapshot, items };
 }
 
 export async function refreshUpstream(env: CloudflareEnv, available: Pick<CatalogPlugin, "id" | "package" | "repository">[]): Promise<UpstreamSnapshot> {
 	const [fetched, previous] = await Promise.all([fetchUpstream(available), readUpstream(env)]);
 	const snapshot = keepLastGood(fetched, previous, available.map((plugin) => plugin.id));
-	await store(env).put("upstream", "latest", snapshot).catch((error) => console.error("Saving the upstream versions failed", error));
+	await store(env).put("upstream", cacheKey, snapshot).catch((error) => console.error("Saving the upstream versions failed", error));
 	return snapshot;
 }

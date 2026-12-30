@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { after } from "node:test";
 import { checkoutMismatches, importViolation, outdatedCheckouts, parseListFile, parsePinnedPlugins, pluginDownloads, validateListVersions, validateSdkRanges } from "../scripts/resolve-plugins-utils.mjs";
 import { fetchPinnedPlugins, linkPlugins } from "../scripts/fetch-plugins-utils.mjs";
+import { downloadFolder, pluginFolders } from "../scripts/plugin-dirs.mjs";
+import { workspaceSource } from "../scripts/workspace-plugin-sources.mjs";
 
 const scratch = mkdtempSync(join(tmpdir(), "mailflare-pins-"));
 after(() => rmSync(scratch, { recursive: true, force: true }));
@@ -40,10 +42,10 @@ test("your own checkout is used at any version, and a difference from the list i
 	const local = new Map([["app-email", { version: "1.0.0", name: "plugin-app-email" }]]);
 	const { entries } = parseListFile(JSON.stringify({ plugins: { "app-email": "1.0.0", "app-x": "1.2.3", "acme/video-y": "2.0.0" } }), "org");
 	assert.deepEqual(pluginDownloads(entries, local, {}, "org"), { "app-x": { repo: "org/plugin-app-x", version: "1.2.3" }, "video-y": { repo: "acme/video-y", version: "2.0.0" } });
-	const newer = parseListFile('{"plugins":{"app-email":"1.1.0"}}').entries;
-	assert.deepEqual(pluginDownloads(newer, local, {}), {});
+	const newer = parseListFile('{"plugins":{"app-email":"1.1.0"}}', "org").entries;
+	assert.deepEqual(pluginDownloads(newer, local, {}, "org"), {});
 	assert.match(checkoutMismatches(newer, local)[0], /asks for app-email 1\.1\.0, but your checkout in extensions\/plugin-app-email is 1\.0\.0/);
-	assert.match(checkoutMismatches(parseListFile('{"plugins":{"acme/app-email":"1.0.0"}}').entries, local)[0], /is your own checkout/);
+	assert.match(checkoutMismatches(parseListFile('{"plugins":{"acme/app-custom":"1.0.0"}}').entries, new Map([["app-custom", { version: "1.0.0", name: "plugin-app-custom" }]]))[0], /is your own checkout/);
 	assert.deepEqual(checkoutMismatches(entries, local), []);
 	assert.match(outdatedCheckouts(local, [entries, newer])[0], /plugin-app-email is 1\.0\.0, but 1\.1\.0 is out/);
 	assert.deepEqual(outdatedCheckouts(local, [entries]), []);
@@ -52,11 +54,60 @@ test("your own checkout is used at any version, and a difference from the list i
 
 test("the starter set is downloaded whether listed or not (the list decides what is built); the conventional repository prefixes are not part of the id", () => {
 	assert.deepEqual(pluginDownloads([], new Map(), { "app-x": "1.0.0" }, "org"), { "app-x": { repo: "org/plugin-app-x", version: "1.0.0" } });
-	assert.deepEqual(pluginDownloads(parseListFile('{"plugins":["app-x"]}').entries, new Map(), { "app-x": "1.0.0" }, "org"), { "app-x": { repo: "org/plugin-app-x", version: "1.0.0" } });
+	assert.deepEqual(pluginDownloads(parseListFile('{"plugins":["app-x"]}', "org").entries, new Map(), { "app-x": "1.0.0" }, "org"), { "app-x": { repo: "org/plugin-app-x", version: "1.0.0" } });
 	assert.deepEqual(pluginDownloads(parseListFile('{"plugins":{"app-x":"2.0.0"}}', "org").entries, new Map(), { "app-x": "1.0.0", "app-y": "1.0.0" }, "org"), { "app-x": { repo: "org/plugin-app-x", version: "2.0.0" }, "app-y": { repo: "org/plugin-app-y", version: "1.0.0" } }, "a starter plugin the list leaves out is still downloaded");
 	assert.deepEqual(pluginDownloads([], new Map(), { "app-x": "1.0.0", "app-y": "1.0.0" }, "org", ["app-y"]), { "app-x": { repo: "org/plugin-app-x", version: "1.0.0" }, "app-y": { repo: "org/plugin-app-y", version: "1.0.0" } }, "no list: the starter set");
 	assert.deepEqual(pluginDownloads(parseListFile('{"plugins":{"app-x":"2.0.0"}}', "org").entries, new Map(), { "app-x": "1.0.0", "db-d1": "1.0.0" }, "org", ["db-d1"]), { "app-x": { repo: "org/plugin-app-x", version: "2.0.0" }, "db-d1": { repo: "org/plugin-db-d1", version: "1.0.0" } }, "what the environment needs is added");
 	assert.equal(parseListFile('{"plugins":{"acme/coworkinc-video-y":"1.0.0"}}').entries[0].id, "video-y");
+});
+
+test("Workspace starter keys have one exact locked source and cannot be claimed by other repositories", () => {
+	for (const id of ["app-email", "email-spamml"]) {
+		const { repo, legacyRepo, version, commit, tree } = workspaceSource(id);
+		const config = (key, pin = version) => parseListFile(JSON.stringify({ plugins: { [key]: pin } })).entries;
+		for (const key of [id, repo, repo.toUpperCase(), legacyRepo]) {
+			assert.deepEqual(pluginDownloads(config(key), new Map(), {}), { [id]: { repo, version, commit, tree } });
+		}
+		assert.throws(() => config(`acme/${id}`), /cannot supply Workspace plugin/);
+		assert.throws(() => pluginDownloads(config(id, "0.0.1"), new Map(), {}), /no verified snapshot/);
+		assert.throws(() => pluginDownloads(config(id, "99.0.0"), new Map(), {}), /no verified snapshot/);
+		assert.throws(() => parsePinnedPlugins({ [id]: { repo, version, commit: "0".repeat(40) } }), /ref must match the Workspace lock/);
+		assert.throws(() => parsePinnedPlugins({ other: { repo, version } }), /cannot supply plugin/);
+		assert.throws(() => parseListFile(JSON.stringify({ plugins: { [id]: version, [repo]: version } })), /twice/);
+	}
+	assert.throws(() => parseListFile('{"plugins":{"geniusdynamics/gw-plugin-email-inbuxa":"1.0.0"}}'), /skeleton/);
+	assert.throws(() => pluginDownloads(parseListFile('{"plugins":{"unlisted":"1.0.0"}}').entries, new Map(), {}), /explicit owner\/repository/);
+});
+
+test("a verified tree replaces same-version legacy cache without modifying or trusting it", () => {
+	const root = join(scratch, "workspace-stale");
+	const extensions = join(root, "extensions");
+	const id = "app-email";
+	const { repo, version, commit } = workspaceSource(id);
+	const folder = `plugin-${id}@${version}`;
+	const active = join(extensions, `plugin-${id}`);
+	const verified = `${folder}+${commit}`;
+	mkdirSync(join(extensions, folder), { recursive: true });
+	writeFileSync(join(extensions, folder, "package.json"), JSON.stringify({ version, license: "AGPL-3.0-only", mailflare: { id } }));
+	symlinkSync(folder, active);
+	const genuine = new URL(`../extensions/${downloadFolder(id, version, commit)}`, import.meta.url);
+	const pins = { [id]: { repo, version } };
+	assert.throws(() => pluginFolders(root), /not the locked Workspace plugin/);
+	assert.throws(() => fetchPinnedPlugins({ root, pins, clone: (url, ref) => {
+		assert.equal(url, `https://github.com/${repo}.git`);
+		assert.equal(ref, commit);
+		throw new Error("unavailable exact commit");
+	}, base: "https://github.com" }), /unavailable exact commit/);
+	assert.equal(readlinkSync(active), folder, "a failed fetch leaves the existing link intact");
+	cpSync(genuine, join(extensions, verified), { recursive: true });
+	assert.deepEqual(fetchPinnedPlugins({ root, pins, clone: () => assert.fail("verified tree should be reused") }), { added: [], updated: [id] });
+	assert.equal(readlinkSync(active), verified);
+	assert.equal(pluginFolders(root)[0].manifest.license, "MIT");
+	assert.match(readFileSync(join(extensions, folder, "package.json"), "utf8"), /AGPL-3.0-only/);
+	writeFileSync(join(extensions, verified, "extra.txt"), "local edit");
+	assert.throws(() => pluginFolders(root), /does not match the verified tree/);
+	assert.throws(() => fetchPinnedPlugins({ root, pins }), /does not match the verified tree/);
+	assert.equal(readFileSync(join(extensions, verified, "extra.txt"), "utf8"), "local edit");
 });
 
 test("a listed version needs the package at exactly that version; an SDK range must fit", () => {
@@ -105,9 +156,11 @@ test("the build fetches each pinned release into its versioned folder, points th
 	const folder = join(root, "extensions", "plugin-app-demo");
 	assert.deepEqual(fetchPinnedPlugins({ root, pins: {}, base }), { added: [], updated: [] });
 	assert.equal(existsSync(folder), true, "no longer pinned: left in place");
-	const manifest = JSON.parse(readFileSync(join(folder, "package.json"), "utf8"));
-	writeFileSync(join(folder, "package.json"), JSON.stringify({ ...manifest, mailflare: { ...manifest.mailflare, repository: "other/app-demo" } }));
-	assert.deepEqual(fetchPinnedPlugins({ root, pins, base }), { added: [], updated: ["app-demo"] }, "same version from another repository");
+	makeRepository(base, "app-demo-fork", ["1.0.0"]);
+	const fork = { "app-demo": { repo: "acme/app-demo-fork", version: "1.0.0" } };
+	assert.deepEqual(fetchPinnedPlugins({ root, pins: fork, base }), { added: [], updated: ["app-demo"] }, "same version from another repository");
+	assert.equal(readlinkSync(folder), "plugin-app-demo@1.0.0+acme~app-demo-fork");
+	assert.deepEqual(fetchPinnedPlugins({ root, pins, base }), { added: [], updated: ["app-demo"] }, "the original source's cache is still available");
 	// A folder downloaded by an older Mailflare takes its versioned name without a new download.
 	const versioned = join(root, "extensions", "plugin-app-demo@1.0.0");
 	unlinkSync(folder);

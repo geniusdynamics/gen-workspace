@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import test, { after } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { workspaceSource } from "../scripts/workspace-plugin-sources.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = mkdtempSync(join(root, "tests", ".tmp-releases-"));
@@ -88,6 +89,24 @@ test("releases are read from the repository: drafts and prereleases left out, ea
 	assert.deepEqual(result.releases, [{ version: "1.1.0", tag: "v1.1.0", notes: "Notes", publishedAt: "2026-01-02T00:00:00Z", mailflare: ">=0.5.0", sdk: "^1.0.0", requires: { "app-calendar": ">=1.0.0" }, migrations: ["0000_baseline", "0001_a"] }]);
 	const down = await lib.fetchPluginReleases("acme/app-x", async () => new Response("{}", { status: 500 }));
 	assert.equal(down.error, "The releases could not be read");
+});
+
+test("a Workspace release check uses only the exact commit, even with an upstream repository spelling", async () => {
+	const source = workspaceSource("app-email");
+	const urls = [];
+	const result = await lib.fetchPluginReleases(source.legacyRepo, async (url) => {
+		urls.push(url);
+		if (url.includes("package.json")) return Response.json({ version: source.version, license: "MIT", mailflare: { id: source.id, sdk: "^1.4.0" } });
+		return Response.json({ sha: source.tree, tree: [{ path: "migrations/sqlite/0000_baseline.sql" }] });
+	});
+	assert.deepEqual(urls, [
+		`https://raw.githubusercontent.com/${source.repo}/${source.commit}/package.json`,
+		`https://api.github.com/repos/${source.repo}/git/trees/${source.tree}?recursive=1`,
+	]);
+	assert.equal(result.repository, source.repo);
+	assert.equal(result.releases[0].sourceCommit, source.commit);
+	assert.deepEqual(result.releases[0].migrations, ["0000_baseline"]);
+	assert.deepEqual((await lib.fetchPluginReleases(source.legacyRepo, async () => new Response("", { status: 404 }))).releases, []);
 });
 
 test("the job keeps a chosen version when it adds a plugin", () => {

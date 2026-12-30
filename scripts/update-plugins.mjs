@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * `npm run plugins:update`: pulls every development folder (Git checkout) in `extensions/`. A folder with uncommitted
+ * `npm run plugins:update`: pulls third-party development folders in `extensions/`. Workspace snapshots use the lock.
+ * A folder with uncommitted
  * changes, or whose branch follows no remote branch, is skipped; only fast-forwards are made, so your work is never merged or lost.
  */
 import { execFileSync } from "node:child_process";
@@ -10,7 +11,7 @@ import { pluginFolders } from "./plugin-dirs.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 let failed = false;
-for (const { name, directory } of pluginFolders(root).filter((folder) => folder.checkout)) {
+for (const { name, directory } of pluginFolders(root, { includeWorkspace: false }).filter((folder) => folder.checkout)) {
 	const git = (...args) => execFileSync("git", args, { cwd: directory, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } }).trim();
 	try {
 		if (git("status", "--porcelain")) {

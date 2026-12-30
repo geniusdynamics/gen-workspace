@@ -50,7 +50,7 @@ const primaryOnlyPrefixes = [
 
 const appSettings = resolveSettings();
 
-/** Reads the plugin list (coworkinc/extensions) and newer versions once per page load: reloading or reopening the tab checks again. */
+/** Reads the Genius Dynamics plugin catalog and newer versions once per page load. */
 function UpdateCheck() {
   const queryClient = useQueryClient();
   const user = useCurrentUser();
