@@ -1,0 +1,57 @@
+name: Gen Workspace PRD gate
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Full commit SHA at the start of this wave
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    if: github.repository == 'geniusdynamics/gen-workspace'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BASE: ${{ github.event.pull_request.base.sha || inputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+          cache: npm
+      - name: Verify base and installation boundaries
+        run: |
+          echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$BASE" HEAD
+          test ! -e mailflare.config.json
+          test ! -L mailflare.config.json
+      - run: npm ci
+      - run: npm run db:bundle
+      - run: git diff --exit-code -- src/lib/migrations
+      - name: Verify the integrated pull request
+        run: node scripts/prd/gate.mjs task --base "$BASE"
+      - name: Save task gate evidence
+        if: always()
+        run: |
+          if test -f scripts/prd/.reports/report.md; then
+            cp scripts/prd/.reports/report.md scripts/prd/.reports/task.md
+          fi
+      - name: Verify full core, plugin and production build contracts
+        run: node scripts/prd/gate.mjs phase --base "$BASE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-prd-gate
+          path: scripts/prd/.reports/
+          include-hidden-files: true
+          if-no-files-found: error

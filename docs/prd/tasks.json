@@ -1,0 +1,4266 @@
+{
+  "version": 2,
+  "project": "Gen Workspace",
+  "generated_from": "docs/prd and docs/audit/2026-12-workspace · 2026-12-30",
+  "requirements": [
+    {
+      "id": "FR-01",
+      "title": "Sign in through Genius ID with active organization",
+      "priority": "Must",
+      "phase": "P1",
+      "spec": "specs/gen-workspace/01-identity.md#authorization",
+      "acceptance": "Genius ID discovery and PKCE callback succeed once; reused state, wrong nonce or issuer other than https://id.${ROOT_DOMAIN} fails."
+    },
+    {
+      "id": "FR-02",
+      "title": "Filter active organization and role claims in both tokens",
+      "priority": "Must",
+      "phase": "P1",
+      "spec": "specs/gen-workspace/01-identity.md#authorization",
+      "acceptance": "A/B subject receives only selected project grants; reject mismatched domain or unverified email."
+    },
+    {
+      "id": "FR-03",
+      "title": "Enforce audience-scoped access and switching",
+      "priority": "Must",
+      "phase": "P1",
+      "spec": "specs/gen-workspace/01-identity.md#authorization",
+      "acceptance": "Wrong audience, ID token as bearer and old-tab write after switch all fail."
+    },
+    {
+      "id": "FR-04",
+      "title": "Scope persisted data and derived access by organization",
+      "priority": "Must",
+      "phase": "P1",
+      "spec": "specs/gen-workspace/01-identity.md#persistence",
+      "acceptance": "Cross-owner joins, cache reads and writes fail in three dialects; same remote ID works in A and B."
+    },
+    {
+      "id": "FR-05",
+      "title": "Distinguish platform, organization and member grants",
+      "priority": "Must",
+      "phase": "P1",
+      "spec": "specs/gen-workspace/05-admin.md#directory",
+      "acceptance": "Positive and negative controls on admin API, automation and direct resource lookup."
+    },
+    {
+      "id": "FR-06",
+      "title": "Lock effective policy at tenant provisioning",
+      "priority": "Must",
+      "phase": "P1",
+      "spec": "specs/gen-workspace/05-admin.md#policy",
+      "acceptance": "Resolve 24 combinations or refuse with a reason; changing defaults leaves A unchanged."
+    },
+    {
+      "id": "FR-07",
+      "title": "Provision downstream resources before admission",
+      "priority": "Must",
+      "phase": "P1",
+      "spec": "specs/gen-workspace/01-identity.md#provisioning",
+      "acceptance": "Replay a partially failed create; one mailbox, calendar, book and root exist before login."
+    },
+    {
+      "id": "FR-08",
+      "title": "Revoke deactivated membership",
+      "priority": "Must",
+      "phase": "P1",
+      "spec": "specs/gen-workspace/01-identity.md#provisioning",
+      "acceptance": "Late create cannot re-enable a suspended subject; stale jobs and sessions stop."
+    },
+    {
+      "id": "FR-09",
+      "title": "Deploy the private suite with a verified edge",
+      "priority": "Must",
+      "phase": "P1",
+      "spec": "specs/gen-workspace/06-edge.md#topology",
+      "acceptance": "Docker profile resolves internal names, isolates DBs and exposes only authorized listeners."
+    },
+    {
+      "id": "FR-10",
+      "title": "Resolve native or external mail per tenant",
+      "priority": "Must",
+      "phase": "P2",
+      "spec": "specs/gen-workspace/02-mail.md#dispatch",
+      "acceptance": "Native JMAP discovery remains callable; absent external service never queues native delivery."
+    },
+    {
+      "id": "FR-11",
+      "title": "Discover authorized JMAP servers by domain",
+      "priority": "Must",
+      "phase": "P2",
+      "spec": "specs/gen-workspace/02-mail.md#dispatch",
+      "acceptance": "Two domains select distinct templates; foreign origin or ambiguous account fails before byte transfer."
+    },
+    {
+      "id": "FR-12",
+      "title": "Bootstrap mailbox, thread and email views",
+      "priority": "Must",
+      "phase": "P2",
+      "spec": "specs/gen-workspace/02-mail.md#projection",
+      "acceptance": "Paginated fixture respects advertised limits, includes a concurrent insert and preserves private drafts."
+    },
+    {
+      "id": "FR-13",
+      "title": "Apply independent mail deltas atomically",
+      "priority": "Must",
+      "phase": "P2",
+      "spec": "specs/gen-workspace/02-mail.md#projection",
+      "acceptance": "Duplicate pages, deletes, interrupted commit and invalid state converge to authoritative rows."
+    },
+    {
+      "id": "FR-14",
+      "title": "Recover from lost push",
+      "priority": "Must",
+      "phase": "P2",
+      "spec": "specs/gen-workspace/02-mail.md#projection",
+      "acceptance": "SSE disconnect catches up by polling; only advertised WebSocket opens; revoke closes both."
+    },
+    {
+      "id": "FR-15",
+      "title": "Serve search, AI and MCP from authorized mail projections",
+      "priority": "Must",
+      "phase": "P2",
+      "spec": "specs/gen-workspace/02-mail.md#projection",
+      "acceptance": "Same-ID foreign draft hidden across all readers; revocation invalidates warm results."
+    },
+    {
+      "id": "FR-16",
+      "title": "Route external mail changes upstream first",
+      "priority": "Must",
+      "phase": "P2",
+      "spec": "specs/gen-workspace/02-mail.md#projection",
+      "acceptance": "Rejected move or mark-read leaves no false success; reload reconciles accepted objects only."
+    },
+    {
+      "id": "FR-17",
+      "title": "Keep external attachments in Inbuxa",
+      "priority": "Must",
+      "phase": "P2",
+      "spec": "specs/gen-workspace/02-mail.md#submission",
+      "acceptance": "Upload and download an authorized blob without a local object copy; reject wrong-account reuse."
+    },
+    {
+      "id": "FR-18",
+      "title": "Submit one message per accepted intent",
+      "priority": "Must",
+      "phase": "P2",
+      "spec": "specs/gen-workspace/02-mail.md#submission",
+      "acceptance": "Partial creation/submission preserves draft; uncertain response reconciles before retry."
+    },
+    {
+      "id": "FR-19",
+      "title": "Manage Sieve server filters",
+      "priority": "Must",
+      "phase": "P2",
+      "spec": "specs/gen-workspace/02-mail.md#filters",
+      "acceptance": "Create, validate, edit, activate and delete; invalid script preserves previous active rule."
+    },
+    {
+      "id": "FR-20",
+      "title": "Explain incoming S/MIME signature state",
+      "priority": "Must",
+      "phase": "P2",
+      "spec": "specs/gen-workspace/02-mail.md#signatures",
+      "acceptance": "Distinguish trusted, altered, untrusted, unavailable and unsigned synthetic MIME."
+    },
+    {
+      "id": "FR-21",
+      "title": "Preserve trusted client attribution",
+      "priority": "Must",
+      "phase": "P2",
+      "spec": "specs/gen-workspace/06-edge.md#attribution",
+      "acceptance": "Trusted multi-hop and untrusted spoof cases yield the correct upstream IP; second client remains usable."
+    },
+    {
+      "id": "FR-22",
+      "title": "Route calendar and contacts by locked provider",
+      "priority": "Must",
+      "phase": "P3",
+      "spec": "specs/gen-workspace/03-dav.md#discovery",
+      "acceptance": "Native area registrations work; external principal and collection hrefs follow actual discovery."
+    },
+    {
+      "id": "FR-23",
+      "title": "Synchronize each DAV collection",
+      "priority": "Must",
+      "phase": "P3",
+      "spec": "specs/gen-workspace/03-dav.md#synchronization",
+      "acceptance": "Interrupted multistatus and invalid token recover without erasing unconfirmed resources."
+    },
+    {
+      "id": "FR-24",
+      "title": "Round-trip recurring events and conflicts",
+      "priority": "Must",
+      "phase": "P3",
+      "spec": "specs/gen-workspace/03-dav.md#calendar",
+      "acceptance": "DST, all-day, exception, attendees and meeting link survive edits; stale ETag retains draft."
+    },
+    {
+      "id": "FR-25",
+      "title": "Prevent duplicate calendar invitations",
+      "priority": "Must",
+      "phase": "P3",
+      "spec": "specs/gen-workspace/03-dav.md#calendar",
+      "acceptance": "Automatic scheduling suppresses local ICS; manual retry sends once."
+    },
+    {
+      "id": "FR-26",
+      "title": "Preserve CardDAV records",
+      "priority": "Must",
+      "phase": "P3",
+      "spec": "specs/gen-workspace/03-dav.md#address-books",
+      "acceptance": "vCard 3/4 multi-address and extension fields survive edit and reload; stale delete fails."
+    },
+    {
+      "id": "FR-27",
+      "title": "Deduplicate authorized recipient harvesting",
+      "priority": "Must",
+      "phase": "P3",
+      "spec": "specs/gen-workspace/03-dav.md#address-books",
+      "acceptance": "Two sends produce one card; existing, ambiguous or failed EMAIL query never triggers blind creation."
+    },
+    {
+      "id": "FR-28",
+      "title": "Compute private, fresh free/busy slots",
+      "priority": "Must",
+      "phase": "P3",
+      "spec": "specs/gen-workspace/03-dav.md#booking",
+      "acceptance": "Union reservations and host calendars; hide titles and deny stale availability."
+    },
+    {
+      "id": "FR-29",
+      "title": "Serialize competing reservations",
+      "priority": "Must",
+      "phase": "P3",
+      "spec": "specs/gen-workspace/03-dav.md#booking",
+      "acceptance": "Twenty clients requesting one slot yield one receipt and one event; retry returns that receipt."
+    },
+    {
+      "id": "FR-30",
+      "title": "Resolve DAV discovery by verified tenant domain",
+      "priority": "Must",
+      "phase": "P3",
+      "spec": "specs/gen-workspace/06-edge.md#routing",
+      "acceptance": "Both well-known paths honor all approved edge targets; reject loops and unverified hosts."
+    },
+    {
+      "id": "FR-31",
+      "title": "Resolve personal Drive capabilities per tenant",
+      "priority": "Must",
+      "phase": "P4",
+      "spec": "specs/gen-workspace/04-drive.md#personal-files",
+      "acceptance": "All three provider modes report distinct capabilities; denied actions fail on direct API calls."
+    },
+    {
+      "id": "FR-32",
+      "title": "Use typed REST file operations",
+      "priority": "Must",
+      "phase": "P4",
+      "spec": "specs/gen-workspace/04-drive.md#personal-files",
+      "acceptance": "Pinned server contract passes CRUD, range, paging, thumbnail, version and share-revocation fixtures."
+    },
+    {
+      "id": "FR-33",
+      "title": "Offer WebDAV and preserve native storage",
+      "priority": "Must",
+      "phase": "P4",
+      "spec": "specs/gen-workspace/04-drive.md#personal-files",
+      "acceptance": "WebDAV CRUD and MOVE work; unsupported actions hidden; native resume and shares still work."
+    },
+    {
+      "id": "FR-34",
+      "title": "Pick and export authorized attachments",
+      "priority": "Must",
+      "phase": "P4",
+      "spec": "specs/gen-workspace/04-drive.md#transfer",
+      "acceptance": "Explicit save and compose round-trip bytes exactly; cancel and lost grant leave no public partial file."
+    },
+    {
+      "id": "FR-35",
+      "title": "Launch a scoped WOPI session",
+      "priority": "Must",
+      "phase": "P4",
+      "spec": "specs/gen-workspace/04-drive.md#office",
+      "acceptance": "Two editors collaborate; viewer cannot write; expired or revoked launch fails."
+    },
+    {
+      "id": "FR-36",
+      "title": "Pin a tenant-bound system connector",
+      "priority": "Must",
+      "phase": "P4",
+      "spec": "specs/gen-workspace/04-drive.md#connector",
+      "acceptance": "Docker rebuild and update preserve the exact SDK-compatible release; picker cannot enumerate system objects."
+    },
+    {
+      "id": "FR-37",
+      "title": "Preserve R2 semantics through WebDAV",
+      "priority": "Must",
+      "phase": "P4",
+      "spec": "specs/gen-workspace/04-drive.md#bucket",
+      "acceptance": "Conditional streams, ranges, XML paging, parent invalidation and missing-delete tests pass."
+    },
+    {
+      "id": "FR-38",
+      "title": "Resume multipart uploads safely",
+      "priority": "Must",
+      "phase": "P4",
+      "spec": "specs/gen-workspace/04-drive.md#bucket",
+      "acceptance": "Interrupted upload resumes after restart; foreign handles, corrupt or incomplete assembly fail safely."
+    },
+    {
+      "id": "FR-39",
+      "title": "Diagnose tenant storage via API and MCP",
+      "priority": "Must",
+      "phase": "P4",
+      "spec": "specs/gen-workspace/04-drive.md#diagnostics",
+      "acceptance": "Scoped GET/POST and status/test agree; mismatch returns 502 and removes test bytes."
+    },
+    {
+      "id": "FR-40",
+      "title": "Delegate organization directory operations",
+      "priority": "Must",
+      "phase": "P4",
+      "spec": "specs/gen-workspace/05-admin.md#directory",
+      "acceptance": "Accounts, aliases, groups, lists, domains and quotas show per-item authoritative results and reject foreign targets."
+    },
+    {
+      "id": "FR-41",
+      "title": "Hand advanced mail administration to Inbuxa",
+      "priority": "Must",
+      "phase": "P4",
+      "spec": "specs/gen-workspace/05-admin.md#delegation",
+      "acceptance": "Authorized SSO opens the selected organization for DLP/legal holds; member and forged URL denied."
+    },
+    {
+      "id": "FR-42",
+      "title": "Expose locked choices in Super Admin",
+      "priority": "Must",
+      "phase": "P1",
+      "spec": "specs/gen-workspace/05-admin.md#policy",
+      "acceptance": "Super Admin previews and provisions defaults and overrides; Org Admin receives denial and locked rows stay read-only."
+    },
+    {
+      "id": "NFR-01",
+      "title": "Maintain MIT and external-service boundaries",
+      "priority": "Must",
+      "phase": "P1→P4",
+      "spec": "specs/gen-workspace/README.md#binding-boundaries",
+      "acceptance": "Review provenance each wave. Verify snapshot commit/tree or tag/resolved commit, licenses, notices and shipped artifacts before release. No AGPL packaging inputs, copied assets, private methods or protected changes."
+    },
+    {
+      "id": "NFR-02",
+      "title": "Isolate tenants and credentials",
+      "priority": "Must",
+      "phase": "P1→P4",
+      "spec": "specs/gen-workspace/08-quality.md#release",
+      "acceptance": "Two-org matrix yields zero unauthorized disclosures, retained user passwords or leaked secrets."
+    },
+    {
+      "id": "NFR-03",
+      "title": "Keep three-dialect migrations and backups recoverable",
+      "priority": "Must",
+      "phase": "P1→P4",
+      "spec": "specs/gen-workspace/08-quality.md#migrations",
+      "acceptance": "Fresh, upgrade and restore fixtures match per-owner counts and triggers on each dialect."
+    },
+    {
+      "id": "NFR-04",
+      "title": "Preserve native installs and plugin contracts",
+      "priority": "Must",
+      "phase": "P1→P4",
+      "spec": "specs/gen-workspace/07-experience.md#acceptance",
+      "acceptance": "Upgrade/rollback keeps native protocols, Launcher, Calls and public links; customer config and index flags unchanged."
+    },
+    {
+      "id": "NFR-05",
+      "title": "Provide accessible localized operations",
+      "priority": "Must",
+      "phase": "P1→P4",
+      "spec": "specs/gen-workspace/07-experience.md#components",
+      "acceptance": "Keyboard flows and 360 px layouts pass; zero serious/critical automated findings on changed screens."
+    },
+    {
+      "id": "NFR-06",
+      "title": "Bound projection latency",
+      "priority": "Must",
+      "phase": "P2→P3",
+      "spec": "specs/gen-workspace/08-quality.md#targets",
+      "acceptance": "Per surface p95 ≤ 500 ms and zero upstream list calls on warm reads; healthy visibility p95 ≤ 60 s."
+    },
+    {
+      "id": "NFR-07",
+      "title": "Contain abuse across proxy hops",
+      "priority": "Must",
+      "phase": "P2",
+      "spec": "specs/gen-workspace/06-edge.md#attribution",
+      "acceptance": "Attempt 21 within 60 s returns 429 with retry guidance while independent client succeeds."
+    },
+    {
+      "id": "NFR-08",
+      "title": "Bound transfer memory and protect storage",
+      "priority": "Must",
+      "phase": "P4",
+      "spec": "specs/gen-workspace/08-quality.md#targets",
+      "acceptance": "1 GiB stream adds ≤ 128 MiB RSS; no Drive bucket credentials, direct requests or orphaned parts."
+    },
+    {
+      "id": "NFR-09",
+      "title": "Make privileged decisions auditable",
+      "priority": "Must",
+      "phase": "P1→P4",
+      "spec": "specs/gen-workspace/05-admin.md#audit",
+      "acceptance": "Successful and denied actions correlate to tenant and actor; redaction and restricted reads pass."
+    }
+  ],
+  "findings": [
+    {
+      "id": "GW-01",
+      "severity": "P0",
+      "title": "Sign-in stops at a linked local identity"
+    },
+    {
+      "id": "GW-02",
+      "severity": "P0",
+      "title": "Database and cache identity lack tenant scope"
+    },
+    {
+      "id": "GW-03",
+      "severity": "P0",
+      "title": "Existing delegation is installation-wide"
+    },
+    {
+      "id": "GW-04",
+      "severity": "P0",
+      "title": "Installation settings do not lock tenant provider choices"
+    },
+    {
+      "id": "GW-05",
+      "severity": "P0",
+      "title": "Single-process deployment and proxy trust do not cover the shared edge"
+    },
+    {
+      "id": "GW-06",
+      "severity": "P0",
+      "title": "Native JMAP change tracking cannot stand in for upstream replication"
+    },
+    {
+      "id": "GW-07",
+      "severity": "P0",
+      "title": "Local send and attachment durability assume Workspace owns bytes"
+    },
+    {
+      "id": "GW-08",
+      "severity": "P0",
+      "title": "Native DAV tokens and booking routes do not establish external free/busy"
+    },
+    {
+      "id": "GW-09",
+      "severity": "P1",
+      "title": "Sieve and S/MIME need explicit integrated behavior"
+    },
+    {
+      "id": "GW-10",
+      "severity": "P1",
+      "title": "Personal Drive requires capabilities beyond a bucket"
+    },
+    {
+      "id": "GW-11",
+      "severity": "P1",
+      "title": "The proposed storage plugin needs a release and a tenant-aware host"
+    },
+    {
+      "id": "GW-12",
+      "severity": "P0",
+      "title": "Plugin provenance and shipped rights require release verification"
+    }
+  ],
+  "phases": [
+    {
+      "id": "P1",
+      "name": "Genius ID and tenancy",
+      "slug": "zitadel-tenancy",
+      "goal": "Provision two organizations with verified access, native continuity and immutable choices. External mail synchronization is reserved for P2.",
+      "duration": "5–7 weeks",
+      "critical": "A01 / B01 → B02–B07 → B08 / C04 → B09 / C05 → V01 → Z01",
+      "risk": "B02–B09: scope backfill, triggers and rollback across all dialects.",
+      "notes": "A01 must verify actual Actions v2 functions and prove both token types. B01 records separate approvals for specific past decisions. No card may infer authority from a legacy admin flag alone.",
+      "depends_on": [],
+      "start_after": null,
+      "lanes": {
+        "A": "Authorization and policy",
+        "B": "Persistence and recovery",
+        "C": "Provisioning and directory",
+        "D": "Plugin interfaces",
+        "E": "Edge and operations",
+        "U": "User experience",
+        "V": "Verification",
+        "Z": "Integration and evidence"
+      },
+      "waves": {
+        "P1-W1": "Resolve integration and approval prerequisites",
+        "P1-W2": "Establish membership, environment and claims",
+        "P1-W3": "Bind resources, login and provider resolution",
+        "P1-W4": "Introduce scoped mail data and authentication",
+        "P1-W5": "Scope scheduling and enforce actor boundaries",
+        "P1-W6": "Protect storage, directories and organization switching",
+        "P1-W7": "Persist locks and validate authorization coverage",
+        "P1-W8": "Backfill, lock and reconcile",
+        "P1-W9": "Enforce cutover, suspension and administration",
+        "P1-W10": "Verify tenant isolation and rollback",
+        "P1-W11": "Integrate and challenge release evidence"
+      },
+      "exit_criteria": [
+        "GP-1 and GP-2: Genius ID discovery and both token issuers match https://id.${ROOT_DOMAIN}. An authorized subject switches organizations; invalid, stale and wrong-audience grants fail on HTTP, socket and worker entry points.",
+        "GP-3: two tenants retain separate snapshots after a default change. Provisioning retries create one resource of each kind and suspension wins over replay.",
+        "Re-run C01–C08 with migrated fixture identities and equivalent behavioral checks: no unscoped sampled rows, cross-org directory action denied and native triggers preserved.",
+        "The isolated Docker profile passes dependency, ingress and secret checks; live provisioning receipts exist for both organizations.",
+        "Task and phase gates pass on the integrated revision; independent review upholds native regression, provenance, accessibility, backup and tenant evidence.",
+        "Verify snapshot commit/tree or tag/resolved commit, licenses and built artifact inventory against NFR-01; unresolved inputs block release."
+      ],
+      "exit_results": [],
+      "completed_at": null
+    },
+    {
+      "id": "P2",
+      "name": "JMAP mail parity",
+      "slug": "jmap-mail-parity",
+      "goal": "Provide authorized external mail without changing native JMAP or delivery behavior. Calendar and file exports follow in later phases.",
+      "duration": "4–6 weeks",
+      "critical": "J01 → J02 → M01 → M02 → M03 → V01 → Z01",
+      "risk": "M02 and J05: page/cursor atomicity and ambiguous submission.",
+      "notes": "Use a separate upstream client. The native log is an independent feed. Reconcile external plugin writes before enabling an account. Never restore signed bytes from a regenerated HTML body.",
+      "depends_on": [
+        "P1"
+      ],
+      "start_after": null,
+      "lanes": {
+        "J": "JMAP and delivery",
+        "B": "Persistence and recovery",
+        "S": "Mail integrity and filters",
+        "E": "Edge and operations",
+        "M": "Mail projections",
+        "U": "User experience",
+        "D": "Plugin interfaces",
+        "V": "Verification",
+        "Z": "Integration and evidence"
+      },
+      "waves": {
+        "P2-W1": "Define authority and verification inputs",
+        "P2-W2": "Verify upstream discovery, credentials and storage",
+        "P2-W3": "Build upstream operations",
+        "P2-W4": "Apply changes and reconcile delivery",
+        "P2-W5": "Restore cache consistency and integrate applications",
+        "P2-W6": "Prove replay, partial delivery and authorization",
+        "P2-W7": "Integrate and challenge release evidence"
+      },
+      "exit_criteria": [
+        "GP-4: a cold bootstrap, duplicate delta, deleted object, interrupted page and invalid state converge with the fixture authority. Lost push catches up.",
+        "GP-5: one delivered submission per intent, recoverable partial failure and verified Sieve and signature fixtures on an authorized account.",
+        "GP-9: the trusted proxy matrix and limiter isolate two clients across replicas; warm reads meet NFR-06 and no unauthorized draft is returned.",
+        "Task and phase gates pass on the integrated revision; independent review upholds native regression, provenance, accessibility, backup and tenant evidence.",
+        "Verify snapshot commit/tree or tag/resolved commit, licenses and built artifact inventory against NFR-01; unresolved inputs block release."
+      ],
+      "exit_results": [],
+      "completed_at": null
+    },
+    {
+      "id": "P3",
+      "name": "DAV calendar and contacts",
+      "slug": "dav-calendar-contacts",
+      "goal": "Synchronize remote calendar and contact collections and preserve public booking safety. Personal files remain under the current provider.",
+      "duration": "3–5 weeks",
+      "critical": "R01 → R02 → R03 → K01 → K03 → K04 → V01 → Z01",
+      "risk": "K04: collision and ambiguous reservation outcomes.",
+      "notes": "Do not assume candidate hrefs. Respect native DAV switches and the distinction between edge targets and application authorities. Confirm the pinned Calendar and Booking services use the same scoped data.",
+      "depends_on": [
+        "P2"
+      ],
+      "start_after": null,
+      "lanes": {
+        "R": "DAV and routing",
+        "B": "Persistence and recovery",
+        "E": "Edge and operations",
+        "K": "Calendar and reservations",
+        "D": "Plugin interfaces",
+        "V": "Verification",
+        "Z": "Integration and evidence"
+      },
+      "waves": {
+        "P3-W1": "Resolve DAV contracts and edge policy",
+        "P3-W2": "Enumerate and protect resources",
+        "P3-W3": "Synchronize and validate conditional writes",
+        "P3-W4": "Implement calendar and card semantics",
+        "P3-W5": "Integrate booking, contact harvesting and scheduling",
+        "P3-W6": "Confirm reservations and cover plugin write paths",
+        "P3-W7": "Prove discovery and concurrent scheduling",
+        "P3-W8": "Integrate and challenge release evidence"
+      },
+      "exit_criteria": [
+        "GP-6: recurring, all-day and exception edits survive a remote round trip, stale validators are rejected and an invitation arrives exactly once.",
+        "GP-7: both card versions round-trip, duplicate sends create one contact and token invalidation recovers without data loss.",
+        "GP-1 and GP-6: verified well-known routing covers all supported edge targets, the 20-client race has one winner and freshness thresholds hold.",
+        "Task and phase gates pass on the integrated revision; independent review upholds native regression, provenance, accessibility, backup and tenant evidence.",
+        "Verify snapshot commit/tree or tag/resolved commit, licenses and built artifact inventory against NFR-01; unresolved inputs block release."
+      ],
+      "exit_results": [],
+      "completed_at": null
+    },
+    {
+      "id": "P4",
+      "name": "Gen Drive bridge and administration",
+      "slug": "gendrive-bridge-admin",
+      "goal": "Deliver personal Drive adapters, tenant-restricted system storage and delegated administration. External plugin, Drive and Inbuxa implementation belongs to their owners.",
+      "duration": "5–8 weeks",
+      "critical": "F01 → T01 → T02 → T03 → T04 → T05 → V01 → Z01",
+      "risk": "T03/T04: partial uploads, recovery and forbidden system access. F06: editor grants.",
+      "notes": "No task may modify an ignored release folder. Contract fixtures can precede external delivery; activation and final verification wait for compatible releases and live service proofs. A mock response cannot close DR-06.",
+      "depends_on": [
+        "P3"
+      ],
+      "start_after": null,
+      "lanes": {
+        "F": "Drive files",
+        "C": "Provisioning and directory",
+        "B": "Persistence and recovery",
+        "T": "Transfers and object storage",
+        "U": "User experience",
+        "D": "Plugin interfaces",
+        "V": "Verification",
+        "Z": "Integration and evidence"
+      },
+      "waves": {
+        "P4-W1": "Verify external contracts and delegated access",
+        "P4-W2": "Introduce file selection and downstream operations",
+        "P4-W3": "Implement file protocols and directory views",
+        "P4-W4": "Test system streams and expose file features",
+        "P4-W5": "Exercise multipart recovery and explicit file selection",
+        "P4-W6": "Verify diagnostics and compose imports",
+        "P4-W7": "Validate installed releases and external services",
+        "P4-W8": "Integrate and challenge release evidence"
+      },
+      "exit_criteria": [
+        "GP-8: all three provider modes pass their advertised file operations; cross-org and system-path probes fail closed, including direct calls.",
+        "Save and compose transfers preserve bytes after retry. The 1 GiB memory budget, cancellation, multipart recovery, WOPI editor permissions and revoked-share checks pass.",
+        "GP-3 and GP-9: scoped directory operations and restricted SSO pass. A clean Docker upgrade preserves the connector, native data, API and MCP diagnostics.",
+        "Task and phase gates pass on the integrated revision; independent review upholds native regression, provenance, accessibility, backup and tenant evidence.",
+        "Verify snapshot commit/tree or tag/resolved commit, licenses and built artifact inventory against NFR-01; unresolved inputs block release."
+      ],
+      "exit_results": [],
+      "completed_at": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "P1-A01",
+      "phase": "P1",
+      "wave": "P1-W1",
+      "lane": "A",
+      "title": "Verify Genius ID token functions and grants (DR-01)",
+      "size": "S",
+      "depends_on": [],
+      "files": [
+        "docs/prd/workflow-log/decisions/DR-01.md (new)",
+        "tests/p1-a01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Confirm Genius ID discovery at https://id.${ROOT_DOMAIN}, deployed Zitadel functions, filtered claims in both tokens and denied wrong audiences. Record no tokens.",
+        "Check distinct client registrations, PKCE-only public clients, secret-free desktop/mobile artifacts, scoped exchange and session revocation.",
+        "Record the owner decision, evidence and individual approvals. Leave unresolved dependencies blocked."
+      ],
+      "test": "Add tests/p1-a01.test.mjs first: Reject a sanitized claim fixture containing only userinfo results.",
+      "reqs": [
+        "FR-01",
+        "FR-02",
+        "FR-03"
+      ],
+      "findings": [
+        "GW-01"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#authorization",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-B01",
+      "phase": "P1",
+      "wave": "P1-W1",
+      "lane": "B",
+      "title": "Inventory tenant ownership and past decisions (DR-02)",
+      "size": "M",
+      "depends_on": [],
+      "files": [
+        "docs/prd/workflow-log/decisions/DR-02.md (new)",
+        "tests/fixtures/ownership.json (new)",
+        "tests/p1-b01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Map tenant, derived and installation data plus raw SQL, plugins, queue consumers and backups. Record role, entitlement, migration and rollback choices with source history.",
+        "Record the owner decision, evidence and individual approvals. Leave unresolved dependencies blocked."
+      ],
+      "test": "Add tests/p1-b01.test.mjs first: Fail an inventory check on an unclassified table, trigger or privileged route.",
+      "reqs": [
+        "FR-04",
+        "FR-05",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-02",
+        "GW-03",
+        "GW-04"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#persistence",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-C01",
+      "phase": "P1",
+      "wave": "P1-W1",
+      "lane": "C",
+      "title": "Validate lifecycle and directory capabilities (DR-03)",
+      "size": "S",
+      "depends_on": [],
+      "files": [
+        "docs/prd/workflow-log/decisions/DR-03.md (new)",
+        "tests/fixtures/scim-capabilities.json (new)",
+        "tests/p1-c01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Record supported SCIM, worker and SSO paths per resource; require an authorized service principal and identify blockers for every unsupported operation.",
+        "Record the owner decision, evidence and individual approvals. Leave unresolved dependencies blocked."
+      ],
+      "test": "Add tests/p1-c01.test.mjs first: Reject a fixture advertising only vendor-specific operations.",
+      "reqs": [
+        "FR-07",
+        "FR-40"
+      ],
+      "findings": [
+        "GW-01",
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#provisioning",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-D01",
+      "phase": "P1",
+      "wave": "P1-W1",
+      "lane": "D",
+      "title": "Confirm external plugin ownership and compatibility (DR-05)",
+      "size": "S",
+      "depends_on": [],
+      "files": [
+        "docs/prd/workflow-log/decisions/DR-05.md (new)",
+        "tests/fixtures/plugin-contracts.json (new)",
+        "tests/p1-d01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "List compatible pinned Email, Inbuxa mail, Booking, Calendar, Contacts, Drive and system connector deliverables, independent release owners, SDK ranges and required host exports.",
+        "Record the owner decision, evidence and individual approvals. Leave unresolved dependencies blocked.",
+        "Record repository, ID, version, reviewed commit/tree for snapshots or exact tag/resolved commit for releases, license evidence, notices and build inclusion. Block AGPL or unverified inputs pending approved resolution.",
+        "Reconcile starter mappings and the two skeleton exclusions against the lock and catalog. Identify the approval needed for each adapter and the versioned mailbox interface; no transport-only substitute."
+      ],
+      "test": "Add tests/p1-d01.test.mjs first: Reject missing manifest license, owner, pin or SDK range, mismatched tree, unverified tag target, same-version substitution and excluded skeletons even when listed.",
+      "reqs": [
+        "NFR-01",
+        "NFR-04",
+        "FR-36"
+      ],
+      "findings": [
+        "GW-06",
+        "GW-08",
+        "GW-11",
+        "GW-12"
+      ],
+      "spec": "specs/gen-workspace/README.md#binding-boundaries",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-E01",
+      "phase": "P1",
+      "wave": "P1-W1",
+      "lane": "E",
+      "title": "Approve proxy and pilot budgets (DR-07)",
+      "size": "S",
+      "depends_on": [],
+      "files": [
+        "docs/prd/workflow-log/decisions/DR-07.md (new)",
+        "tests/fixtures/pilot-budgets.json (new)",
+        "tests/p1-e01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Compare Caddy and Traefik against verified host reloads, listener ownership, retry behavior, benchmark environment and rollback.",
+        "Record the owner decision, evidence and individual approvals. Leave unresolved dependencies blocked."
+      ],
+      "test": "Add tests/p1-e01.test.mjs first: Reject a broad trust range and an unspecified rate-limit outage policy.",
+      "reqs": [
+        "FR-09",
+        "FR-21",
+        "NFR-06",
+        "NFR-07",
+        "NFR-08"
+      ],
+      "findings": [
+        "GW-05"
+      ],
+      "spec": "specs/gen-workspace/06-edge.md#topology",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-B02",
+      "phase": "P1",
+      "wave": "P1-W2",
+      "lane": "B",
+      "title": "Introduce organization membership and identity scope",
+      "size": "L",
+      "depends_on": [
+        "P1-B01",
+        "P1-A01"
+      ],
+      "files": [
+        "src/db/schema/index.ts",
+        "drizzle/migrations/*.sql (new)",
+        "drizzle/migrations-pg/*.sql (new)",
+        "drizzle/migrations-mysql/*.sql (new)",
+        "src/lib/migrations/bundle-postgres.json",
+        "src/lib/migrations/bundle-mysql.json",
+        "src/lib/backups/export.ts",
+        "src/lib/backups/table-groups.ts",
+        "src/lib/backups/types.d.ts",
+        "src/lib/backups/tables.ts",
+        "tests/database-dialects.test.mjs",
+        "tests/p1-b02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Separate global identity from org membership and scoped sessions while preserving legacy IDs and passwordless sentinel compatibility.",
+        "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
+      ],
+      "test": "Add tests/p1-b02.test.mjs first: Upgrade one native installer plus a second membership for the same subject.",
+      "reqs": [
+        "FR-04",
+        "FR-02",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-02",
+        "GW-01"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#persistence",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Atomic migration: all three dialects, trigger parity, regenerate bundles, classify backups and verify old/new restore. Re-scope with owner before exceeding 400 lines.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-A02",
+      "phase": "P1",
+      "wave": "P1-W2",
+      "lane": "A",
+      "title": "Normalize signed active organization and project claims",
+      "size": "M",
+      "depends_on": [
+        "P1-A01",
+        "P1-B01"
+      ],
+      "files": [
+        "src/lib/auth/oidc/tenant-claims.ts (new)",
+        "tests/p1-a02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Only verified membership and matching project/domain produce normalized string IDs; reject unsigned, missing or ambiguous claims."
+      ],
+      "test": "Add tests/p1-a02.test.mjs first: Feed conflicting home and active organizations, repeated role names and a forged platform grant.",
+      "reqs": [
+        "FR-02",
+        "FR-05"
+      ],
+      "findings": [
+        "GW-01",
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#authorization",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-E02",
+      "phase": "P1",
+      "wave": "P1-W2",
+      "lane": "E",
+      "title": "Validate the common Genius ID environment and migration",
+      "size": "M",
+      "depends_on": [
+        "P1-A01",
+        "P1-E01"
+      ],
+      "files": [
+        "src/lib/auth/sso-env.ts",
+        "src/lib/auth/oidc/config.ts",
+        "server/runtime/env.ts",
+        "server/runtime/workspace-env.ts (new)",
+        "tests/p1-e02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Validate GENIUSID_* keys and https://id.${ROOT_DOMAIN} as sole issuer. Reject conflicting aliases, a second issuer or a secret in a public client.",
+        "Allow approved translation only during migration, warn without values and prove rollback. GENIUSID_INTERNAL_URL is transport only; enforce GENIUSID_ENABLED, GENIUSID_AUDIENCE, GENIUSID_ORG_CLAIM=org_id and GENIUSID_ROLE_CLAIM=roles.",
+        "Normalize GENIUSID_ISSUER_URL, GENIUSID_CLIENT_ID and confidential-only GENIUSID_CLIENT_SECRET per registration. No legacy-only input can silently enable an integrated service."
+      ],
+      "test": "Add tests/p1-e02.test.mjs first: supply conflicting Genius ID aliases, a public-client secret, a private issuer and an invalid audience.",
+      "reqs": [
+        "FR-09",
+        "FR-01"
+      ],
+      "findings": [
+        "GW-01",
+        "GW-05"
+      ],
+      "spec": "specs/gen-workspace/06-edge.md#genius-id-dictionary",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-D02",
+      "phase": "P1",
+      "wave": "P1-W2",
+      "lane": "D",
+      "title": "Expose scoped SDK request and job contexts",
+      "size": "M",
+      "depends_on": [
+        "P1-D01",
+        "P1-B01"
+      ],
+      "files": [
+        "src/lib/plugins/context.ts",
+        "src/lib/plugins/context-utils.ts",
+        "src/plugins/sdk/tenant.ts (new)",
+        "src/plugins/sdk/package.json",
+        "tests/p1-d02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Native published signatures remain compatible; new interfaces reject tenantless external calls and late cross-org responses.",
+        "Verify both SDK import names and bind each request or job to a current organization, subject or scoped job grant, policy revision and correlation ID. Reject a reused or revoked context."
+      ],
+      "test": "Add tests/p1-d02.test.mjs first: Load old plugin context and attempt to reuse a context across jobs.",
+      "reqs": [
+        "FR-04",
+        "NFR-04"
+      ],
+      "findings": [
+        "GW-02",
+        "GW-06"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#persistence",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-B03",
+      "phase": "P1",
+      "wave": "P1-W3",
+      "lane": "B",
+      "title": "Scope domains, mailbox grants and API credentials",
+      "size": "L",
+      "depends_on": [
+        "P1-B02"
+      ],
+      "files": [
+        "src/db/schema/index.ts",
+        "drizzle/migrations/*.sql (new)",
+        "drizzle/migrations-pg/*.sql (new)",
+        "drizzle/migrations-mysql/*.sql (new)",
+        "src/lib/migrations/bundle-postgres.json",
+        "src/lib/migrations/bundle-mysql.json",
+        "src/lib/backups/export.ts",
+        "src/lib/backups/table-groups.ts",
+        "src/lib/backups/types.d.ts",
+        "src/lib/backups/tables.ts",
+        "tests/database-dialects.test.mjs",
+        "tests/p1-b03.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Bind domain ownership, mailbox aliases, keys and grants to scoped identities and quarantine unresolved relationships.",
+        "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
+      ],
+      "test": "Add tests/p1-b03.test.mjs first: Attempt mixed-org domain, alias and mailbox-access links during upgrade.",
+      "reqs": [
+        "FR-04",
+        "FR-05",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-02",
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#persistence",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Atomic migration: all three dialects, trigger parity, regenerate bundles, classify backups and verify old/new restore. Re-scope with owner before exceeding 400 lines.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-A03",
+      "phase": "P1",
+      "wave": "P1-W3",
+      "lane": "A",
+      "title": "Request active-org authorization with PKCE",
+      "size": "M",
+      "depends_on": [
+        "P1-A02",
+        "P1-E02"
+      ],
+      "files": [
+        "src/app/api/auth/oidc/start/route.ts",
+        "src/lib/auth/oidc/attempts.ts",
+        "src/lib/auth/oidc/protocol.ts",
+        "tests/p1-a03.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Bind state, nonce, PKCE and requested audience to one organization; reject mismatch before ticket issuance."
+      ],
+      "test": "Add tests/p1-a03.test.mjs first: Reuse state with another tenant selection and alter callback origin.",
+      "reqs": [
+        "FR-01",
+        "FR-02"
+      ],
+      "findings": [
+        "GW-01"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#authorization",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-C02",
+      "phase": "P1",
+      "wave": "P1-W3",
+      "lane": "C",
+      "title": "Validate effective provider combinations",
+      "size": "M",
+      "depends_on": [
+        "P1-B01",
+        "P1-C01",
+        "P1-D01"
+      ],
+      "files": [
+        "src/lib/tenancy/provider-policy.ts (new)",
+        "tests/p1-c02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Defaults resolve deterministically, incompatible choices explain refusal and existing native tenants retain their authorities."
+      ],
+      "test": "Add tests/p1-c02.test.mjs first: Enumerate all 24 provider combinations plus unknown and inconsistent modes.",
+      "reqs": [
+        "FR-06"
+      ],
+      "findings": [
+        "GW-04"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#policy",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-E03",
+      "phase": "P1",
+      "wave": "P1-W3",
+      "lane": "E",
+      "title": "Define a separate private Docker integration profile",
+      "size": "M",
+      "depends_on": [
+        "P1-E02",
+        "P1-E01"
+      ],
+      "files": [
+        "deploy/workspace/compose.yml (new)",
+        "deploy/workspace/README.md (new)",
+        "tests/p1-e03.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Resolve all seven target hostnames on genworkspace_net, separate DB users and verify readiness dependencies without changing standalone Compose."
+      ],
+      "test": "Add tests/p1-e03.test.mjs first: Validate rendered service names and fail if PostgreSQL or two SMTP listeners bind publicly.",
+      "reqs": [
+        "FR-09"
+      ],
+      "findings": [
+        "GW-05"
+      ],
+      "spec": "specs/gen-workspace/06-edge.md#topology",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-B04",
+      "phase": "P1",
+      "wave": "P1-W4",
+      "lane": "B",
+      "title": "Partition messages, folders and delivery state",
+      "size": "L",
+      "depends_on": [
+        "P1-B03"
+      ],
+      "files": [
+        "src/db/schema/index.ts",
+        "drizzle/migrations/*.sql (new)",
+        "drizzle/migrations-pg/*.sql (new)",
+        "drizzle/migrations-mysql/*.sql (new)",
+        "src/lib/migrations/bundle-postgres.json",
+        "src/lib/migrations/bundle-mysql.json",
+        "src/lib/backups/export.ts",
+        "src/lib/backups/table-groups.ts",
+        "src/lib/backups/types.d.ts",
+        "src/lib/backups/tables.ts",
+        "tests/database-dialects.test.mjs",
+        "tests/p1-b04.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Include attachments and jobs; tenant-leading keys preserve native FTS, trash and JMAP trigger semantics.",
+        "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
+      ],
+      "test": "Add tests/p1-b04.test.mjs first: Upgrade overlapping remote IDs, private drafts and pending sends; assert FTS and JMAP on insert, move, delete.",
+      "reqs": [
+        "FR-04",
+        "NFR-04",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-02",
+        "GW-06",
+        "GW-07"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#persistence",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Atomic migration: all three dialects, trigger parity, regenerate bundles, classify backups and verify old/new restore. Re-scope with owner before exceeding 400 lines.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-A04",
+      "phase": "P1",
+      "wave": "P1-W4",
+      "lane": "A",
+      "title": "Validate tickets and audience-bound access grants",
+      "size": "M",
+      "depends_on": [
+        "P1-A03",
+        "P1-B02"
+      ],
+      "files": [
+        "src/app/api/auth/oidc/callback/route.ts",
+        "src/lib/auth/oidc/identities.ts",
+        "src/lib/auth/oidc/access.ts (new)",
+        "tests/p1-a04.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Validate issuer, audience, time, nonce, keys and membership; issue a tenant-bound ticket only for authorized identities. Exchange narrowly or refuse."
+      ],
+      "test": "Add tests/p1-a04.test.mjs first: Replay an expired grant and send an ID token to an API.",
+      "reqs": [
+        "FR-03",
+        "FR-01",
+        "FR-02"
+      ],
+      "findings": [
+        "GW-01"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#authorization",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-E04",
+      "phase": "P1",
+      "wave": "P1-W4",
+      "lane": "E",
+      "title": "Authorize the edge origin and single SMTP owner",
+      "size": "M",
+      "depends_on": [
+        "P1-E03"
+      ],
+      "files": [
+        "deploy/workspace/edge/** (new)",
+        "tests/fixtures/edge-domains.json (new)",
+        "tests/p1-e04.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Chosen proxy enforces HTTPS and trusted origins; recipient domain selects one ingress; direct private DB access is denied."
+      ],
+      "test": "Add tests/p1-e04.test.mjs first: Probe unknown host, private service ports and duplicate port 25 routes.",
+      "reqs": [
+        "FR-09"
+      ],
+      "findings": [
+        "GW-05"
+      ],
+      "spec": "specs/gen-workspace/06-edge.md#topology",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-C03",
+      "phase": "P1",
+      "wave": "P1-W4",
+      "lane": "C",
+      "title": "Authenticate lifecycle events and detect replay",
+      "size": "M",
+      "depends_on": [
+        "P1-C01",
+        "P1-B02"
+      ],
+      "files": [
+        "src/app/api/provisioning/route.ts (new)",
+        "src/lib/tenancy/events.ts (new)",
+        "tests/p1-c03.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Reject invalid signatures, stale revisions and unauthorized SCIM clients. Require a durable receipt interface; without storage refuse acknowledgement and dispatch."
+      ],
+      "test": "Add tests/p1-c03.test.mjs first: Submit a forged, duplicate and out-of-order lifecycle event.",
+      "reqs": [
+        "FR-07",
+        "FR-08"
+      ],
+      "findings": [
+        "GW-01"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#provisioning",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-B05",
+      "phase": "P1",
+      "wave": "P1-W5",
+      "lane": "B",
+      "title": "Partition DAV, calendar, contact and booking rows",
+      "size": "L",
+      "depends_on": [
+        "P1-B04"
+      ],
+      "files": [
+        "src/db/schema/index.ts",
+        "drizzle/migrations/*.sql (new)",
+        "drizzle/migrations-pg/*.sql (new)",
+        "drizzle/migrations-mysql/*.sql (new)",
+        "src/lib/migrations/bundle-postgres.json",
+        "src/lib/migrations/bundle-mysql.json",
+        "src/lib/backups/export.ts",
+        "src/lib/backups/table-groups.ts",
+        "src/lib/backups/types.d.ts",
+        "src/lib/backups/tables.ts",
+        "tests/database-dialects.test.mjs",
+        "tests/p1-b05.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Scope events, overrides, attendee state, books, cards, slugs, holds and reservations; preserve local recurrence and DAV triggers.",
+        "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
+      ],
+      "test": "Add tests/p1-b05.test.mjs first: Upgrade two hosts with duplicate remote hrefs and exercise both DAV change feeds.",
+      "reqs": [
+        "FR-04",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-02",
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#persistence",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Atomic migration: all three dialects, trigger parity, regenerate bundles, classify backups and verify old/new restore. Re-scope with owner before exceeding 400 lines.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-A05",
+      "phase": "P1",
+      "wave": "P1-W5",
+      "lane": "A",
+      "title": "Bind session and API access to ready membership",
+      "size": "L",
+      "depends_on": [
+        "P1-A04",
+        "P1-B03"
+      ],
+      "files": [
+        "src/lib/auth/session.ts",
+        "src/lib/auth/cookies.ts",
+        "src/lib/api/key-auth.ts",
+        "src/app/api/auth/oidc/complete/route.ts",
+        "src/lib/auth/tenant.ts (new)",
+        "tests/p1-a05.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Reject foreign grants before a resource read; retain origin checks and legacy native entry points. Deny non-ready memberships and mark old sessions invalid."
+      ],
+      "test": "Add tests/p1-a05.test.mjs first: Use a stale cookie and a legacy key as a Genius ID bearer after organization rotation.",
+      "reqs": [
+        "FR-03",
+        "FR-05"
+      ],
+      "findings": [
+        "GW-01",
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#authorization",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-D03",
+      "phase": "P1",
+      "wave": "P1-W5",
+      "lane": "D",
+      "title": "Partition repositories and background database contexts",
+      "size": "M",
+      "depends_on": [
+        "P1-D02",
+        "P1-B04"
+      ],
+      "files": [
+        "src/db/index.ts",
+        "src/db/with-database.ts",
+        "src/db/tenant.ts (new)",
+        "tests/p1-d03.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Require an explicit scoped handle for integrated data and reject an unclassified read or bypass from an SDK job."
+      ],
+      "test": "Add tests/p1-d03.test.mjs first: Issue mixed parent-child operations through Drizzle and a raw query outside the tenant context.",
+      "reqs": [
+        "FR-04"
+      ],
+      "findings": [
+        "GW-02"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#persistence",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-E05",
+      "phase": "P1",
+      "wave": "P1-W5",
+      "lane": "E",
+      "title": "Record scoped privileged audit decisions",
+      "size": "M",
+      "depends_on": [
+        "P1-B03"
+      ],
+      "files": [
+        "src/lib/tenancy/audit.ts (new)",
+        "src/lib/auth/activity.ts",
+        "tests/p1-e05.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Actor, tenant, resource, outcome and correlation ID survive; secrets and message content are absent. Only eligible readers see each record."
+      ],
+      "test": "Add tests/p1-e05.test.mjs first: Submit an allow, deny and partial result containing a fake bearer and message text.",
+      "reqs": [
+        "NFR-09",
+        "FR-05"
+      ],
+      "findings": [
+        "GW-03",
+        "GW-05"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#audit",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-B06",
+      "phase": "P1",
+      "wave": "P1-W6",
+      "lane": "B",
+      "title": "Scope Drive, operation logs and remaining tenant rows",
+      "size": "L",
+      "depends_on": [
+        "P1-B05"
+      ],
+      "files": [
+        "src/db/schema/index.ts",
+        "drizzle/migrations/*.sql (new)",
+        "drizzle/migrations-pg/*.sql (new)",
+        "drizzle/migrations-mysql/*.sql (new)",
+        "src/lib/migrations/bundle-postgres.json",
+        "src/lib/migrations/bundle-mysql.json",
+        "src/lib/backups/export.ts",
+        "src/lib/backups/table-groups.ts",
+        "src/lib/backups/types.d.ts",
+        "src/lib/backups/tables.ts",
+        "tests/database-dialects.test.mjs",
+        "tests/p1-b06.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Scope items, parts, grants, logs and remaining classified rows; make all global exceptions explicit.",
+        "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
+      ],
+      "test": "Add tests/p1-b06.test.mjs first: Compare the table inventory after upgrade and fail on an unowned Drive share or log.",
+      "reqs": [
+        "FR-04",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-02",
+        "GW-10"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#persistence",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Atomic migration: all three dialects, trigger parity, regenerate bundles, classify backups and verify old/new restore. Re-scope with owner before exceeding 400 lines.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-A06",
+      "phase": "P1",
+      "wave": "P1-W6",
+      "lane": "A",
+      "title": "Enforce organization and platform roles on account paths",
+      "size": "M",
+      "depends_on": [
+        "P1-A05",
+        "P1-E05",
+        "P1-D03"
+      ],
+      "files": [
+        "src/lib/auth/admin.ts",
+        "src/lib/auth/types.d.ts",
+        "src/lib/api/admin-auth.ts",
+        "src/app/api/accounts/utils.ts",
+        "src/app/api/accounts/route.ts",
+        "tests/p1-a06.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Apply grants in server filters and mutations; prevent platform promotion by tenant roles and preserve separately approved native entitlement rules."
+      ],
+      "test": "Add tests/p1-a06.test.mjs first: Repeat C08 with same-org success, cross-org direct object, list and bulk requests.",
+      "reqs": [
+        "FR-05",
+        "NFR-09"
+      ],
+      "findings": [
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#directory",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-U01",
+      "phase": "P1",
+      "wave": "P1-W6",
+      "lane": "U",
+      "title": "Switch organization with fresh authorization",
+      "size": "M",
+      "depends_on": [
+        "P1-A05"
+      ],
+      "files": [
+        "src/components/auth/org-switcher.tsx (new)",
+        "src/app/home-account-menu.tsx",
+        "src/lib/auth/switch-org.ts (new)",
+        "tests/p1-u01.test.mjs (new)",
+        "docs/prd/workflow-log/pending-i18n/P1-U01.json (new)"
+      ],
+      "acceptance": [
+        "Show verified org choices, rotate sessions, discard stale data, stop streams and reject pending writes from the old context.",
+        "Keyboard, long translations and 360 px checks pass with no serious/critical accessibility issue or new design lint violation."
+      ],
+      "test": "Add tests/p1-u01.test.mjs first: Deliver an old response after switching A to B and try a queued A mutation.",
+      "reqs": [
+        "FR-03",
+        "NFR-02",
+        "NFR-05"
+      ],
+      "findings": [
+        "GW-01"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#authorization",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Use @/design-system and @/components/icons; check the design guide, translation, mobile and focus rules in 07-experience.md. New strings go to task-specific pending-i18n.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-D04",
+      "phase": "P1",
+      "wave": "P1-W6",
+      "lane": "D",
+      "title": "Guard asynchronous work and realtime subscriptions",
+      "size": "M",
+      "depends_on": [
+        "P1-D03",
+        "P1-A05"
+      ],
+      "files": [
+        "server/runtime/queue.ts",
+        "server/runtime/realtime.ts",
+        "src/lib/tenancy/job-context.ts (new)",
+        "tests/p1-d04.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Validate membership revision before every side effect, reject cross-tenant fan-out and stop revoked subscribers."
+      ],
+      "test": "Add tests/p1-d04.test.mjs first: Replay a delayed envelope after suspension and publish to a foreign socket.",
+      "reqs": [
+        "FR-04",
+        "FR-08"
+      ],
+      "findings": [
+        "GW-02",
+        "GW-01"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#persistence",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-B07",
+      "phase": "P1",
+      "wave": "P1-W7",
+      "lane": "B",
+      "title": "Persist immutable provider revisions and lifecycle steps",
+      "size": "L",
+      "depends_on": [
+        "P1-B06",
+        "P1-C02",
+        "P1-C03"
+      ],
+      "files": [
+        "src/db/schema/index.ts",
+        "drizzle/migrations/*.sql (new)",
+        "drizzle/migrations-pg/*.sql (new)",
+        "drizzle/migrations-mysql/*.sql (new)",
+        "src/lib/migrations/bundle-postgres.json",
+        "src/lib/migrations/bundle-mysql.json",
+        "src/lib/backups/export.ts",
+        "src/lib/backups/table-groups.ts",
+        "src/lib/backups/types.d.ts",
+        "src/lib/backups/tables.ts",
+        "tests/database-dialects.test.mjs",
+        "tests/p1-b07.test.mjs (new)"
+      ],
+      "acceptance": [
+        "One effective revision and one receipt per event/resource survive restart. Unready jobs cannot expose a partially provisioned tenant.",
+        "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
+      ],
+      "test": "Add tests/p1-b07.test.mjs first: Race two policy inserts and duplicate resource step receipts for the same tenant.",
+      "reqs": [
+        "FR-06",
+        "FR-07",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-04",
+        "GW-01"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#policy",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Atomic migration: all three dialects, trigger parity, regenerate bundles, classify backups and verify old/new restore. Re-scope with owner before exceeding 400 lines.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-A07",
+      "phase": "P1",
+      "wave": "P1-W7",
+      "lane": "A",
+      "title": "Enforce scoped lookup, export and plugin access",
+      "size": "L",
+      "depends_on": [
+        "P1-A06",
+        "P1-D04",
+        "P1-B06"
+      ],
+      "files": [
+        "src/lib/plugins/host.ts",
+        "src/lib/backups/restore-service.ts",
+        "src/lib/tools/registry.ts",
+        "src/lib/tenancy/access-inventory.ts (new)",
+        "tests/p1-a07.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Classified entry points require scoped handles; fail closed on legacy external plugin paths until compatible releases are available."
+      ],
+      "test": "Add tests/p1-a07.test.mjs first: Exercise raw SQL, backup export, plugin calls and API key lookup with duplicate A/B data.",
+      "reqs": [
+        "FR-04",
+        "FR-05"
+      ],
+      "findings": [
+        "GW-02",
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#persistence",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-B08",
+      "phase": "P1",
+      "wave": "P1-W8",
+      "lane": "B",
+      "title": "Backfill legacy owners and reconcile scope gaps",
+      "size": "M",
+      "depends_on": [
+        "P1-B07"
+      ],
+      "files": [
+        "src/lib/migrations/tenant-backfill.ts (new)",
+        "src/lib/migrations/service.ts",
+        "tests/p1-b08.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Use stable native ownership, reconcile counts and foreign keys, quarantine ambiguity and refuse cutover with unresolved rows."
+      ],
+      "test": "Add tests/p1-b08.test.mjs first: Interrupt the backfill halfway through duplicate provider IDs and resume twice.",
+      "reqs": [
+        "FR-04",
+        "FR-06"
+      ],
+      "findings": [
+        "GW-02",
+        "GW-04"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#persistence",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-A08",
+      "phase": "P1",
+      "wave": "P1-W8",
+      "lane": "A",
+      "title": "Persist locked provider settings through Super Admin API",
+      "size": "M",
+      "depends_on": [
+        "P1-B07",
+        "P1-A06"
+      ],
+      "files": [
+        "src/app/api/admin/providers/route.ts (new)",
+        "src/lib/tenancy/locks.ts (new)",
+        "tests/p1-a08.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Only authorized platform users can set future defaults and create snapshots. Existing revision remains immutable; audit all results."
+      ],
+      "test": "Add tests/p1-a08.test.mjs first: Attempt ordinary PATCH, duplicate provisioning and a new default after A is locked.",
+      "reqs": [
+        "FR-06",
+        "FR-42",
+        "NFR-09"
+      ],
+      "findings": [
+        "GW-04"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#policy",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-C04",
+      "phase": "P1",
+      "wave": "P1-W8",
+      "lane": "C",
+      "title": "Provision service roots with durable checkpoints",
+      "size": "L",
+      "depends_on": [
+        "P1-B07",
+        "P1-C03",
+        "P1-D04"
+      ],
+      "files": [
+        "src/lib/tenancy/provision.ts (new)",
+        "src/lib/tenancy/service-grants.ts (new)",
+        "server/runtime/scheduler.ts",
+        "tests/p1-c04.test.mjs (new)"
+      ],
+      "acceptance": [
+        "One mailbox, calendar, address book and root are confirmed through approved protocols before readiness; permanent denials remain visible and blocked."
+      ],
+      "test": "Add tests/p1-c04.test.mjs first: Fail calendar creation after mailbox success, then retry after a process restart.",
+      "reqs": [
+        "FR-07"
+      ],
+      "findings": [
+        "GW-01",
+        "GW-04"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#provisioning",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-B09",
+      "phase": "P1",
+      "wave": "P1-W9",
+      "lane": "B",
+      "title": "Enforce final scoped constraints and restore checks",
+      "size": "L",
+      "depends_on": [
+        "P1-B08",
+        "P1-A07"
+      ],
+      "files": [
+        "src/db/schema/index.ts",
+        "drizzle/migrations/*.sql (new)",
+        "drizzle/migrations-pg/*.sql (new)",
+        "drizzle/migrations-mysql/*.sql (new)",
+        "src/lib/migrations/bundle-postgres.json",
+        "src/lib/migrations/bundle-mysql.json",
+        "src/lib/backups/export.ts",
+        "src/lib/backups/table-groups.ts",
+        "src/lib/backups/types.d.ts",
+        "src/lib/backups/tables.ts",
+        "tests/database-dialects.test.mjs",
+        "tests/p1-b09.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Refuse incomplete migration, enforce scoped uniqueness after reconciliation, and prove rollback without orphaned rows.",
+        "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
+      ],
+      "test": "Add tests/p1-b09.test.mjs first: Try cutover with an unresolved owner and a cross-tenant reference; compare backup restore to originals.",
+      "reqs": [
+        "FR-04",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-02"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#persistence",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Atomic migration: all three dialects, trigger parity, regenerate bundles, classify backups and verify old/new restore. Re-scope with owner before exceeding 400 lines.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-C05",
+      "phase": "P1",
+      "wave": "P1-W9",
+      "lane": "C",
+      "title": "Suspend and reconcile tenant lifecycle revisions",
+      "size": "M",
+      "depends_on": [
+        "P1-C04",
+        "P1-A08"
+      ],
+      "files": [
+        "src/lib/tenancy/reconcile.ts (new)",
+        "src/lib/tenancy/revoke.ts (new)",
+        "tests/p1-c05.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Revocation wins over stale events; sessions, jobs and active streams lose access while retention rules protect existing data."
+      ],
+      "test": "Add tests/p1-c05.test.mjs first: Suspend during provisioning and replay the old create.",
+      "reqs": [
+        "FR-08",
+        "NFR-09"
+      ],
+      "findings": [
+        "GW-01"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#provisioning",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-U02",
+      "phase": "P1",
+      "wave": "P1-W9",
+      "lane": "U",
+      "title": "Show Super Admin defaults, overrides and locks",
+      "size": "M",
+      "depends_on": [
+        "P1-A08"
+      ],
+      "files": [
+        "src/app/(admin)/providers/page.tsx (new)",
+        "src/components/admin-nav.tsx",
+        "src/components/admin/provider-form.tsx (new)",
+        "tests/p1-u02.test.mjs (new)",
+        "docs/prd/workflow-log/pending-i18n/P1-U02.json (new)"
+      ],
+      "acceptance": [
+        "Render all four keys, verified Drive mode, source and lock revision; preview overrides and show immutable status after provisioning.",
+        "Keyboard, long translations and 360 px checks pass with no serious/critical accessibility issue or new design lint violation."
+      ],
+      "test": "Add tests/p1-u02.test.mjs first: Attempt a lock change through a stale browser and directly as an Org Admin.",
+      "reqs": [
+        "FR-42",
+        "FR-06",
+        "NFR-05"
+      ],
+      "findings": [
+        "GW-04"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#policy",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Use @/design-system and @/components/icons; check the design guide, translation, mobile and focus rules in 07-experience.md. New strings go to task-specific pending-i18n.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-V01",
+      "phase": "P1",
+      "wave": "P1-W10",
+      "lane": "V",
+      "title": "Exercise two-organization tenancy and recovery matrix",
+      "size": "L",
+      "depends_on": [
+        "P1-B09",
+        "P1-C05",
+        "P1-U02",
+        "P1-U01",
+        "P1-E04"
+      ],
+      "files": [
+        "tests/fixtures/tenant-matrix/** (new)",
+        "tests/p1-v01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Fresh install, upgrade, suspend, cached reads and recovery have zero wrong-owner results; fail if release dependencies are missing."
+      ],
+      "test": "Add tests/p1-v01.test.mjs first: Run two-org fixtures with the same remote IDs on all three SQL engines.",
+      "reqs": [
+        "NFR-02",
+        "FR-04",
+        "FR-07",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-01",
+        "GW-02",
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/08-quality.md#release",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P1-Z01",
+      "phase": "P1",
+      "wave": "P1-W11",
+      "lane": "Z",
+      "title": "Validate identity pilot and native upgrade",
+      "size": "M",
+      "depends_on": [
+        "P1-V01"
+      ],
+      "files": [
+        "tests/e2e/zitadel-tenancy.spec.ts (new)",
+        "src/lib/i18n/en.json",
+        "lint.config.ts",
+        "docs/prd/workflow-log/P1-evidence.md (new)",
+        "docs/prd/SCORECARD.md",
+        "docs/prd/workflow-log/PROGRESS.md",
+        "tests/p1-z01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Inspect actual claims, service receipts, deny controls and unchanged provider locks after a default update.",
+        "Compare the pre-upgrade native install and rollback: data, protocols, launcher, calls, config and plugin pins survive; deny a cross-org operation and verify the redacted audit record.",
+        "Run the phase gate, verify all numbered exits independently, merge approved locale entries and regenerate progress and scorecard. Leave unmet exits open.",
+        "Verify snapshot commit/tree or tag/resolved commit, licenses and built artifact inventory against NFR-01; unresolved inputs block release."
+      ],
+      "test": "Add tests/p1-z01.test.mjs first: Drive GP-1–3 on fresh and upgraded deployments.",
+      "reqs": [
+        "FR-01",
+        "FR-06",
+        "FR-07",
+        "FR-09",
+        "NFR-01",
+        "NFR-02",
+        "NFR-03",
+        "NFR-04",
+        "NFR-05",
+        "NFR-09"
+      ],
+      "findings": [
+        "GW-01",
+        "GW-02",
+        "GW-03",
+        "GW-04",
+        "GW-05",
+        "GW-12"
+      ],
+      "spec": "specs/gen-workspace/01-identity.md#authorization",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-J01",
+      "phase": "P2",
+      "wave": "P2-W1",
+      "lane": "J",
+      "title": "Route mail by locked snapshot and preserve native JMAP",
+      "size": "M",
+      "depends_on": [
+        "P1-Z01"
+      ],
+      "files": [
+        "src/lib/mail/provider.ts (new)",
+        "src/lib/mail/native.ts (new)",
+        "src/lib/apps/mail-app.ts",
+        "tests/p2-j01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Route every call by verified org/account; no external call queues a native send. Existing JMAP server methods still respond.",
+        "Exercise the approved mailbox interface with scoped fixtures before plugin integration. Preserve app-email routes and existing mail.accounts behavior; missing external grants or handlers must never select a native sender."
+      ],
+      "test": "Add tests/p2-j01.test.mjs first: Request native and external tenants alternately while one upstream is offline.",
+      "reqs": [
+        "FR-10",
+        "NFR-04"
+      ],
+      "findings": [
+        "GW-06"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#dispatch",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-B01",
+      "phase": "P2",
+      "wave": "P2-W1",
+      "lane": "B",
+      "title": "Store tenant-bound remote mappings and stream cursors",
+      "size": "L",
+      "depends_on": [
+        "P1-Z01"
+      ],
+      "files": [
+        "src/db/schema/index.ts",
+        "drizzle/migrations/*.sql (new)",
+        "drizzle/migrations-pg/*.sql (new)",
+        "drizzle/migrations-mysql/*.sql (new)",
+        "src/lib/migrations/bundle-postgres.json",
+        "src/lib/migrations/bundle-mysql.json",
+        "src/lib/backups/export.ts",
+        "src/lib/backups/table-groups.ts",
+        "src/lib/backups/types.d.ts",
+        "src/lib/backups/tables.ts",
+        "tests/database-dialects.test.mjs",
+        "tests/p2-b01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Partition account, type, generation, lease and object mapping; no external cursor overwrites native JMAP sequence state.",
+        "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
+      ],
+      "test": "Add tests/p2-b01.test.mjs first: Create the same remote ID in two tenants and race cursor updates.",
+      "reqs": [
+        "FR-13",
+        "FR-12",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-06"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#projection",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Atomic migration: all three dialects, trigger parity, regenerate bundles, classify backups and verify old/new restore. Re-scope with owner before exceeding 400 lines.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-S01",
+      "phase": "P2",
+      "wave": "P2-W1",
+      "lane": "S",
+      "title": "Approve S/MIME verifier and trust model (DR-04)",
+      "size": "S",
+      "depends_on": [
+        "P1-Z01"
+      ],
+      "files": [
+        "docs/prd/workflow-log/decisions/DR-04.md (new)",
+        "tests/fixtures/smime/trust-policy.json (new)",
+        "tests/p2-s01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Compare two vetted options on detached and opaque signatures, trust configuration, byte fidelity and runtime support. Record selected version and trust source.",
+        "Record the owner decision, evidence and individual approvals. Leave unresolved dependencies blocked."
+      ],
+      "test": "Add tests/p2-s01.test.mjs first: Reject a dependency with incompatible licensing or unverifiable maintenance.",
+      "reqs": [
+        "FR-20",
+        "NFR-01"
+      ],
+      "findings": [
+        "GW-09"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#signatures",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-E01",
+      "phase": "P2",
+      "wave": "P2-W1",
+      "lane": "E",
+      "title": "Resolve original client addresses across trusted hops",
+      "size": "M",
+      "depends_on": [
+        "P1-Z01"
+      ],
+      "files": [
+        "server/index.ts",
+        "src/lib/auth/client-ip.ts",
+        "server/runtime/proxy-chain.ts (new)",
+        "tests/p2-e01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Strip unsolicited headers, reject malformed chains and preserve only the verified client for rate limits and audit."
+      ],
+      "test": "Add tests/p2-e01.test.mjs first: Use a spoofed prefix, two controlled hops, an IPv6 client and an untrusted socket.",
+      "reqs": [
+        "FR-21"
+      ],
+      "findings": [
+        "GW-05"
+      ],
+      "spec": "specs/gen-workspace/06-edge.md#attribution",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-J02",
+      "phase": "P2",
+      "wave": "P2-W2",
+      "lane": "J",
+      "title": "Discover account-specific JMAP endpoints",
+      "size": "M",
+      "depends_on": [
+        "P2-J01",
+        "P2-E01"
+      ],
+      "files": [
+        "src/lib/mail/discovery.ts (new)",
+        "src/lib/mail/domain-registry.ts (new)",
+        "src/lib/mail/transport.ts (new)",
+        "tests/p2-j02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Validate all URL templates, account, rights and advertised limits; fail closed on ambiguous mappings. Relay canonical IP only to trusted origins.",
+        "Verify the intended mail audience or approved exchange, subject, active organization, mapped account and advertised capabilities. Reject revoked grants, wrong scopes and unexpected origins without leaking credentials or cached mail."
+      ],
+      "test": "Add tests/p2-j02.test.mjs first: Serve two domain fixtures and return an unapproved upload origin on redirect.",
+      "reqs": [
+        "FR-11"
+      ],
+      "findings": [
+        "GW-06"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#dispatch",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-B02",
+      "phase": "P2",
+      "wave": "P2-W2",
+      "lane": "B",
+      "title": "Persist send intents and external attachment references",
+      "size": "L",
+      "depends_on": [
+        "P2-B01"
+      ],
+      "files": [
+        "src/db/schema/index.ts",
+        "drizzle/migrations/*.sql (new)",
+        "drizzle/migrations-pg/*.sql (new)",
+        "drizzle/migrations-mysql/*.sql (new)",
+        "src/lib/migrations/bundle-postgres.json",
+        "src/lib/migrations/bundle-mysql.json",
+        "src/lib/backups/export.ts",
+        "src/lib/backups/table-groups.ts",
+        "src/lib/backups/types.d.ts",
+        "src/lib/backups/tables.ts",
+        "tests/database-dialects.test.mjs",
+        "tests/p2-b02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Account-bound remote references need no fabricated object key; unique intent records survive retry and native attachment restore.",
+        "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
+      ],
+      "test": "Add tests/p2-b02.test.mjs first: Save a remote blob and an existing native attachment with the same provider ID.",
+      "reqs": [
+        "FR-17",
+        "FR-18",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-07"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#submission",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Atomic migration: all three dialects, trigger parity, regenerate bundles, classify backups and verify old/new restore. Re-scope with owner before exceeding 400 lines.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-E02",
+      "phase": "P2",
+      "wave": "P2-W2",
+      "lane": "E",
+      "title": "Enforce per-client and subject rate budgets",
+      "size": "M",
+      "depends_on": [
+        "P2-E01"
+      ],
+      "files": [
+        "src/lib/auth/rate-limit.ts",
+        "server/runtime/tenant-rate-limit.ts (new)",
+        "tests/p2-e02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Excess returns 429 and Retry-After; second client succeeds and the Workspace service address stays usable. Test configured outage policy."
+      ],
+      "test": "Add tests/p2-e02.test.mjs first: Send 21 requests in 60 seconds across two replicas and retry from a second IP.",
+      "reqs": [
+        "NFR-07",
+        "FR-21"
+      ],
+      "findings": [
+        "GW-05"
+      ],
+      "spec": "specs/gen-workspace/06-edge.md#attribution",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-S02",
+      "phase": "P2",
+      "wave": "P2-W2",
+      "lane": "S",
+      "title": "Validate original signed MIME through the approved library",
+      "size": "M",
+      "depends_on": [
+        "P2-S01"
+      ],
+      "files": [
+        "package.json",
+        "package-lock.json",
+        "src/lib/mail/signatures.ts (new)",
+        "tests/p2-s02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Separate integrity, sender and trust states; prohibit remote secret fetch and treat decoding or verification errors as unavailable."
+      ],
+      "test": "Add tests/p2-s02.test.mjs first: Verify original, modified, expired, mismatched and unsigned MIME fixtures.",
+      "reqs": [
+        "FR-20"
+      ],
+      "findings": [
+        "GW-09"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#signatures",
+      "deps_install": true,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-M01",
+      "phase": "P2",
+      "wave": "P2-W3",
+      "lane": "M",
+      "title": "Seed authorized Mailbox, Email and Thread projections",
+      "size": "L",
+      "depends_on": [
+        "P2-J02",
+        "P2-B01"
+      ],
+      "files": [
+        "src/lib/mail/bootstrap.ts (new)",
+        "src/lib/mail/project.ts (new)",
+        "tests/p2-m01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Honor server limits and starting state; map membership, rights, thread and draft ownership without creating native side effects."
+      ],
+      "test": "Add tests/p2-m01.test.mjs first: Page beyond maxObjectsInGet with a concurrent arrival and two private drafts.",
+      "reqs": [
+        "FR-12"
+      ],
+      "findings": [
+        "GW-06"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#projection",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-J03",
+      "phase": "P2",
+      "wave": "P2-W3",
+      "lane": "J",
+      "title": "Stream scoped JMAP attachment upload and download",
+      "size": "M",
+      "depends_on": [
+        "P2-J02",
+        "P2-B02"
+      ],
+      "files": [
+        "src/lib/mail/blobs.ts (new)",
+        "src/lib/email/attachments.ts",
+        "tests/p2-j03.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Only approved templates receive the granted bearer; no implicit Drive or local object copy, and cancellation releases resources."
+      ],
+      "test": "Add tests/p2-j03.test.mjs first: Reuse another account’s blob and cancel a large transfer.",
+      "reqs": [
+        "FR-17"
+      ],
+      "findings": [
+        "GW-07"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#submission",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-S03",
+      "phase": "P2",
+      "wave": "P2-W3",
+      "lane": "S",
+      "title": "Implement permission-aware JMAP Sieve operations",
+      "size": "M",
+      "depends_on": [
+        "P2-J02"
+      ],
+      "files": [
+        "src/lib/mail/sieve.ts (new)",
+        "src/app/api/mail/sieve/route.ts (new)",
+        "tests/p2-s03.test.mjs (new)"
+      ],
+      "acceptance": [
+        "List, validate, set, activate and delete through RFC 9661; preserve prior active state on failure and refuse absent capability."
+      ],
+      "test": "Add tests/p2-s03.test.mjs first: Validate malformed script content and call a shared mailbox without script rights.",
+      "reqs": [
+        "FR-19"
+      ],
+      "findings": [
+        "GW-09"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#filters",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-J04",
+      "phase": "P2",
+      "wave": "P2-W3",
+      "lane": "J",
+      "title": "Reconcile upstream moves and flag changes",
+      "size": "M",
+      "depends_on": [
+        "P2-J02",
+        "P2-B01"
+      ],
+      "files": [
+        "src/lib/mail/mutations.ts (new)",
+        "src/app/api/messages/actions/route.ts",
+        "tests/p2-j04.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Only accepted IDs update projection state; reload conflicts and show per-item results without native writes."
+      ],
+      "test": "Add tests/p2-j04.test.mjs first: Reject one object in a multi-message move and return a state mismatch on a second request.",
+      "reqs": [
+        "FR-16"
+      ],
+      "findings": [
+        "GW-06"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#projection",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-M02",
+      "phase": "P2",
+      "wave": "P2-W4",
+      "lane": "M",
+      "title": "Commit paginated JMAP changes with independent cursors",
+      "size": "L",
+      "depends_on": [
+        "P2-M01"
+      ],
+      "files": [
+        "src/lib/mail/deltas.ts (new)",
+        "src/lib/mail/cursor-store.ts (new)",
+        "tests/p2-m02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Lease and compare-and-swap serialize pages by account/type; duplicates have no side effects and tombstones clear search and thread summaries."
+      ],
+      "test": "Add tests/p2-m02.test.mjs first: Crash between upsert and cursor advancement, replay and delete a previously indexed object.",
+      "reqs": [
+        "FR-13"
+      ],
+      "findings": [
+        "GW-06"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#projection",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-J05",
+      "phase": "P2",
+      "wave": "P2-W4",
+      "lane": "J",
+      "title": "Batch draft creation and submission with intent recovery",
+      "size": "L",
+      "depends_on": [
+        "P2-J03",
+        "P2-B02"
+      ],
+      "files": [
+        "src/lib/mail/submission.ts (new)",
+        "src/lib/email/send.ts",
+        "src/lib/email/scheduled.ts",
+        "tests/p2-j05.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Inspect per-object errors, preserve rejected draft and reconcile uncertain state before retry. Scheduled and interactive sends produce one delivery each."
+      ],
+      "test": "Add tests/p2-j05.test.mjs first: Simulate draft success plus failed submission, then lose an accepted send response.",
+      "reqs": [
+        "FR-18"
+      ],
+      "findings": [
+        "GW-07"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#submission",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-U01",
+      "phase": "P2",
+      "wave": "P2-W4",
+      "lane": "U",
+      "title": "Expose a recoverable server-side rule editor",
+      "size": "M",
+      "depends_on": [
+        "P2-S03"
+      ],
+      "files": [
+        "src/components/mail/sieve-editor.tsx (new)",
+        "src/app/(settings)/settings/filters/page.tsx (new)",
+        "tests/p2-u01.test.mjs (new)",
+        "docs/prd/workflow-log/pending-i18n/P2-U01.json (new)"
+      ],
+      "acceptance": [
+        "Keep edits and active rule; confirm deletion and disable absent capabilities with an explanation.",
+        "Keyboard, long translations and 360 px checks pass with no serious/critical accessibility issue or new design lint violation."
+      ],
+      "test": "Add tests/p2-u01.test.mjs first: Create a rule from a message and return validation and concurrency failures.",
+      "reqs": [
+        "FR-19",
+        "NFR-05"
+      ],
+      "findings": [
+        "GW-09"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#filters",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Use @/design-system and @/components/icons; check the design guide, translation, mobile and focus rules in 07-experience.md. New strings go to task-specific pending-i18n.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-U02",
+      "phase": "P2",
+      "wave": "P2-W4",
+      "lane": "U",
+      "title": "Present signature integrity and trust to readers",
+      "size": "M",
+      "depends_on": [
+        "P2-S02",
+        "P2-J03"
+      ],
+      "files": [
+        "src/components/mail/signature-status.tsx (new)",
+        "src/lib/mail/signature-reader.ts (new)",
+        "tests/p2-u02.test.mjs (new)",
+        "docs/prd/workflow-log/pending-i18n/P2-U02.json (new)"
+      ],
+      "acceptance": [
+        "Only verified trusted matching signatures show trust. Display unsigned and unavailable states without implying safety.",
+        "Keyboard, long translations and 360 px checks pass with no serious/critical accessibility issue or new design lint violation."
+      ],
+      "test": "Add tests/p2-u02.test.mjs first: Open altered and untrusted messages inside a synthetic reader.",
+      "reqs": [
+        "FR-20",
+        "NFR-05"
+      ],
+      "findings": [
+        "GW-09"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#signatures",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Use @/design-system and @/components/icons; check the design guide, translation, mobile and focus rules in 07-experience.md. New strings go to task-specific pending-i18n.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-M03",
+      "phase": "P2",
+      "wave": "P2-W5",
+      "lane": "M",
+      "title": "Recover remote state and catch up after lost push",
+      "size": "L",
+      "depends_on": [
+        "P2-M02"
+      ],
+      "files": [
+        "src/lib/mail/resync.ts (new)",
+        "src/lib/mail/push.ts (new)",
+        "server/runtime/scheduler.ts",
+        "tests/p2-m03.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Reconnect or poll with jitter; negotiate optional WebSocket only when advertised. Stage, replay and swap a new generation; revocation closes active feeds."
+      ],
+      "test": "Add tests/p2-m03.test.mjs first: Drop SSE, expire a token mid-stream and invalidate changes state during catch-up.",
+      "reqs": [
+        "FR-13",
+        "FR-14"
+      ],
+      "findings": [
+        "GW-06"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#projection",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-M04",
+      "phase": "P2",
+      "wave": "P2-W5",
+      "lane": "M",
+      "title": "Scope full-text results and Assistant reads",
+      "size": "M",
+      "depends_on": [
+        "P2-M02"
+      ],
+      "files": [
+        "src/lib/search/conditions.ts",
+        "src/lib/agent/tools.ts",
+        "src/lib/mail/read-model.ts (new)",
+        "tests/p2-m04.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Authorized results agree with mailbox grants; revocation removes stale hits and no prompt causes a remote list request."
+      ],
+      "test": "Add tests/p2-m04.test.mjs first: Ask Assistant and FTS for a same-ID foreign draft with a primed cache.",
+      "reqs": [
+        "FR-15",
+        "NFR-06"
+      ],
+      "findings": [
+        "GW-06"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#projection",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-D01",
+      "phase": "P2",
+      "wave": "P2-W5",
+      "lane": "D",
+      "title": "Integrate pinned mail plugin and MCP operations",
+      "size": "M",
+      "depends_on": [
+        "P2-J04",
+        "P2-J05",
+        "P2-U01",
+        "P2-U02",
+        "P2-M02"
+      ],
+      "files": [
+        "src/lib/tools/registry.ts",
+        "src/lib/mcp/server.ts",
+        "src/lib/plugins/host.ts",
+        "src/lib/mail/plugin-contract.ts (new)",
+        "tests/p2-d01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Verify the released Inbuxa adapter (manifest gw-plugin-email-inbuxa, policy inbuxa) through the approved mailbox interface. Preserve native routes, editor and signature integration.",
+        "Require approved source eligibility for geniusdynamics/gw-plugin-email-inbuxa, exact release provenance, matching manifest, compatible SDK range and generated registration. Reject skeletons, wrong scopes, unsupported releases and route collisions.",
+        "Verify the compatible plugin wires the editor and signature reader. Check native and external web, API, AI, MCP and scheduled dispatch with the existing outside-account handler enabled; a revoked grant cannot reach delivery."
+      ],
+      "test": "Add tests/p2-d01.test.mjs first: Invoke the same mail action by web, API, AI and MCP in both modes, including scheduled and revoked access.",
+      "reqs": [
+        "FR-10",
+        "FR-15",
+        "FR-16"
+      ],
+      "findings": [
+        "GW-06"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#dispatch",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-V01",
+      "phase": "P2",
+      "wave": "P2-W6",
+      "lane": "V",
+      "title": "Exercise live mail parity and cache budgets",
+      "size": "M",
+      "depends_on": [
+        "P2-M03",
+        "P2-M04",
+        "P2-D01",
+        "P2-E02"
+      ],
+      "files": [
+        "tests/fixtures/jmap/** (new)",
+        "tests/p2-v01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Measure p95 latency, calls and lag; rerun two-org authorization and partial send controls against recorded released versions."
+      ],
+      "test": "Add tests/p2-v01.test.mjs first: Compare 100 warm requests and 100 stream updates on the documented fixture.",
+      "reqs": [
+        "NFR-06",
+        "FR-15",
+        "FR-18",
+        "FR-21"
+      ],
+      "findings": [
+        "GW-05",
+        "GW-06",
+        "GW-07"
+      ],
+      "spec": "specs/gen-workspace/08-quality.md#targets",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P2-Z01",
+      "phase": "P2",
+      "wave": "P2-W7",
+      "lane": "Z",
+      "title": "Verify integrated mail and native continuity",
+      "size": "M",
+      "depends_on": [
+        "P2-V01"
+      ],
+      "files": [
+        "tests/e2e/jmap-mail-parity.spec.ts (new)",
+        "src/lib/i18n/en.json",
+        "lint.config.ts",
+        "docs/prd/workflow-log/P2-evidence.md (new)",
+        "docs/prd/SCORECARD.md",
+        "docs/prd/workflow-log/PROGRESS.md",
+        "tests/p2-z01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Verify delivered count, surviving draft, signature states, active rule and recovery without credential or client-IP leakage.",
+        "Compare the pre-upgrade native install and rollback: data, protocols, launcher, calls, config and plugin pins survive; deny a cross-org operation and verify the redacted audit record.",
+        "Run the phase gate, verify all numbered exits independently, merge approved locale entries and regenerate progress and scorecard. Leave unmet exits open.",
+        "Verify snapshot commit/tree or tag/resolved commit, licenses and built artifact inventory against NFR-01; unresolved inputs block release."
+      ],
+      "test": "Add tests/p2-z01.test.mjs first: Reproduce GP-4 and GP-5 after a restart and an upstream outage.",
+      "reqs": [
+        "FR-10",
+        "FR-19",
+        "FR-20",
+        "NFR-01",
+        "NFR-02",
+        "NFR-03",
+        "NFR-04",
+        "NFR-05",
+        "NFR-09"
+      ],
+      "findings": [
+        "GW-05",
+        "GW-06",
+        "GW-07",
+        "GW-09",
+        "GW-12"
+      ],
+      "spec": "specs/gen-workspace/02-mail.md#dispatch",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-R01",
+      "phase": "P3",
+      "wave": "P3-W1",
+      "lane": "R",
+      "title": "Route both native DAV areas and external collections",
+      "size": "M",
+      "depends_on": [
+        "P2-Z01"
+      ],
+      "files": [
+        "src/lib/dav/provider.ts (new)",
+        "src/lib/dav/area.ts",
+        "src/lib/dav/settings.ts",
+        "tests/p3-r01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "No global switch leaks across tenants. Existing CalDAV/CardDAV areas, native permission checks and discovery still function."
+      ],
+      "test": "Add tests/p3-r01.test.mjs first: Alternate a native and an external tenant in the same runtime.",
+      "reqs": [
+        "FR-22"
+      ],
+      "findings": [
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#discovery",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-B01",
+      "phase": "P3",
+      "wave": "P3-W1",
+      "lane": "B",
+      "title": "Persist remote collection identity, validators and cursors",
+      "size": "L",
+      "depends_on": [
+        "P2-Z01"
+      ],
+      "files": [
+        "src/db/schema/index.ts",
+        "drizzle/migrations/*.sql (new)",
+        "drizzle/migrations-pg/*.sql (new)",
+        "drizzle/migrations-mysql/*.sql (new)",
+        "src/lib/migrations/bundle-postgres.json",
+        "src/lib/migrations/bundle-mysql.json",
+        "src/lib/backups/export.ts",
+        "src/lib/backups/table-groups.ts",
+        "src/lib/backups/types.d.ts",
+        "src/lib/backups/tables.ts",
+        "tests/database-dialects.test.mjs",
+        "tests/p3-b01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Partition by tenant, authority, principal and collection. Native sequence and remote opaque states coexist; partial generations remain invisible.",
+        "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
+      ],
+      "test": "Add tests/p3-b01.test.mjs first: Insert equal hrefs for two organizations and expire one remote token.",
+      "reqs": [
+        "FR-23",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#synchronization",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Atomic migration: all three dialects, trigger parity, regenerate bundles, classify backups and verify old/new restore. Re-scope with owner before exceeding 400 lines.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-E01",
+      "phase": "P3",
+      "wave": "P3-W1",
+      "lane": "E",
+      "title": "Publish verified well-known routing for both protocols",
+      "size": "M",
+      "depends_on": [
+        "P2-Z01"
+      ],
+      "files": [
+        "deploy/workspace/dav/** (new)",
+        "server/runtime/dav-discovery.ts (new)",
+        "server/index.ts",
+        "tests/p3-e01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Publish route changes atomically, preserve DAV headers/verbs, reject loops and stale hosts. Both Drive modes keep file WebDAV active."
+      ],
+      "test": "Add tests/p3-e01.test.mjs first: Change one verified host and request each discovery path through all three targets.",
+      "reqs": [
+        "FR-30"
+      ],
+      "findings": [
+        "GW-05",
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/06-edge.md#routing",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-R02",
+      "phase": "P3",
+      "wave": "P3-W2",
+      "lane": "R",
+      "title": "Discover actual principal and collection metadata",
+      "size": "M",
+      "depends_on": [
+        "P3-R01",
+        "P3-E01"
+      ],
+      "files": [
+        "src/lib/dav/upstream-discovery.ts (new)",
+        "src/lib/dav/upstream-xml.ts (new)",
+        "tests/p3-r02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Follow principal and Depth: 1 collection discovery; retain rights, ETags and tokens; reject unsafe XML, redirects and unapproved hrefs."
+      ],
+      "test": "Add tests/p3-r02.test.mjs first: Return nonstandard approved home sets and a foreign absolute href in bounded multistatus XML.",
+      "reqs": [
+        "FR-22"
+      ],
+      "findings": [
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#discovery",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-B02",
+      "phase": "P3",
+      "wave": "P3-W2",
+      "lane": "B",
+      "title": "Record serialized booking holds and delivery receipts",
+      "size": "M",
+      "depends_on": [
+        "P3-B01"
+      ],
+      "files": [
+        "src/db/schema/index.ts",
+        "drizzle/migrations/*.sql (new)",
+        "drizzle/migrations-pg/*.sql (new)",
+        "drizzle/migrations-mysql/*.sql (new)",
+        "src/lib/migrations/bundle-postgres.json",
+        "src/lib/migrations/bundle-mysql.json",
+        "src/lib/backups/export.ts",
+        "src/lib/backups/table-groups.ts",
+        "src/lib/backups/types.d.ts",
+        "src/lib/backups/tables.ts",
+        "tests/database-dialects.test.mjs",
+        "tests/p3-b02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Scope hold expiry and intent keys by org and host; retries reuse a receipt while an adjacent interval remains bookable.",
+        "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
+      ],
+      "test": "Add tests/p3-b02.test.mjs first: Race identical host intervals and duplicate invitation receipts.",
+      "reqs": [
+        "FR-29",
+        "FR-25",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#booking",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Atomic migration: all three dialects, trigger parity, regenerate bundles, classify backups and verify old/new restore. Re-scope with owner before exceeding 400 lines.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-R03",
+      "phase": "P3",
+      "wave": "P3-W3",
+      "lane": "R",
+      "title": "Project DAV changes and stage invalid-token recovery",
+      "size": "L",
+      "depends_on": [
+        "P3-R02",
+        "P3-B01"
+      ],
+      "files": [
+        "src/lib/dav/upstream-sync.ts (new)",
+        "src/lib/dav/upstream-store.ts (new)",
+        "server/runtime/scheduler.ts",
+        "tests/p3-r03.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Atomically apply valid pages, preserve uncertain rows and rebuild invalid states before swapping. Revocation clears cached grants."
+      ],
+      "test": "Add tests/p3-r03.test.mjs first: Crash mid-page and mix a confirmed 404 tombstone with an unavailable resource.",
+      "reqs": [
+        "FR-23"
+      ],
+      "findings": [
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#synchronization",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-R04",
+      "phase": "P3",
+      "wave": "P3-W3",
+      "lane": "R",
+      "title": "Enforce ETags and retain conflicted edits",
+      "size": "M",
+      "depends_on": [
+        "P3-R02"
+      ],
+      "files": [
+        "src/lib/dav/upstream-writes.ts (new)",
+        "src/components/dav/conflict.tsx (new)",
+        "tests/p3-r04.test.mjs (new)",
+        "docs/prd/workflow-log/pending-i18n/P3-R04.json (new)"
+      ],
+      "acceptance": [
+        "Creation uses If-None-Match, edits use If-Match; retain draft and offer reload on 412, never fall back to local writes.",
+        "Keyboard, long translations and 360 px checks pass with no serious/critical accessibility issue or new design lint violation."
+      ],
+      "test": "Add tests/p3-r04.test.mjs first: Attempt concurrent update and stale delete on one resource.",
+      "reqs": [
+        "FR-23",
+        "FR-24",
+        "FR-26",
+        "NFR-05"
+      ],
+      "findings": [
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#synchronization",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Use @/design-system and @/components/icons; check the design guide, translation, mobile and focus rules in 07-experience.md. New strings go to task-specific pending-i18n.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-K01",
+      "phase": "P3",
+      "wave": "P3-W4",
+      "lane": "K",
+      "title": "Round-trip recurring calendar resources and links",
+      "size": "L",
+      "depends_on": [
+        "P3-R03",
+        "P3-R04"
+      ],
+      "files": [
+        "src/lib/calendar/remote-event.ts (new)",
+        "src/lib/calendar/rrule.ts",
+        "src/lib/calendar/ics.ts",
+        "tests/p3-k01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Preserve UID, TZID, RRULE, exceptions, attendees and safe meeting links; hidden occurrences contribute no busy time."
+      ],
+      "test": "Add tests/p3-k01.test.mjs first: Edit a DST-crossing recurrence, excluded date and all-day exception.",
+      "reqs": [
+        "FR-24"
+      ],
+      "findings": [
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#calendar",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-R05",
+      "phase": "P3",
+      "wave": "P3-W4",
+      "lane": "R",
+      "title": "Round-trip vCard 3.0 and 4.0 without field loss",
+      "size": "M",
+      "depends_on": [
+        "P3-R03",
+        "P3-R04"
+      ],
+      "files": [
+        "src/lib/contacts/remote-card.ts (new)",
+        "src/lib/contacts/vcard.ts",
+        "tests/p3-r05.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Preserve UID and safe extensions through advertised versions; no remote photo fetch or overwrite on conflict."
+      ],
+      "test": "Add tests/p3-r05.test.mjs first: Edit cards with multiple addresses, Unicode names and unknown fields, then attempt stale removal.",
+      "reqs": [
+        "FR-26"
+      ],
+      "findings": [
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#address-books",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-R06",
+      "phase": "P3",
+      "wave": "P3-W5",
+      "lane": "R",
+      "title": "Query address books before collecting recipients",
+      "size": "M",
+      "depends_on": [
+        "P3-R05"
+      ],
+      "files": [
+        "src/lib/contacts/service.ts",
+        "src/lib/contacts/harvest.ts (new)",
+        "tests/p3-r06.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Use addressbook-query before conditional creation and deduplicate normalized matches; opt-out or missing rights produces no write."
+      ],
+      "test": "Add tests/p3-r06.test.mjs first: Send twice concurrently to one recipient, then simulate forbidden and ambiguous EMAIL results.",
+      "reqs": [
+        "FR-27"
+      ],
+      "findings": [
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#address-books",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-K02",
+      "phase": "P3",
+      "wave": "P3-W5",
+      "lane": "K",
+      "title": "Select exactly one scheduling agent per invitation",
+      "size": "M",
+      "depends_on": [
+        "P3-K01",
+        "P3-B02"
+      ],
+      "files": [
+        "src/lib/calendar/scheduling.ts (new)",
+        "src/lib/calendar/invite-store.ts",
+        "tests/p3-k02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Automatic delivery suppresses local ICS, confirmed manual delivery sends once per revision and unknown mode blocks."
+      ],
+      "test": "Add tests/p3-k02.test.mjs first: Replay an invitation under automatic, manual and unknown server delivery modes.",
+      "reqs": [
+        "FR-25"
+      ],
+      "findings": [
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#calendar",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-K03",
+      "phase": "P3",
+      "wave": "P3-W5",
+      "lane": "K",
+      "title": "Calculate free slots from calendar and reservation projections",
+      "size": "M",
+      "depends_on": [
+        "P3-K01",
+        "P3-B02"
+      ],
+      "files": [
+        "src/lib/booking/free-busy.ts (new)",
+        "src/lib/booking/utils.ts",
+        "tests/p3-k03.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Return only slots from the combined busy set; stale or missing required projections deny booking. Warm listing performs no upstream query."
+      ],
+      "test": "Add tests/p3-k03.test.mjs first: Test adjacent slots, multiple hosts, recurrence exclusions, stale sync and revoked calendar rights.",
+      "reqs": [
+        "FR-28",
+        "NFR-06"
+      ],
+      "findings": [
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#booking",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-K04",
+      "phase": "P3",
+      "wave": "P3-W6",
+      "lane": "K",
+      "title": "Serialize and reconcile public booking confirmations",
+      "size": "L",
+      "depends_on": [
+        "P3-K03",
+        "P3-K02"
+      ],
+      "files": [
+        "src/lib/booking/confirm.ts (new)",
+        "src/app/api/public/booking/[eventId]/route.ts",
+        "tests/p3-k04.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Hold all hosts, recheck authoritative conflicts and reconcile timeouts. Persist one event, receipt and confirmation; release failed holds."
+      ],
+      "test": "Add tests/p3-k04.test.mjs first: Race 20 invitees for one slot and interrupt the winner after remote acceptance.",
+      "reqs": [
+        "FR-29"
+      ],
+      "findings": [
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#booking",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-D01",
+      "phase": "P3",
+      "wave": "P3-W6",
+      "lane": "D",
+      "title": "Require tenant-aware Calendar, Contacts and Booking plugins",
+      "size": "M",
+      "depends_on": [
+        "P3-K03",
+        "P3-R06",
+        "P3-K02"
+      ],
+      "files": [
+        "src/lib/dav/plugin-contract.ts (new)",
+        "src/lib/plugins/host.ts",
+        "src/lib/tools/registry.ts",
+        "tests/p3-d01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Old external releases cannot bypass the authority through local SQL; supported pins delegate correctly and native behavior remains available."
+      ],
+      "test": "Add tests/p3-d01.test.mjs first: Run an external import, MCP edit and Assistant write with incompatible and compatible pins.",
+      "reqs": [
+        "FR-22",
+        "FR-23",
+        "FR-28",
+        "NFR-04"
+      ],
+      "findings": [
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#discovery",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-V01",
+      "phase": "P3",
+      "wave": "P3-W7",
+      "lane": "V",
+      "title": "Measure live collection and booking consistency",
+      "size": "M",
+      "depends_on": [
+        "P3-D01",
+        "P3-K04"
+      ],
+      "files": [
+        "tests/fixtures/dav-interop/** (new)",
+        "tests/p3-v01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Record NFR-06 metrics and both edge discovery outcomes; verify invalid token, revoked ACL and exactly one booking receipt."
+      ],
+      "test": "Add tests/p3-v01.test.mjs first: Run 100 healthy updates and reads for each collection and a 20-request booking race.",
+      "reqs": [
+        "NFR-06",
+        "FR-29",
+        "FR-30"
+      ],
+      "findings": [
+        "GW-05",
+        "GW-08"
+      ],
+      "spec": "specs/gen-workspace/08-quality.md#targets",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P3-Z01",
+      "phase": "P3",
+      "wave": "P3-W8",
+      "lane": "Z",
+      "title": "Validate scheduling and contacts interoperability",
+      "size": "M",
+      "depends_on": [
+        "P3-V01"
+      ],
+      "files": [
+        "tests/e2e/dav-calendar-contacts.spec.ts (new)",
+        "src/lib/i18n/en.json",
+        "lint.config.ts",
+        "docs/prd/workflow-log/P3-evidence.md (new)",
+        "docs/prd/SCORECARD.md",
+        "docs/prd/workflow-log/PROGRESS.md",
+        "tests/p3-z01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Client and remote state agree after an outage; no duplicate cards, invitations, lost edits or private details on public links.",
+        "Compare the pre-upgrade native install and rollback: data, protocols, launcher, calls, config and plugin pins survive; deny a cross-org operation and verify the redacted audit record.",
+        "Run the phase gate, verify all numbered exits independently, merge approved locale entries and regenerate progress and scorecard. Leave unmet exits open.",
+        "Verify snapshot commit/tree or tag/resolved commit, licenses and built artifact inventory against NFR-01; unresolved inputs block release."
+      ],
+      "test": "Add tests/p3-z01.test.mjs first: Exercise GP-6 and GP-7 on two organizations and both authorities.",
+      "reqs": [
+        "FR-23",
+        "FR-24",
+        "FR-26",
+        "FR-28",
+        "NFR-01",
+        "NFR-02",
+        "NFR-03",
+        "NFR-04",
+        "NFR-05",
+        "NFR-09"
+      ],
+      "findings": [
+        "GW-05",
+        "GW-08",
+        "GW-12"
+      ],
+      "spec": "specs/gen-workspace/03-dav.md#synchronization",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-F01",
+      "phase": "P4",
+      "wave": "P4-W1",
+      "lane": "F",
+      "title": "Pin Drive REST, DAV and WOPI contracts (DR-06)",
+      "size": "M",
+      "depends_on": [
+        "P3-Z01"
+      ],
+      "files": [
+        "docs/prd/workflow-log/decisions/DR-06.md (new)",
+        "tests/fixtures/drive-contract/version.json (new)",
+        "tests/p4-f01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Record actual OpenAPI revision and route coverage for CRUD, grants, previews, versions, launches, DAV, atomic staging and system namespace. Identify unsupported operations.",
+        "Record the owner decision, evidence and individual approvals. Leave unresolved dependencies blocked."
+      ],
+      "test": "Add tests/p4-f01.test.mjs first: Reject an unversioned schema and one missing organization-scoped authorization.",
+      "reqs": [
+        "FR-32",
+        "FR-35",
+        "FR-38"
+      ],
+      "findings": [
+        "GW-10",
+        "GW-11"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#personal-files",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-C01",
+      "phase": "P4",
+      "wave": "P4-W1",
+      "lane": "C",
+      "title": "Authorize scoped directory reads and pagination",
+      "size": "M",
+      "depends_on": [
+        "P3-Z01",
+        "P1-C01"
+      ],
+      "files": [
+        "src/lib/tenancy/directory.ts (new)",
+        "src/app/api/admin/directory/route.ts (new)",
+        "tests/p4-c01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Query only permitted accounts, aliases, groups, lists, verified domains and quotas; reject unscoped IDs even for direct requests."
+      ],
+      "test": "Add tests/p4-c01.test.mjs first: Replay a pagination cursor, search and bulk lookup across tenants with overlapping names.",
+      "reqs": [
+        "FR-40",
+        "FR-05"
+      ],
+      "findings": [
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#directory",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-C02",
+      "phase": "P4",
+      "wave": "P4-W1",
+      "lane": "C",
+      "title": "Authorize the external administration handoff",
+      "size": "M",
+      "depends_on": [
+        "P3-Z01",
+        "P1-C01"
+      ],
+      "files": [
+        "src/app/api/admin/mail-console/route.ts (new)",
+        "src/lib/tenancy/mail-console.ts (new)",
+        "tests/p4-c02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Issue only an approved tenant-aware HTTPS destination after role checks. Prove independent console authorization and no credentials in URLs."
+      ],
+      "test": "Add tests/p4-c02.test.mjs first: Attempt a forged redirect and direct link as a member or a user scoped to another org.",
+      "reqs": [
+        "FR-41",
+        "NFR-09"
+      ],
+      "findings": [
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#delegation",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-B01",
+      "phase": "P4",
+      "wave": "P4-W1",
+      "lane": "B",
+      "title": "Persist authorized transfer and directory operation receipts",
+      "size": "M",
+      "depends_on": [
+        "P3-Z01"
+      ],
+      "files": [
+        "src/db/schema/index.ts",
+        "drizzle/migrations/*.sql (new)",
+        "drizzle/migrations-pg/*.sql (new)",
+        "drizzle/migrations-mysql/*.sql (new)",
+        "src/lib/migrations/bundle-postgres.json",
+        "src/lib/migrations/bundle-mysql.json",
+        "src/lib/backups/export.ts",
+        "src/lib/backups/table-groups.ts",
+        "src/lib/backups/types.d.ts",
+        "src/lib/backups/tables.ts",
+        "tests/database-dialects.test.mjs",
+        "tests/p4-b01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Reject mismatched scope, deduplicate identical requests, record state and correlation without storing bearer material.",
+        "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
+      ],
+      "test": "Add tests/p4-b01.test.mjs first: Replay a transfer ID under a distinct subject and a duplicate directory job under the same subject.",
+      "reqs": [
+        "FR-34",
+        "FR-40",
+        "NFR-03"
+      ],
+      "findings": [
+        "GW-07",
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#transfer",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Atomic migration: all three dialects, trigger parity, regenerate bundles, classify backups and verify old/new restore. Re-scope with owner before exceeding 400 lines.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-F02",
+      "phase": "P4",
+      "wave": "P4-W2",
+      "lane": "F",
+      "title": "Select a user-scoped Drive provider and capability set",
+      "size": "M",
+      "depends_on": [
+        "P4-F01"
+      ],
+      "files": [
+        "src/lib/drive/provider.ts (new)",
+        "src/lib/drive/native.ts (new)",
+        "src/lib/drive/access.ts",
+        "src/lib/drive/storage.ts",
+        "tests/p4-f02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Keep native operation and quota paths. Refuse missing providers, forged grants and reserved paths; never fall back automatically."
+      ],
+      "test": "Add tests/p4-f02.test.mjs first: Resolve three snapshots and force a remote outage with a configured native bucket.",
+      "reqs": [
+        "FR-31",
+        "FR-33"
+      ],
+      "findings": [
+        "GW-10"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#personal-files",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-T01",
+      "phase": "P4",
+      "wave": "P4-W2",
+      "lane": "T",
+      "title": "Bind system storage to a scoped platform connector",
+      "size": "M",
+      "depends_on": [
+        "P4-F01",
+        "P1-D01"
+      ],
+      "files": [
+        "src/lib/storage/index.ts",
+        "src/lib/storage/selection.ts",
+        "src/lib/platform/registry.ts",
+        "src/lib/storage/system-context.ts (new)",
+        "tests/p4-t01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "No bucket wrapper or grant crosses tenants. Reject unconfigured, unnamed or contradictory settings before access; native installs retain existing selection."
+      ],
+      "test": "Add tests/p4-t01.test.mjs first: Open system storage concurrently for A and B with one process and retry without tenant context.",
+      "reqs": [
+        "FR-36"
+      ],
+      "findings": [
+        "GW-11"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#connector",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-C03",
+      "phase": "P4",
+      "wave": "P4-W2",
+      "lane": "C",
+      "title": "Provision authorized accounts and aliases",
+      "size": "M",
+      "depends_on": [
+        "P4-C01",
+        "P4-B01"
+      ],
+      "files": [
+        "src/lib/tenancy/directory-users.ts (new)",
+        "src/app/api/admin/directory/users/route.ts (new)",
+        "tests/p4-c03.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Only confirmed upstream receipts show success; reject foreign domains, duplicate aliases and unsupported writes. Keep native entitlements."
+      ],
+      "test": "Add tests/p4-c03.test.mjs first: Retry successful and failed items in a mixed account/alias request.",
+      "reqs": [
+        "FR-40",
+        "NFR-09"
+      ],
+      "findings": [
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#directory",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-C04",
+      "phase": "P4",
+      "wave": "P4-W2",
+      "lane": "C",
+      "title": "Manage organization groups and mailing lists",
+      "size": "M",
+      "depends_on": [
+        "P4-C01",
+        "P4-B01"
+      ],
+      "files": [
+        "src/lib/tenancy/directory-groups.ts (new)",
+        "src/app/api/admin/directory/groups/route.ts (new)",
+        "tests/p4-c04.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Reject cycles and unauthorized members; verify one authoritative change, record per-item failures and mark unavailable capabilities."
+      ],
+      "test": "Add tests/p4-c04.test.mjs first: Add a foreign subject and a recursive list, then retry a supported membership change.",
+      "reqs": [
+        "FR-40"
+      ],
+      "findings": [
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#directory",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-C05",
+      "phase": "P4",
+      "wave": "P4-W2",
+      "lane": "C",
+      "title": "Enforce verified domains and quotas",
+      "size": "M",
+      "depends_on": [
+        "P4-C01",
+        "P4-B01"
+      ],
+      "files": [
+        "src/lib/tenancy/directory-limits.ts (new)",
+        "src/app/api/admin/directory/limits/route.ts (new)",
+        "tests/p4-c05.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Validate domain ownership and byte units. Show 256 MiB available for 768 MiB of 1 GiB and require confirmed upstream limits."
+      ],
+      "test": "Add tests/p4-c05.test.mjs first: Claim an unverified domain or lower allocation below current usage.",
+      "reqs": [
+        "FR-40"
+      ],
+      "findings": [
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#directory",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-F03",
+      "phase": "P4",
+      "wave": "P4-W3",
+      "lane": "F",
+      "title": "Integrate typed REST CRUD and ranged reads",
+      "size": "L",
+      "depends_on": [
+        "P4-F02"
+      ],
+      "files": [
+        "src/lib/drive/rest-client.ts (new)",
+        "src/lib/drive/rest-contract.ts (new)",
+        "src/lib/drive/rest-files.ts (new)",
+        "tests/p4-f03.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Map folder and file CRUD, stream ranges, validate redirects and map quota, permission, version and retry errors without leaking private endpoints."
+      ],
+      "test": "Add tests/p4-f03.test.mjs first: Compare paged file operations to the pinned schema, including an A/B ID collision.",
+      "reqs": [
+        "FR-32"
+      ],
+      "findings": [
+        "GW-10"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#personal-files",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-F04",
+      "phase": "P4",
+      "wave": "P4-W3",
+      "lane": "F",
+      "title": "Support standard personal WebDAV operations",
+      "size": "L",
+      "depends_on": [
+        "P4-F02"
+      ],
+      "files": [
+        "src/lib/drive/webdav-client.ts (new)",
+        "src/lib/drive/webdav-list.ts (new)",
+        "tests/p4-f04.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Preserve conditional CRUD and MOVE behavior, reject unsafe destinations and unsupported operations. Never publish WOPI or native-share actions."
+      ],
+      "test": "Add tests/p4-f04.test.mjs first: List paged resources, MOVE an encoded name, retry a locked write and call share directly.",
+      "reqs": [
+        "FR-33"
+      ],
+      "findings": [
+        "GW-10"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#personal-files",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-T02",
+      "phase": "P4",
+      "wave": "P4-W3",
+      "lane": "T",
+      "title": "Verify pinned connector release in the Docker build",
+      "size": "L",
+      "depends_on": [
+        "P4-T01"
+      ],
+      "files": [
+        "scripts/resolve-plugins-utils.mjs",
+        "Dockerfile",
+        "tests/fixtures/system-connector/manifest.json (new)",
+        "tests/p4-t02.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Verify the approved MIT connector release, manifest ID, SDK range, ./platform default export, runtime ID, generated registry and Docker inclusion. No operator config or hidden extension edits.",
+        "Require approved source eligibility for geniusdynamics/gw-plugin-storage-gendrive and verify manifest ID gw-plugin-storage-gendrive and runtime ID oxicloud-webdav; an excluded or unreleased skeleton cannot pass.",
+        "Verify the connector tag and resolved commit, starter commits and trees, licenses, notices and final Docker inventory including downloaded-only inputs copied into the runtime image; block unresolved GW-12 evidence."
+      ],
+      "test": "Add tests/p4-t02.test.mjs first: Use the owner-qualified resolver key, wrong SDK range and missing platform export.",
+      "reqs": [
+        "FR-36",
+        "NFR-01",
+        "NFR-04"
+      ],
+      "findings": [
+        "GW-11",
+        "GW-12"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#connector",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-U01",
+      "phase": "P4",
+      "wave": "P4-W3",
+      "lane": "U",
+      "title": "Build the scoped account and alias console",
+      "size": "M",
+      "depends_on": [
+        "P4-C03",
+        "P4-C02"
+      ],
+      "files": [
+        "src/app/(admin)/organization/page.tsx (new)",
+        "src/components/admin/org-accounts.tsx (new)",
+        "src/components/admin-nav.tsx",
+        "tests/p4-u01.test.mjs (new)",
+        "docs/prd/workflow-log/pending-i18n/P4-U01.json (new)"
+      ],
+      "acceptance": [
+        "Filter current-org accounts and aliases, distinguish pending and confirmed changes, and show the DLP/legal hold handoff only to granted actors.",
+        "Keyboard, long translations and 360 px checks pass with no serious/critical accessibility issue or new design lint violation."
+      ],
+      "test": "Add tests/p4-u01.test.mjs first: Open an org directory with mixed asynchronous results and an unauthorized console link.",
+      "reqs": [
+        "FR-40",
+        "FR-41",
+        "NFR-05"
+      ],
+      "findings": [
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#directory",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Use @/design-system and @/components/icons; check the design guide, translation, mobile and focus rules in 07-experience.md. New strings go to task-specific pending-i18n.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-U02",
+      "phase": "P4",
+      "wave": "P4-W3",
+      "lane": "U",
+      "title": "Display delegated group, list, domain and quota controls",
+      "size": "M",
+      "depends_on": [
+        "P4-C04",
+        "P4-C05"
+      ],
+      "files": [
+        "src/components/admin/org-groups.tsx (new)",
+        "src/components/admin/org-limits.tsx (new)",
+        "tests/p4-u02.test.mjs (new)",
+        "docs/prd/workflow-log/pending-i18n/P4-U02.json (new)"
+      ],
+      "acceptance": [
+        "Render capability-specific controls, authoritative counts, conflict recovery and errors without disclosing another organization.",
+        "Keyboard, long translations and 360 px checks pass with no serious/critical accessibility issue or new design lint violation."
+      ],
+      "test": "Add tests/p4-u02.test.mjs first: Select a denied group, stale domain and unsupported quota operation.",
+      "reqs": [
+        "FR-40",
+        "NFR-05"
+      ],
+      "findings": [
+        "GW-03"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#directory",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Use @/design-system and @/components/icons; check the design guide, translation, mobile and focus rules in 07-experience.md. New strings go to task-specific pending-i18n.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-T03",
+      "phase": "P4",
+      "wave": "P4-W4",
+      "lane": "T",
+      "title": "Verify streaming bucket and WebDAV metadata contracts",
+      "size": "L",
+      "depends_on": [
+        "P4-T02"
+      ],
+      "files": [
+        "tests/fixtures/system-connector/webdav/** (new)",
+        "tests/helpers/system-connector.mjs (new)",
+        "tests/p4-t03.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Assert GET, HEAD, conditional PUT, missing DELETE, bounded PROPFIND paging, metadata, encoded paths and tenant-specific MKCOL cache invalidation. Stop on external incompatibility."
+      ],
+      "test": "Add tests/p4-t03.test.mjs first: Run the real pinned connector with unsafe segments, 404/409 parents, 206 and partial XML results.",
+      "reqs": [
+        "FR-37",
+        "NFR-08"
+      ],
+      "findings": [
+        "GW-11"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#bucket",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-F05",
+      "phase": "P4",
+      "wave": "P4-W4",
+      "lane": "F",
+      "title": "Expose scoped previews, shares and versions",
+      "size": "M",
+      "depends_on": [
+        "P4-F03"
+      ],
+      "files": [
+        "src/lib/drive/rest-features.ts (new)",
+        "src/app/api/drive/features/route.ts (new)",
+        "tests/p4-f05.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Validate object access on every request, invalidate previews, support native REST share/revoke and version history only when authorized."
+      ],
+      "test": "Add tests/p4-f05.test.mjs first: Revoke a share while a preview is cached, then attempt a stale version restore.",
+      "reqs": [
+        "FR-32"
+      ],
+      "findings": [
+        "GW-10"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#personal-files",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-F06",
+      "phase": "P4",
+      "wave": "P4-W4",
+      "lane": "F",
+      "title": "Issue scoped office launches for compatible documents",
+      "size": "M",
+      "depends_on": [
+        "P4-F03"
+      ],
+      "files": [
+        "src/lib/drive/office.ts (new)",
+        "src/app/api/drive/office/route.ts (new)",
+        "src/components/drive/office-launch.tsx (new)",
+        "tests/p4-f06.test.mjs (new)",
+        "docs/prd/workflow-log/pending-i18n/P4-F06.json (new)"
+      ],
+      "acceptance": [
+        "Verify server-issued WOPI grants and lock errors; two editors can co-edit while viewer writes fail and no persistent secret enters navigation.",
+        "Keyboard, long translations and 360 px checks pass with no serious/critical accessibility issue or new design lint violation."
+      ],
+      "test": "Add tests/p4-f06.test.mjs first: Try expired, foreign and read-only launch tickets and an unapproved office origin.",
+      "reqs": [
+        "FR-35",
+        "NFR-05"
+      ],
+      "findings": [
+        "GW-10"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#office",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Use @/design-system and @/components/icons; check the design guide, translation, mobile and focus rules in 07-experience.md. New strings go to task-specific pending-i18n.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-D01",
+      "phase": "P4",
+      "wave": "P4-W4",
+      "lane": "D",
+      "title": "Route personal Drive entry points through the host",
+      "size": "M",
+      "depends_on": [
+        "P4-F03",
+        "P4-F04"
+      ],
+      "files": [
+        "src/app/api/drive/upload/route.ts",
+        "src/app/api/drive/upload/[id]/route.ts",
+        "src/app/api/drive/items/route.ts",
+        "src/app/api/drive/folders/route.ts",
+        "src/lib/drive/dispatch.ts (new)",
+        "tests/p4-d01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Resolve locked mode before reaching a compatible app; reject incompatible remote releases, preserve native resumed uploads and enforce file grants at every entry."
+      ],
+      "test": "Add tests/p4-d01.test.mjs first: Call upload, listing and folder endpoints with a forged provider and stale upload session.",
+      "reqs": [
+        "FR-31",
+        "FR-33"
+      ],
+      "findings": [
+        "GW-10"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#personal-files",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-U03",
+      "phase": "P4",
+      "wave": "P4-W4",
+      "lane": "U",
+      "title": "Connect organization controls and policy status",
+      "size": "S",
+      "depends_on": [
+        "P4-U01",
+        "P4-U02"
+      ],
+      "files": [
+        "src/components/admin/org-overview.tsx (new)",
+        "src/app/(admin)/organization/settings/page.tsx (new)",
+        "tests/p4-u03.test.mjs (new)",
+        "docs/prd/workflow-log/pending-i18n/P4-U03.json (new)"
+      ],
+      "acceptance": [
+        "Expose permitted group, list and quota controls plus read-only policy status; external failure remains visible and actionable.",
+        "Keyboard, long translations and 360 px checks pass with no serious/critical accessibility issue or new design lint violation."
+      ],
+      "test": "Add tests/p4-u03.test.mjs first: Request the settings view for a foreign tenant and attempt editing a locked override.",
+      "reqs": [
+        "FR-40",
+        "FR-42",
+        "NFR-05"
+      ],
+      "findings": [
+        "GW-03",
+        "GW-04"
+      ],
+      "spec": "specs/gen-workspace/05-admin.md#directory",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Use @/design-system and @/components/icons; check the design guide, translation, mobile and focus rules in 07-experience.md. New strings go to task-specific pending-i18n.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-T04",
+      "phase": "P4",
+      "wave": "P4-W5",
+      "lane": "T",
+      "title": "Verify restart-safe multipart operations and memory bounds",
+      "size": "L",
+      "depends_on": [
+        "P4-T03"
+      ],
+      "files": [
+        "tests/fixtures/system-connector/multipart/** (new)",
+        "tests/helpers/measure-transfer.mjs (new)",
+        "tests/p4-t04.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Assert synchronous resume, ordered checksummed assembly, abort and expiry, no partial publication, and ≤128 MiB RSS growth while streaming 1 GiB."
+      ],
+      "test": "Add tests/p4-t04.test.mjs first: Resume a 65 MiB upload after restart and attempt completion with a corrupt descriptor or a foreign handle.",
+      "reqs": [
+        "FR-38",
+        "NFR-08"
+      ],
+      "findings": [
+        "GW-11"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#bucket",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-U04",
+      "phase": "P4",
+      "wave": "P4-W5",
+      "lane": "U",
+      "title": "Expose the authorized Drive picker and capability controls",
+      "size": "M",
+      "depends_on": [
+        "P4-D01",
+        "P4-F05",
+        "P4-F06"
+      ],
+      "files": [
+        "src/components/drive/workspace-picker.tsx (new)",
+        "src/components/drive/provider-actions.tsx (new)",
+        "src/app/(drive)/drive/page.tsx",
+        "tests/p4-u04.test.mjs (new)",
+        "docs/prd/workflow-log/pending-i18n/P4-U04.json (new)"
+      ],
+      "acceptance": [
+        "Filter _system, revoke stale selections and hide native features in WebDAV mode. Offer preview, version, share and office actions when granted.",
+        "Keyboard, long translations and 360 px checks pass with no serious/critical accessibility issue or new design lint violation."
+      ],
+      "test": "Add tests/p4-u04.test.mjs first: Select a paged shared destination then revoke it; repeat in WebDAV mode.",
+      "reqs": [
+        "FR-31",
+        "FR-34",
+        "NFR-05"
+      ],
+      "findings": [
+        "GW-10"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#personal-files",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Use @/design-system and @/components/icons; check the design guide, translation, mobile and focus rules in 07-experience.md. New strings go to task-specific pending-i18n.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-T06",
+      "phase": "P4",
+      "wave": "P4-W5",
+      "lane": "T",
+      "title": "Stream explicit attachment saves into Drive",
+      "size": "L",
+      "depends_on": [
+        "P4-D01",
+        "P4-B01"
+      ],
+      "files": [
+        "src/app/api/drive/attachments/route.ts",
+        "src/lib/drive/transfer.ts (new)",
+        "src/lib/drive/save-attachment.ts (new)",
+        "tests/p4-t06.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Recheck source and destination, enforce quota and compare bytes before publication. One intent creates one file, conflicts require confirmation and cancellations leave no visible partial object."
+      ],
+      "test": "Add tests/p4-t06.test.mjs first: Cancel an approved save halfway through, retry a lost response and change destination authorization.",
+      "reqs": [
+        "FR-34",
+        "NFR-08"
+      ],
+      "findings": [
+        "GW-07",
+        "GW-10"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#transfer",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-T05",
+      "phase": "P4",
+      "wave": "P4-W6",
+      "lane": "T",
+      "title": "Expose scoped API and MCP storage diagnostics",
+      "size": "M",
+      "depends_on": [
+        "P4-T04"
+      ],
+      "files": [
+        "src/app/api/v1/storage/route.ts",
+        "src/lib/storage/health.ts",
+        "src/lib/mcp/admin-tools.ts",
+        "src/lib/storage/active.ts",
+        "tests/p4-t05.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Confirm one tenant-bound write/read/delete, redacted status and 502 on mismatch. Denied calls write nothing; cleanup errors surface independently."
+      ],
+      "test": "Add tests/p4-t05.test.mjs first: Use authorized and wrong-scope principal fixtures for GET, POST, manage_storage status and test.",
+      "reqs": [
+        "FR-39"
+      ],
+      "findings": [
+        "GW-11"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#diagnostics",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-T07",
+      "phase": "P4",
+      "wave": "P4-W6",
+      "lane": "T",
+      "title": "Attach a selected Drive file through the mail authority",
+      "size": "M",
+      "depends_on": [
+        "P4-T06",
+        "P4-U04"
+      ],
+      "files": [
+        "src/lib/drive/compose-attachment.ts (new)",
+        "src/components/drive/compose-picker.tsx (new)",
+        "src/lib/compose/drive-picker.tsx (new)",
+        "tests/p4-t07.test.mjs (new)",
+        "docs/prd/workflow-log/pending-i18n/P4-T07.json (new)"
+      ],
+      "acceptance": [
+        "Bind source and destination independently, transfer only confirmed bytes and require explicit audience and expiry for a link.",
+        "Keyboard, long translations and 360 px checks pass with no serious/critical accessibility issue or new design lint violation."
+      ],
+      "test": "Add tests/p4-t07.test.mjs first: Revoke file access before compose import and deny native link creation under WebDAV.",
+      "reqs": [
+        "FR-34",
+        "NFR-05"
+      ],
+      "findings": [
+        "GW-07",
+        "GW-10"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#transfer",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins. Use @/design-system and @/components/icons; check the design guide, translation, mobile and focus rules in 07-experience.md. New strings go to task-specific pending-i18n.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-V01",
+      "phase": "P4",
+      "wave": "P4-W7",
+      "lane": "V",
+      "title": "Rehearse Drive interoperability and delegated administration",
+      "size": "L",
+      "depends_on": [
+        "P4-T05",
+        "P4-T07",
+        "P4-U03"
+      ],
+      "files": [
+        "tests/fixtures/drive-contract/live/** (new)",
+        "tests/helpers/drive-interop.mjs (new)",
+        "tests/p4-v01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Record live service versions, denied and allowed actions, content equality, WOPI collaboration, preserved plugin pins and no credential or direct bucket access."
+      ],
+      "test": "Add tests/p4-v01.test.mjs first: Run authenticated A/B operations, real storage diagnostics and role checks after a clean Docker upgrade.",
+      "reqs": [
+        "NFR-08",
+        "FR-32",
+        "FR-35",
+        "FR-36",
+        "FR-40"
+      ],
+      "findings": [
+        "GW-03",
+        "GW-10",
+        "GW-11"
+      ],
+      "spec": "specs/gen-workspace/08-quality.md#targets",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    },
+    {
+      "id": "P4-Z01",
+      "phase": "P4",
+      "wave": "P4-W8",
+      "lane": "Z",
+      "title": "Verify delegated access and end-to-end transfers",
+      "size": "M",
+      "depends_on": [
+        "P4-V01"
+      ],
+      "files": [
+        "tests/e2e/gendrive-bridge-admin.spec.ts (new)",
+        "src/lib/i18n/en.json",
+        "lint.config.ts",
+        "docs/prd/workflow-log/P4-evidence.md (new)",
+        "docs/prd/SCORECARD.md",
+        "docs/prd/workflow-log/PROGRESS.md",
+        "tests/p4-z01.test.mjs (new)"
+      ],
+      "acceptance": [
+        "Prove scoped directory results, authorized SSO, storage recovery and server-side denial for every unsupported or cross-org action.",
+        "Compare the pre-upgrade native install and rollback: data, protocols, launcher, calls, config and plugin pins survive; deny a cross-org operation and verify the redacted audit record.",
+        "Run the phase gate, verify all numbered exits independently, merge approved locale entries and regenerate progress and scorecard. Leave unmet exits open.",
+        "Verify snapshot commit/tree or tag/resolved commit, licenses and built artifact inventory against NFR-01; unresolved inputs block release."
+      ],
+      "test": "Add tests/p4-z01.test.mjs first: Exercise GP-3, GP-8 and GP-9 after an upgrade and loss of upstream access.",
+      "reqs": [
+        "FR-31",
+        "FR-34",
+        "FR-39",
+        "FR-40",
+        "FR-41",
+        "NFR-01",
+        "NFR-02",
+        "NFR-03",
+        "NFR-04",
+        "NFR-05",
+        "NFR-09"
+      ],
+      "findings": [
+        "GW-03",
+        "GW-07",
+        "GW-10",
+        "GW-11",
+        "GW-12"
+      ],
+      "spec": "specs/gen-workspace/04-drive.md#personal-files",
+      "deps_install": false,
+      "status": "todo",
+      "commit": null,
+      "notes": "Apply specs/gen-workspace/README.md#binding-boundaries and 08-quality.md. Require individual owner approval before any override; preserve config, Git flags, native behavior and released plugins.",
+      "completed_at": null
+    }
+  ]
+}

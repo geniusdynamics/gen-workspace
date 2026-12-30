@@ -1,0 +1,42 @@
+# Inbuxa first: one sandbox mailbox
+
+**Proposal for owner review · 30 December 2026 · No execution or send authorized.** Genius ID is planned for a later Zitadel deployment. Start with original offline JMAP fixtures. A live, read-only test using Inbuxa’s own OAuth service would require explicit approval of a time-limited sandbox exception to the shared identity contract. This experiment sits outside the [delivery ledger](tasks.json) and earns no phase or scorecard credit.
+
+## What can be used today
+
+Existing users can continue to open an independently approved Webmail service directly. Never embed it or relay a Workspace credential. The [reference client](../audit/2026-12-workspace/evidence/workspace-pins-2026-12-30.md#mail-protocol-observations) supports OAuth code with PKCE. Only the actual sandbox server can establish registration, scopes, audience and account binding.
+
+**Start with a reusable JMAP module inside one Inbuxa adapter.** Test one operation all the way through before adding sync. The module understands [JMAP Core](https://www.rfc-editor.org/rfc/rfc8620) and [Mail](https://www.rfc-editor.org/rfc/rfc8621). The adapter selects the trusted server and authorized account. The proposed [mailbox interface](../specs/gen-workspace/02-mail.md#dispatch) lets Workspace ask either native mail or the adapter to list, open or submit messages.
+
+The [Email accounts app](../specs/gen-workspace/02-mail.md#existing-account-integration) already syncs flags, moves and deletions over IMAP. Its add-account form cannot attach a second copy of an existing address or add a Workspace-managed domain. Use a distinct test address outside managed domains. Leave native mailboxes and permissions untouched.
+
+## Checkpoints
+
+1. **Offline.** Use independent synthetic sessions and three plain-text messages. Test valid, missing and read-only capabilities; reject foreign origins, ambiguous accounts, wrong organization context and malformed results. Exercise pagination and partial submission failures without a server, credentials or external sends. This is the stopping point without approval or supported access.
+2. **Authorize one sandbox connection.** Record the owner’s exception, expiry, approved HTTPS origins, test budget and cleanup responsibility. Use one disposable Workspace installation, one active local session and one pre-provisioned allowlisted test mailbox. No production data, MX changes, provider switches, installation config edits or modified Inbuxa images. Review all inputs and any pilot artifact under [NFR-01](../specs/gen-workspace/08-quality.md#release).
+
+   Use a dedicated sandbox registration on the approved Inbuxa authorization server. Require exact issuer, metadata endpoints and callback, authorization code with PKCE S256, one-use state bound to the initiating session and nonce for OIDC. Check the subject, mail audience, expiry, granted scopes and revocation using validated tokens or a supported authenticated introspection response. Bind the verified issuer/subject and JMAP account ID to the allowlisted local user **and current session**. Never infer identity from email or domain. Keep only a short-lived least-privilege access token in server memory; reauthorize on expiry. No offline grant, stored password, Basic, API-key substitution, ID-token forwarding or credentials in URLs, logs or browser storage. If any binding, right or revocation check cannot be proved, stop live work.
+3. **Read and deny.** Fetch `GET /.well-known/jmap` from the registered mail origin. Validate all advertised templates, exact origins including ports, core/mail capabilities, limits and mapped primary account rights. Reject unapproved redirects before forwarding credentials. Call `Mailbox/get`, then `Email/query` and `Email/get` in pages of at most two. Match all three seeded IDs exactly once, open one known body and repeat after refresh without changing flags or creating native mail. Wrong local session, subject, account, audience, expired or revoked grant and off-origin template must each expose **zero** message data. Send **zero** credentials to unapproved destinations. Drop late responses after logout or revocation. Keep only redacted counts, revisions, outcomes and correlation IDs.
+4. **Optional app, separate approval.** Use an isolated build, a reviewed package and a distinct internal page/API namespace. Confirm enabled and disabled routing, server authorization on every request, secure HTTP-only cookies, mutation-origin checks and manual refresh. No persistent message mirror, background access or shared cache. If the SDK cannot prove session continuity, stop for approval of a minimal host interface returning a verified actor and opaque session binding. Do not bypass the skeleton exclusion or compete for `mail.accounts`.
+5. **Controlled send, separate approval.** First prove with synthetic responses that rejected submission retains the draft, a timeout after acceptance causes no blind retry, and an unknown result blocks resubmission. Require advertised submission, authorized `Identity/get`, write rights and one allowlisted sandbox recipient. Record a durable scoped intent before `Email/set` and `EmailSubmission/set`; inspect method and object results separately. Verify one submitted intent, exactly one receipt and no duplicate on replay. Deny a different sender or recipient before submission. No native queue, SMTP fallback or public recipient. Keep the pilot read-only if any prerequisite is missing.
+
+**Stop and rollback:** disable the app or stop the test, revoke the grant, invalidate sessions and discard pending responses. Reconcile outstanding sends before removing test records under the approved retention policy. Remove disposable artifacts and verify native Inbox, JMAP discovery, delivery routing and provider locks still match the pre-test controls. A denial failure blocks further access pending review.
+
+## Timing and reuse
+
+Elapsed estimates from approval with a ready sandbox, five-day weeks, two implementers (identity/backend and mail/UI) and an independent reviewer. External approvals, service changes and provisioning delays are additional.
+
+| Result | Cumulative estimate | Assumptions |
+| --- | --- | --- |
+| Offline protocol checks | ½–1 working day | One engineer; no identity deployment or live access required. |
+| Live read/denial proof | 2–4 working days | Includes fixtures, OAuth callback and binding to the current local session. 1–2 days only if an approved registration and tested session-bound grant already work. |
+| Separate plain-text read/send app | 7–12 working days | Includes proof, 2–3 days for packaging and reads/UI, 1–2 for submission recovery and 2–3 for denial, rollback and regression tests. Assumes an approved app path and no new host API. |
+| Integrated native mail through P2 | 9–13 weeks | Existing P1 (5–7) plus P2 (4–6), assuming reuse within those phases. A disposable UI can add time. Excludes waiting for Genius ID, service contracts or release approvals. |
+
+Allow **3–5 additional engineering days** if supported registrations, audience, scope or claims require configuration and verification. Without a supported, approved grant there is no reliable live date. Re-estimate if host work is required.
+
+**Production remains gated.** Retire the pilot registration and grants. Require [Genius ID on shared Zitadel](../specs/gen-workspace/01-identity.md#authorization), verified active membership and organization, immutable provider policy, provisioning readiness, audience-bound access or approved exchange, and live two-organization isolation tests. A local account link cannot establish tenant isolation or become a production identity by default.
+
+Bring evidence to P1-A01, P1-B01, P1-C01, P1-D01 and P1-E01 for identity, authority, provisioning, compatibility and edge decisions. Revalidate reusable fixtures under P1-D02 (scoped request/job context) and P2-J01, P2-J02 and P2-M01 (routing, discovery, projection). P2-J03 and P2-J05 own blobs and durable submission; **P2-D01 remains in W5** for released adapter and application integration.
+
+The [phase plan](phases/P2-jmap-mail-parity.md) retains synchronized Drizzle state, revocation, search/AI/MCP, Sieve and signature coverage. DAV, contacts and booking stay in P3; Drive and delegated administration stay in P4. Unsupported administration opens the separate authorized Inbuxa admin application. No pilot changes production provisioning dependencies.

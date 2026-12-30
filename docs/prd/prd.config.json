@@ -1,0 +1,36 @@
+{
+  "project": "Gen Workspace",
+  "integrationBranch": "main",
+  "manualIntegrationOnly": true,
+  "prdDir": "docs/prd",
+  "ledger": "docs/prd/tasks.json",
+  "requirementsSource": "docs/prd/README.md",
+  "findingsSource": "docs/audit/2026-12-workspace/README.md",
+  "gateCommand": "node scripts/prd/gate.mjs",
+  "installCommand": "npm ci",
+  "lockfiles": ["package-lock.json"],
+  "trailers": [],
+  "modelPolicy": "docs/prd/workflow-log/decisions/README.md#model-policy",
+  "gate": {
+    "baselineFile": "scripts/prd/gate-baseline.json",
+    "reportDir": "scripts/prd/.reports",
+    "sourcePattern": "^(?:(?:src|server|drizzle)/.*\\.(?:ts|tsx|js|mjs|sql)|worker(?:-utils)?\\.ts|scripts/(?!prd/).*\\.mjs)$",
+    "testPattern": "^(?:tests|scripts/prd)/.*\\.(?:test|spec)\\.(?:mjs|ts|tsx)$",
+    "checks": [
+      { "id": "G1", "name": "TypeScript, all product sources", "type": "metric", "key": "typecheckErrors", "command": "node_modules/.bin/tsc -p scripts/prd/tsconfig.json --pretty false", "count": "error TS\\d+" },
+      { "id": "G2", "name": "Native controls and known discovery gaps", "type": "metric", "key": "discovery", "command": "node scripts/prd/metrics.mjs", "json": "metrics" },
+      { "id": "G3", "name": "Node unit and DB, DAV, identity, storage integration", "type": "command", "scope": "task", "command": "node scripts/prd/suite.mjs task {base}", "summary": "Task suite: .*" },
+      { "id": "G4", "name": "Product changes include tests", "type": "tdd" },
+      { "id": "G5", "name": "No encoding damage", "type": "forbidden", "patterns": ["\\u00c3[\\u0080-\\u00bf]", "\\u00e2\\u20ac", "\\u00c2\\u00a0"] },
+      { "id": "G6", "name": "Product boundaries and forbidden shortcuts", "type": "forbidden", "files": "^(?:src/|server/|worker(?:-utils)?\\.ts|Dockerfile|docker-compose.*\\.ya?ml|package(?:-lock)?\\.json|deploy/|scripts/(?!prd/))", "patterns": ["as any as", "\\b(?:alert|confirm)\\(", "debugger;", "inbuxa-webmail", "x:(?:Account|MailingList|Domain|Application|Tenant|Role)/", "(?:GEN_DRIVE|OXICLOUD)_(?:S3|R2|BUCKET|BLOB)", "(?:parseInt|Number)\\([^)]*(?:org_id|orgId|tenantId)", "https?://[^\\s/:]+:[^\\s/@]+@"] },
+      { "id": "G7", "name": "Vite Plus lint with project rules", "type": "metric", "key": "lintWarnings", "command": "node scripts/prd/metrics.mjs lint", "json": "warnings" },
+      { "id": "G8", "name": "Ledger lint", "type": "command", "command": "node scripts/prd/prd.mjs check", "summary": "\\d+ tasks, .*" },
+      { "id": "G9", "name": "Traceability and safeguards", "type": "command", "command": "node scripts/prd/trace.mjs {base}", "summary": "Trace: .*" },
+      { "id": "G10", "name": "Preserve regression tests", "type": "forbidden", "files": "^tests/", "patterns": ["\\b(?:it|describe|test)\\.(?:skip|only|todo)\\b","\\bskip:\\s*true"] },
+      { "id": "G11", "name": "Genius ID target convention", "type": "command", "command": "node scripts/prd/identity-contract.mjs", "summary": "Genius ID: .*" },
+      { "id": "G12", "name": "Deployment examples use shared identity settings", "type": "forbidden", "files": "^(?:\\.env[^/]*\\.example|docker-compose.*\\.ya?ml|deploy/.*(?:\\.env|\\.example|\\.ya?ml)|Dockerfile)$", "patterns": ["\\bauth\\.\\$\\{ROOT_DOMAIN\\}", "\\b(?:[A-Z0-9]+_)*(?:OIDC|ZITADEL)_[A-Z_]+\\s*[:=]", "\\bGENIUSID_ISSUER_URL\\s*[:=]\\s*['\\\"]?http://"] },
+      { "id": "P1", "name": "Full core and pinned plugin suites", "scope": "phase", "type": "metric", "key": "suite", "command": "node scripts/prd/suite.mjs full", "json": "metrics" },
+      { "id": "P2", "name": "Isolated production build", "scope": "phase", "type": "command", "command": "node scripts/prd/suite.mjs build", "summary": "Build: .*" }
+    ]
+  }
+}

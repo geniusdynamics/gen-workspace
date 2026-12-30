@@ -4,6 +4,8 @@
 
 Gen Workspace is Genius Dynamics' self-hosted workspace for **Email** on your own domains, **Calendar, Contacts, Drive, Booking and Calls**, with a built-in AI assistant. Deploy it to Cloudflare, Vercel or Docker, or use [skills](#skills) to build your own apps and plugins.
 
+Gen Workspace builds its starter plugins from Genius Dynamics repositories at the commits in the [Workspace lock](scripts/workspace-plugin-lock.json). Browse the [extensions catalog](https://github.com/geniusdynamics/gen-workspace-extensions) or [build a plugin](docs/releasing-a-plugin.md) against the bundled `@genius/workspace-plugin-sdk`. Existing `mailflare.config.json` files and legacy SDK imports remain supported.
+
 <img src="screenshots/cover.png" alt="Mail">
 
 <table>
@@ -15,6 +17,16 @@ Gen Workspace is Genius Dynamics' self-hosted workspace for **Email** on your ow
     <td align="center" valign="top"><img src="screenshots/extensions.png" alt="Booking" width="320"><br>Extensions</td>
   </tr>
 </table>
+
+## Developer review
+
+- [Product requirements and delivery plan](docs/prd/README.md)
+- [Proposed Inbuxa pilot](docs/prd/INBUXA-PILOT.md)
+- [Gen Workspace specifications](docs/specs/gen-workspace/README.md)
+- [Workspace audit and evidence](docs/audit/README.md)
+- [Task ledger](docs/prd/tasks.json) and [review handoff](docs/prd/LOCAL-HANDOFF.md)
+
+These documents describe planned work and acceptance criteria. Publication is for review; implementation and sandbox runs require separate approval.
 
 ## Skills
 

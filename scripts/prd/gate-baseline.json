@@ -1,0 +1,20 @@
+{
+  "_comment": "Written by `node scripts/prd/gate.mjs baseline --update [--full]`. Numbers are only ever lowered.",
+  "typecheckErrors": 0,
+  "discovery.C07": 1,
+  "discovery.C08": 1,
+  "discovery.C09": 1,
+  "discovery.C10": 1,
+  "discovery.C11": 1,
+  "discovery.C12": 1,
+  "discovery.C13": 1,
+  "discovery.C14": 1,
+  "discovery.C15": 1,
+  "discovery.C16": 1,
+  "lintWarnings": 1748,
+  "suite.fail": 0,
+  "suite.cancelled": 0,
+  "suite.skipped": 2,
+  "suite.todo": 0,
+  "_updated": "2026-12-29"
+}
