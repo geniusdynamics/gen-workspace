@@ -1,4 +1,4 @@
-import type { PluginContext, PluginDefinition, SpamSignalsEvent } from "@mailflare/plugin-sdk";
+import type { PluginContext, PluginDefinition, SpamSignalsEvent } from "@genius/workspace-plugin-sdk";
 import type { SpamSignal } from "@/lib/spam/types";
 import { DEFAULT_HOOK_TIMEOUT_MS, runHook } from "./bus-utils";
 

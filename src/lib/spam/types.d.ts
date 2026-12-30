@@ -1,7 +1,7 @@
 import type { SessionUser } from "@/lib/auth/types";
 import type { ParsedEmail } from "@/lib/email/parse";
 import type { MailboxAccessLevel } from "@/lib/mailboxes/types";
-import type { SpamSignalsEvent } from "@mailflare/plugin-sdk";
+import type { SpamSignalsEvent } from "@genius/workspace-plugin-sdk";
 
 export type SpamStrictness = "relaxed" | "normal" | "strict";
 export type SpamVerdict = "inbox" | "suspicious" | "spam";

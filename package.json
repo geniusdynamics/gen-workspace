@@ -79,6 +79,7 @@
     "@ai-sdk/openai-compatible": "^3.0.55",
     "@cloudflare/realtimekit": "^2.2.0",
     "@libsql/client": "^0.18.0",
+    "@mailflare/plugin-sdk": "file:./src/plugins/sdk",
     "@modelcontextprotocol/server": "^2.4.0",
     "@neondatabase/serverless": "^1.2.0",
     "@phosphor-icons/react": "^2.1.10",

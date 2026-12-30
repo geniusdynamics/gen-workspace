@@ -1,4 +1,4 @@
-import type { SetupCheckResult } from "@mailflare/plugin-sdk";
+import type { SetupCheckResult } from "@genius/workspace-plugin-sdk";
 import type { CatalogPlugin, PluginSaveStatus } from "@/lib/plugins/list-types";
 import type { UpdateStatus } from "./versions";
 import type { ReleaseAssessment } from "@/lib/plugins/releases-utils";

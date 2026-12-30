@@ -2,11 +2,19 @@ import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { downloadFolder, pluginFolders, verifyWorkspaceDownload } from "./plugin-dirs.mjs";
+import { SDK_NAMES } from "./plugin-sdk-names.mjs";
 import { parsePinnedPlugins } from "./resolve-plugins-utils.mjs";
 import { workspaceSource } from "./workspace-plugin-sources.mjs";
 
 /** Where a pinned plugin's repository is cloned from. `owner/name` is GitHub; a local path or URL is for tests and mirrors. */
 export const repositoryUrl = (repo, base = process.env.MAILFLARE_PLUGIN_REPOSITORY_BASE) => `${(base || "https://github.com").replace(/\/$/, "")}/${repo}.git`;
+
+/** Private SDK names and legacy linked plugin packages never come from npm. */
+export function missingPluginDependencies(root, dependencies = {}) {
+	return Object.entries(dependencies)
+		.filter(([name]) => !SDK_NAMES.includes(name) && !name.startsWith("@mailflare/") && !existsSync(join(root, "node_modules", name)))
+		.map(([name, range]) => `${name}@${range}`);
+}
 
 /**
  * Selects the locked Workspace trees and exact release tags of other plugins.

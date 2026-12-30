@@ -1,4 +1,4 @@
-import type { PluginRoute } from "@mailflare/plugin-sdk";
+import type { PluginRoute } from "@genius/workspace-plugin-sdk";
 
 export type RouteMatch = { route: PluginRoute; params: Record<string, string> };
 

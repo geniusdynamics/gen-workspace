@@ -11,11 +11,11 @@ FROM base AS deps
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ git ca-certificates && rm -rf /var/lib/apt/lists/*
 # mailflare.config.json* is optional: the glob matches nothing when there is no list file.
 COPY package.json package-lock.json mailflare.config.json* ./
-# npm workspaces: npm ci needs the plugin SDK's manifest.
+# Both SDK names link to this workspace; npm ci only needs its manifest here.
 COPY src/plugins/sdk/package.json ./src/plugins/sdk/package.json
 RUN npm ci --ignore-scripts && npm rebuild better-sqlite3
 # The plugins are downloaded into versioned directories and linked into node_modules.
-COPY scripts/fetch-plugins.mjs scripts/fetch-plugins-utils.mjs scripts/plugin-dirs.mjs scripts/resolve-plugins-utils.mjs scripts/plugin-migration-files.mjs ./scripts/
+COPY scripts/fetch-plugins.mjs scripts/fetch-plugins-utils.mjs scripts/plugin-dirs.mjs scripts/resolve-plugins-utils.mjs scripts/plugin-migration-files.mjs scripts/plugin-sdk-names.mjs ./scripts/
 COPY scripts/workspace-plugin-sources.mjs scripts/workspace-plugin-lock.json ./scripts/
 COPY src/lib/plugins/migration-sql.mjs ./src/lib/plugins/migration-sql.mjs
 # A mirror for plugin repositories (default: github.com), for builds that cannot reach GitHub.

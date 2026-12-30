@@ -1,4 +1,4 @@
-import type { MailSocket, MailSocketOptions } from "@mailflare/plugin-sdk/mail";
+import type { MailSocket, MailSocketOptions } from "@genius/workspace-plugin-sdk/mail";
 import { isOffWorkers } from "@/lib/runtime";
 
 const CONNECT_TIMEOUT_MS = 15_000;

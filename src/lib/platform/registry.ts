@@ -1,4 +1,4 @@
-import type { D1Connector, StorageConnector } from "@mailflare/plugin-sdk/platform";
+import type { D1Connector, StorageConnector } from "@genius/workspace-plugin-sdk/platform";
 import { platformConnectors } from "@/plugins/generated-platform";
 
 export class MissingPlatformConnectorError extends Error {

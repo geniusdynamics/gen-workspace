@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { pluginDirectories } from "../scripts/plugin-dirs.mjs";
+import { SDK_NAMES } from "../scripts/plugin-sdk-names.mjs";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,7 +23,7 @@ for (const name of names) {
 		assert.match(manifest.id, /^[a-z][a-z0-9-]{1,40}$/);
 		assert.ok(manifest.name, "has a name");
 		assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
-		assert.ok(pkg.dependencies?.["@mailflare/plugin-sdk"], "depends on the SDK");
+		assert.ok(SDK_NAMES.some((name) => pkg.dependencies?.[name]), "depends on the SDK");
 		assert.ok(KINDS.has(manifest.kind), `unknown kind ${manifest.kind}`);
 	});
 

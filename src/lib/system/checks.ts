@@ -1,6 +1,6 @@
 import { isEmailAppOn } from "@/lib/apps/mail-app";
 import { listCleanupFailures } from "@/lib/apps/registers";
-import type { SetupCheckResult } from "@mailflare/plugin-sdk";
+import type { SetupCheckResult } from "@genius/workspace-plugin-sdk";
 import { ne } from "drizzle-orm";
 import { getDb } from "@/db";
 import { createMailHost } from "@/lib/mail-connectors/host";

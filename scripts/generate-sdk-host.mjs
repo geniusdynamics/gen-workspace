@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pluginDirectories } from "./plugin-dirs.mjs";
+import { SDK_HOST_IMPORT } from "./plugin-sdk-names.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sdk = join(root, "src", "plugins", "sdk");
@@ -60,7 +61,7 @@ if (process.argv.includes("--rebuild")) {
 	// The list becomes exactly what apps import now (after a module moved into an app, its entry goes).
 	const used = new Set();
 	for (const app of appDirectories())
-		for (const file of files(join(app, "src"))) for (const [, path] of readFileSync(file, "utf8").matchAll(/["']@mailflare\/plugin-sdk\/host\/([^"']+)["']/g)) used.add(path);
+		for (const file of files(join(app, "src"))) for (const [, path] of readFileSync(file, "utf8").matchAll(SDK_HOST_IMPORT)) used.add(path);
 	writeFileSync(surfacePath, `${JSON.stringify([...used].sort(), null, "\t")}\n`);
 }
 if (process.argv.includes("--adopt")) {

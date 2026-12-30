@@ -1,4 +1,4 @@
-import type { ConnectorProvider } from "@mailflare/plugin-sdk/mail";
+import type { ConnectorProvider } from "@genius/workspace-plugin-sdk/mail";
 import { mailConnectors } from "@/plugins/generated-mail";
 
 /**

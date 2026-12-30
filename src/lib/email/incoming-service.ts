@@ -1,4 +1,4 @@
-import type { IncomingMailAdapter } from "@mailflare/plugin-sdk/mail";
+import type { IncomingMailAdapter } from "@genius/workspace-plugin-sdk/mail";
 import { EMAIL_APP_OFF_REASON, isEmailAppOn } from "@/lib/apps/mail-app";
 import { getService } from "@/lib/apps/registers";
 import type { BatchBudget } from "@/lib/deliverability/ingest";

@@ -1,5 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
-import type { ConnectorProvider, MailHost } from "@mailflare/plugin-sdk/mail";
+import type { ConnectorProvider, MailHost } from "@genius/workspace-plugin-sdk/mail";
 import { getDb } from "@/db";
 import { domains, folders, mailboxes, messages } from "@/db/schema";
 import { isEmailAppOn } from "@/lib/apps/mail-app";

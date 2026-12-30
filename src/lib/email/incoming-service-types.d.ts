@@ -1,4 +1,4 @@
-import type { IncomingMailAdapter } from "@mailflare/plugin-sdk/mail";
+import type { IncomingMailAdapter } from "@genius/workspace-plugin-sdk/mail";
 import type { BatchBudget } from "@/lib/deliverability/ingest";
 import type { InboundQueueMessage } from "@/lib/email/inbound";
 import type { IntakeActions, IntakeInput, IntakeResult } from "@/lib/email/intake-types";

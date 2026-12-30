@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { messages } from "@/db/schema";
 import { listAccessibleMailboxes } from "@/lib/mailboxes/access";
-import type { DecorateListEvent, HookName, PluginContext, PluginDefinition, SpamSignalsEvent } from "@mailflare/plugin-sdk";
+import type { DecorateListEvent, HookName, PluginContext, PluginDefinition, SpamSignalsEvent } from "@genius/workspace-plugin-sdk";
 import { plugins } from "@/plugins/generated";
 import { idsOf, resolveAlias } from "./alias";
 import { pluginsForHook, runHook, type HookRunOptions } from "./bus-utils";

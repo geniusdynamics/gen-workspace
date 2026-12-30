@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { after } from "node:test";
 import { build } from "esbuild";
 import { JSDOM } from "jsdom";
+import { sdkHostPath } from "../../scripts/plugin-sdk-names.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 let installed = false;
@@ -43,9 +44,10 @@ export async function loadComponent(sourceFile, stubs = {}) {
 			name: "dom-component-stubs",
 			setup(b) {
 				b.onResolve({ filter: /.*/ }, (args) => {
-					// Apps reach system code as `@mailflare/plugin-sdk/host/<path>` (= `@/<path>`), and a sibling that stayed in core is
+					// Apps reach system code through either SDK name's `host/<path>` (= `@/<path>`), and a sibling that stayed in core is
 					// imported that way too, so `@/x` stubs match the host form and `./x` stubs match its basename.
-					const canonical = args.path.startsWith("@mailflare/plugin-sdk/host/") ? `@/${args.path.slice("@mailflare/plugin-sdk/host/".length)}` : args.path;
+					const hostPath = sdkHostPath(args.path);
+					const canonical = hostPath ? `@/${hostPath}` : args.path;
 					const key = Object.keys(stubs).find((specifier) => specifier === args.path || specifier === canonical || (specifier.startsWith("./") && canonical !== args.path && canonical.endsWith(specifier.slice(1))));
 					if (key) return { path: key, namespace: "dom-stub" };
 					return undefined;

@@ -1,7 +1,7 @@
 import { activePlugins } from "@/lib/apps/registers";
 import { resolveAlias } from "@/lib/plugins/alias";
 import { buildPlugins } from "@/lib/plugins/host";
-import type { PluginDefinition } from "@mailflare/plugin-sdk";
+import type { PluginDefinition } from "@genius/workspace-plugin-sdk";
 import type { ActivityType } from "./types";
 import { resolveActivityTypes } from "./types-utils";
 

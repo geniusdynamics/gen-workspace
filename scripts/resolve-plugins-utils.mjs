@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { createdMigrationTables, MIGRATION_FOLDERS } from "./plugin-migration-files.mjs";
+import { SDK_NAMES } from "./plugin-sdk-names.mjs";
 import { isPluginRepository, isSkeletonRepository, isWorkspaceId, lockedPluginPin, matchesWorkspaceRepository, PLUGIN_ORGANIZATION, PluginSourceError, pluginKeyId, RENAMED_PLUGINS, workspaceSource, WORKSPACE_PLUGIN_VERSIONS } from "./workspace-plugin-sources.mjs";
 export { PLUGIN_ORGANIZATION, RENAMED_PLUGINS } from "./workspace-plugin-sources.mjs";
 
@@ -566,11 +567,13 @@ export function selectPlugins({ catalog, list, preset, coreVersion, required = [
 }
 
 const PATCHED_GLOBALS = /\b(?:globalThis|self|window|global)\s*(?:\.\s*(?:fetch|crypto|Response|Request)|\[\s*["'](?:fetch|crypto|Response|Request)["']\s*\])\s*=(?!=)|\b(?:Response|Request|Crypto|SubtleCrypto)\.prototype\.\w+\s*=(?!=)|Object\.(?:defineProperty|assign)\(\s*(?:globalThis|global|self|window)\b/;
+const IMPLICIT_SDK_IMPORTS = new Set(SDK_NAMES.flatMap((name) => ["", "/ui", "/mail", "/platform", "/video", "/aws"].map((entry) => name + entry)));
 
 /** Why a plugin may not make this import, or null when it may. `inside` says the target stays in the package. */
 export function importViolation(specifier, { dependencies, inside, app = false, coreDependencies = [], isolated = false, own = null }) {
 	if (specifier.startsWith(".") || specifier.startsWith("/")) return inside ? null : "reaches outside the plugin package";
-	if (specifier === "@mailflare/plugin-sdk" || specifier === "@mailflare/plugin-sdk/ui" || specifier === "@mailflare/plugin-sdk/mail" || specifier === "@mailflare/plugin-sdk/platform" || specifier === "@mailflare/plugin-sdk/video" || specifier === "@mailflare/plugin-sdk/aws") return null;
+	// The original entry points are implicit; MIME and host imports still need a declared dependency.
+	if (IMPLICIT_SDK_IMPORTS.has(specifier)) return null;
 	// Apps never import each other: a link between apps is a service or a register entry. The package's own name is fine.
 	if (app && /^@mailflare\/plugin-app-/.test(specifier) && specifier.split("/").slice(0, 2).join("/") !== own) return "imports another app; use a service or a register entry";
 	// An app that is moved out of core (`isolated`) uses the plugin SDK only; the others still run on the system layer.
@@ -578,7 +581,10 @@ export function importViolation(specifier, { dependencies, inside, app = false, 
 	if (specifier.startsWith("cloudflare:")) return "reaches platform bindings directly";
 	const parts = specifier.split("/");
 	const name = specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
-	return dependencies.includes(name) || (app && (coreDependencies.includes(name) || name === "next" || name === "react" || name === "react-dom")) ? null : `imports "${name}", which is not one of its dependencies`;
+	if (dependencies.includes(name)) return null;
+	// Installing the compatibility alias in core does not declare it on behalf of an app.
+	if (app && !SDK_NAMES.includes(name) && (coreDependencies.includes(name) || name === "next" || name === "react" || name === "react-dom")) return null;
+	return `imports "${name}", which is not one of its dependencies`;
 }
 
 export function patchesGlobals(source) {

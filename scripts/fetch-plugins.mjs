@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readdirSync, readFileSync, renameSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fetchPinnedPlugins, linkPlugins } from "./fetch-plugins-utils.mjs";
+import { fetchPinnedPlugins, linkPlugins, missingPluginDependencies } from "./fetch-plugins-utils.mjs";
 import { pluginFolders } from "./plugin-dirs.mjs";
 import { checkoutMismatches, DEFAULT_CONFIG_TEXT, outdatedCheckouts, parseListFile, pluginDownloads, requiredDownloads, withDependencies, keepPreviousProviders } from "./resolve-plugins-utils.mjs";
 import { PluginSourceError } from "./workspace-plugin-sources.mjs";
@@ -68,7 +68,7 @@ for (const [what, ids] of Object.entries(changed)) if (ids.length) console.log(`
 const missing = Object.keys(pins).flatMap((id) => {
 	const manifest = join(extensionsDir, `plugin-${id}`, "package.json");
 	if (!existsSync(manifest)) return [];
-	return Object.entries(JSON.parse(readFileSync(manifest, "utf8")).dependencies ?? {}).filter(([name]) => !name.startsWith("@mailflare/") && !existsSync(join(root, "node_modules", name))).map(([name, range]) => `${name}@${range}`);
+	return missingPluginDependencies(root, JSON.parse(readFileSync(manifest, "utf8")).dependencies);
 });
 if (missing.length) {
 	console.log(`Installing what the downloaded plugins need: ${missing.join(", ")}`);

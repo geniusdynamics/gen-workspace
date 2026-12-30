@@ -1,4 +1,5 @@
 import { pluginDirectories } from "../scripts/plugin-dirs.mjs";
+import { sdkHostPath } from "../scripts/plugin-sdk-names.mjs";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -143,10 +144,10 @@ function mutationExports(source) {
 	}
 	return found;
 }
-const SDK_HOST = "@mailflare/plugin-sdk/host/";
 const resolveImport = (file, specifier) => {
 	// An app reaches system code through the SDK host facade, which re-exports the module at the same path under src/.
-	if (specifier.startsWith(SDK_HOST)) specifier = `@/${specifier.slice(SDK_HOST.length)}`;
+	const hostPath = sdkHostPath(specifier);
+	if (hostPath) specifier = `@/${hostPath}`;
 	const base = specifier.startsWith("@/") ? join(root, "src", specifier.slice(2)) : specifier.startsWith(".") ? resolve(dirname(file), specifier) : null;
 	return base && [`${base}.ts`, join(base, "index.ts")].find((candidate) => existsSync(candidate));
 };

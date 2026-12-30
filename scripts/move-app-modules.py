@@ -5,6 +5,7 @@ import json,os,re,sys,subprocess
 own=json.load(open(sys.argv[1]))
 root='.'
 HOST='@mailflare/plugin-sdk/host/'
+HOST_PREFIXES=(HOST,'@genius/workspace-plugin-sdk/host/')
 def dest(f): return f"extensions/plugin-app-{own[f]}/src/system/{f[4:]}"
 moved={f:dest(f) for f in own}
 S=set()
@@ -20,10 +21,14 @@ def rel(frm,to):
     r=re.sub(r'(/index)?\.(tsx?|d\.ts)$','',r) if not to.endswith('.d.ts') else re.sub(r'\.d\.ts$','',r)
     if not r.startswith('.'): r='./'+r
     return r
+def host_target(spec):
+    for prefix in HOST_PREFIXES:
+        if spec.startswith(prefix): return res('src/'+spec[len(prefix):])
+    return None
 def src_of(spec,file):
     """Resolve specifier to an old-location src path, or None."""
     if spec.startswith('@/'): return res('src/'+spec[2:])
-    if spec.startswith(HOST): return res('src/'+spec[len(HOST):])
+    if spec.startswith(HOST_PREFIXES): return host_target(spec)
     if spec.startswith('.'):
         # file may be old (src) path; resolve relative to its OLD location
         return res(os.path.normpath(os.path.join(os.path.dirname(file),spec)))
@@ -61,8 +66,8 @@ for dp,dn,fn in os.walk('extensions'):
         text=open(p).read()
         def sub(m):
             lead,q,spec=m.groups()
-            if spec.startswith(HOST):
-                t=res('src/'+spec[len(HOST):])
+            if spec.startswith(HOST_PREFIXES):
+                t=host_target(spec)
                 if t in moved:
                     return f"{lead}{q}{rel(p,moved[t])}{q}"
             return m.group(0)
