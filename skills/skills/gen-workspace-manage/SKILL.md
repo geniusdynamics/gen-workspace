@@ -1,6 +1,6 @@
 ---
-name: manage
-description: Set up and manage the person's own running Gen Workspace - first setup, domains, mailboxes, accounts, plugins on or off, storage, backups. Use when someone wants help running or changing their Gen Workspace installation, not its source code.
+name: gen-workspace-manage
+description: Set up or operate a running Gen Workspace installation (geniusdynamics/gen-workspace). Use for first setup, domains, mailboxes, accounts, storage, backups, or turning installed plugins on and off through Admin, API or MCP.
 ---
 
 # Manage a running Gen Workspace
@@ -8,6 +8,8 @@ description: Set up and manage the person's own running Gen Workspace - first se
 The person has a Gen Workspace online. You help them set it up and run it. You never change Gen Workspace's source code here.
 
 Docs: `docs/usage/getting-started.md`, `docs/usage/admin-users.md`, `docs/usage/admin-backups.md`, `docs/api.md`, `docs/email-assistant-and-mcp.md`. Read the one you need, from the Gen Workspace folder or `https://github.com/geniusdynamics/gen-workspace/tree/main/docs`.
+
+For a new plugin, use the [install workflow](../gen-workspace-deploy/SKILL.md#install-a-plugin). Use the running version's Admin, API or MCP actions; never edit the installation's `mailflare.config.json` or its Git index flags.
 
 ## How to talk
 
@@ -37,7 +39,7 @@ To let you work without the browser, they make an **admin API key** themselves: 
 - The key goes to you through a secret input. Never print it, save it in a tracked file, or type it in a command. With curl, feed the header from the environment, not the command line:
 
 ```bash
-printf 'header = "Authorization: Bearer %s"\n' "$MAILFLARE_API_KEY" | curl -sS -K - https://<their address>/api/v1/domains
+printf 'header = "Authorization: Bearer %s"\n' "$GEN_WORKSPACE_API_KEY" | curl -sS -K - https://workspace.example.com/api/v1/domains
 ```
 
 If a client is connected to `<their address>/mcp`, use its tools instead: `manage_domains`, `manage_accounts`, `manage_mailboxes`, `manage_storage`, `manage_plugins`, `manage_backups`.

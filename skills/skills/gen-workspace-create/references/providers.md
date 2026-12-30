@@ -1,10 +1,10 @@
 # Mail service, database, file storage
 
-Each is a plugin that Gen Workspace finds by itself. Nothing in Gen Workspace's own files changes: the person lists it in `mailflare.config.json` and it works.
+Gen Workspace discovers these connectors once they are part of the target build. Follow the [supported install workflow](publish.md#tell-them-how-to-install-it).
 
 Read the SDK types first, they are the truth: `src/plugins/sdk/mail-types.d.ts`, `src/plugins/sdk/types.d.ts` (database), `src/plugins/sdk/platform-types.d.ts` (storage). Use the service's current official docs for addresses, limits and signatures.
 
-Package, manifest and `definePlugin` are as in build.md. Differences below.
+Use the [target host's SDK name](build.md#choose-the-sdk) and the package, manifest and `definePlugin` in [build.md](build.md). Differences below.
 
 ## A mail service
 
@@ -17,7 +17,7 @@ Simplest example: `extensions/plugin-email-smtp`. With webhooks and DNS: `extens
 `src/mail.ts`:
 
 ```ts
-import { defineMailConnector } from "@mailflare/plugin-sdk/mail";
+import { defineMailConnector } from "@genius/workspace-plugin-sdk/mail";
 
 export default defineMailConnector<{ apiKey: string }>({
 	provider: "example",
@@ -68,7 +68,7 @@ What shows up by itself:
 - Left out on purpose: `sends: false` for receive-only, `receives: false` for send-only, `dns: false` when receiving does not touch DNS (core then skips the MX conflict check).
 - Ask for the service's own docs on webhook signatures. Never accept an unsigned inbound call.
 
-Tell the person: add `"<owner>/coworkinc-email-example": "1.0.0"` to `mailflare.config.json`, set the variables, redeploy, then pick the service on the Domains page.
+After the verified release is installed, set the variables and pick the service on the Domains page.
 
 ## A database
 
@@ -81,7 +81,7 @@ Examples: `extensions/plugin-db-neon` (library only), `extensions/plugin-db-post
 `src/driver.ts`:
 
 ```ts
-import { defineDatabaseDriver, lazyExecutor, normalizeParam, type DatabaseOpenOptions, type SqlExecutor } from "@mailflare/plugin-sdk";
+import { defineDatabaseDriver, lazyExecutor, normalizeParam, type DatabaseOpenOptions, type SqlExecutor } from "@genius/workspace-plugin-sdk";
 
 export default defineDatabaseDriver({
 	driver: "example",
@@ -101,7 +101,7 @@ export default defineDatabaseDriver({
 ```
 
 - Placeholders: PostgreSQL gets `$1`, MySQL and SQLite get `?`. Numbers must come back as numbers (not strings), booleans as booleans.
-- The person sets `DATABASE_DRIVER=example` and `DATABASE_URL`, lists the plugin in `mailflare.config.json`, and redeploys.
+- Use a build that includes the verified driver. The operator sets `DATABASE_DRIVER=example` and `DATABASE_URL` for that deployment.
 - Test it against a real database: `npm run db:smoke -- <DATABASE_URL> example` (with `MAILFLARE_DB_DIALECT` set to the dialect). This runs migrations and query shapes. Say if you could not run it.
 
 ## File storage
@@ -109,12 +109,12 @@ export default defineDatabaseDriver({
 Example: `extensions/plugin-storage-r2`.
 
 - `kind` is `provider`. `exports` has `"./platform": "./src/platform.ts"`.
-- `open(env)` returns an object with the R2 bucket calls Gen Workspace uses: `get` (with `range`), `head`, `put`, `delete` (one key or several), `list` (`prefix`, `cursor`, `limit`), and the multipart calls. `src/lib/storage/b2-bucket.ts` is the smallest full example: copy its shape.
+- `open(env)` returns an object with the R2 bucket calls Gen Workspace uses: `get` (with `range`), `head`, `put`, `delete` (one key or several), `list` (`prefix`, `cursor`, `limit`), and the multipart calls. For an adapter implementation, see `extensions/plugin-storage-s3/src/bucket.ts` in a host checkout with the locked starters fetched.
 
 `src/platform.ts`:
 
 ```ts
-import { defineStorageConnector } from "@mailflare/plugin-sdk/platform";
+import { defineStorageConnector } from "@genius/workspace-plugin-sdk/platform";
 
 export default defineStorageConnector({
 	id: "example",

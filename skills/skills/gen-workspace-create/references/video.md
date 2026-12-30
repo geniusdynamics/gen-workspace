@@ -2,7 +2,7 @@
 
 Read `src/plugins/sdk/video-types.d.ts` and `extensions/plugin-calls-jitsi` (simplest) or `extensions/plugin-calls-cloudflare` (keys, settings screen, checks). Use the service's current official docs for addresses, limits and signatures.
 
-Same package as in build.md, with these differences:
+Use the [target host's SDK name](build.md#choose-the-sdk) and the package in [build.md](build.md), with these differences:
 
 - `kind` is `provider`, and `requires` is `{ "app-calls": "^1.0.0" }`.
 - `exports` has `"./video": "./src/video.ts"` (no `"./ui"` needed).
@@ -11,7 +11,7 @@ Same package as in build.md, with these differences:
 `src/video.ts`:
 
 ```ts
-import { defineVideoProvider } from "@mailflare/plugin-sdk/video";
+import { defineVideoProvider } from "@genius/workspace-plugin-sdk/video";
 
 export default defineVideoProvider({
 	provider: "example",

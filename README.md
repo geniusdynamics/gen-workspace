@@ -22,12 +22,12 @@ Teach your AI agent to work with Gen Workspace ([Agent Skills](skills/README.md)
 
 | Skill | Use it for |
 | --- | --- |
-| `create` | Say what you want. Your agent builds it as a plugin. |
-| `deploy` | Put Gen Workspace online, update it and install plugins. |
-| `manage` | Domains, mailboxes, accounts, plugins and backups. |
-| `publish` | Publish a plugin release and submit it to the plugin library. |
+| [`gen-workspace-create`](skills/skills/gen-workspace-create/SKILL.md) | Say what you want. Your agent builds it as a plugin. |
+| [`gen-workspace-deploy`](skills/skills/gen-workspace-deploy/SKILL.md) | Put Gen Workspace online, update it and install plugins. |
+| [`gen-workspace-manage`](skills/skills/gen-workspace-manage/SKILL.md) | Domains, mailboxes, accounts, plugins and backups. |
+| [`gen-workspace-publish`](skills/skills/gen-workspace-publish/SKILL.md) | Publish a plugin release and submit it to the plugin library. |
 
-Run this from the repository root:
+For OpenCode v2, follow the [user-level install instructions](skills/README.md#install) from the repository root. If you use the [Skills CLI](https://github.com/vercel-labs/skills), you can also run this from the repository root:
 
 ```bash
 npx skills add ./skills

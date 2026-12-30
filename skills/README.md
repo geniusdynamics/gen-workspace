@@ -4,22 +4,30 @@
 
 | Skill | Use it for |
 | --- | --- |
-| [`create`](skills/create/) | Say what you want Gen Workspace to do. Your agent builds it as a plugin, checks it, and helps you publish it |
-| [`publish`](skills/publish/) | Publish an extension release and open a pull request to list it or update its version in the library |
-| [`deploy`](skills/deploy/) | Put your own Gen Workspace online (Cloudflare, Docker or Vercel), update it, and install plugins |
-| [`manage`](skills/manage/) | Set up and run your Gen Workspace: domains, mailboxes, accounts, plugins, backups |
+| [`gen-workspace-create`](skills/gen-workspace-create/) | Build, check and document a Gen Workspace plugin |
+| [`gen-workspace-publish`](skills/gen-workspace-publish/) | Publish a plugin release or submit a listing to [Gen Workspace Extensions](https://github.com/geniusdynamics/gen-workspace-extensions) |
+| [`gen-workspace-deploy`](skills/gen-workspace-deploy/) | Deploy Gen Workspace (Cloudflare, Docker or Vercel), update it, or install an extension |
+| [`gen-workspace-manage`](skills/gen-workspace-manage/) | Manage a running Gen Workspace: domains, mailboxes, accounts, plugins and backups |
 
 ## Install
 
-Run from the Gen Workspace repository root:
+For [OpenCode v2](https://opencode.ai/docs/skills), run from the root of your reviewed `geniusdynamics/gen-workspace` checkout. This installs the four skill directories and their references in OpenCode's user-level `~/.agents/skills` directory. Existing paths are left in place.
 
 ```sh
-npx skills add ./skills
+mkdir -p "$HOME/.agents/skills"
+for id in gen-workspace-create gen-workspace-deploy gen-workspace-manage gen-workspace-publish; do
+    target="$HOME/.agents/skills/$id"
+    if mkdir "$target"; then
+        cp -R "./skills/skills/$id/." "$target/" || exit 1
+    else
+        printf 'Could not create %s; check the existing path before updating it.\n' "$target" >&2
+    fi
+done
 ```
 
 ## Use
 
-Open your agent and ask, for example:
+Open your agent and ask, for example (or mention the skill directly, such as `@gen-workspace-deploy` in OpenCode):
 
 - "Post to my Slack channel when a customer writes to support@"
 - "Add a button in the composer that inserts my meeting link"

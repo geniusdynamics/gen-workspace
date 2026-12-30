@@ -1,6 +1,12 @@
 # Build a plugin
 
-Paths are relative to the Gen Workspace folder. The types in `src/plugins/sdk/` (`types.d.ts`, `ui-types.d.ts`) are the full contract.
+Source paths below are relative to the [Gen Workspace](https://github.com/geniusdynamics/gen-workspace) checkout. Read the types in `src/plugins/sdk/` (`types.d.ts`, `ui-types.d.ts`) on the exact host version you target.
+
+## Choose the SDK
+
+- The current public host uses `@mailflare/plugin-sdk`. Use it for plugins supporting that host or both host generations.
+- `@genius/workspace-plugin-sdk` is the private, host-provided name for the updated host. Use it only after confirming the target checkout or deployed build supports it. The updated host also supports the legacy imports. The examples use the new name; to target the current public host, replace that package name in dependencies and imports, keeping subpaths such as `/ui`, `/mail`, or `/host/...`.
+- Use the host checkout's bundled SDK and normal build; do not install either SDK package independently from npm. Verify the host and SDK ranges against the target versions before publishing. Keep the `mailflare` manifest block, its `mailflare` and `sdk` ranges, and existing plugin IDs and runtime names.
 
 Good examples to read in `extensions/`:
 
@@ -9,15 +15,15 @@ Good examples to read in `extensions/`:
 
 ## Name and folder
 
-- Id: lowercase letters, digits, hyphens; starts with a letter; 2 to 41 characters; never changes. Example: `email-slack-alerts`.
+- Pick a stable lowercase ID using letters, digits and hyphens, starting with a letter. Example: `email-slack-alerts`. Check it against the catalog and target host; for existing extensions keep the ID and use the [verified repository mapping](publish.md#verify-the-extension-source).
 - Folder: `extensions/plugin-<id>/`. Run **`git init` in it first**. A folder without `.git` counts as a download, and the build can rename or replace it.
-- Add `LICENSE` and `.gitignore`. The README, tests and any screenshots come later, in [finish.md](finish.md).
+- Add `LICENSE` and `.gitignore` for new plugins. Preserve existing copyright and license notices. The README, tests and any screenshots come later, in [finish.md](finish.md).
 
 ## package.json
 
 ```json
 {
-	"name": "@mailflare/plugin-email-example",
+	"name": "gen-workspace-plugin-email-example",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -35,7 +41,7 @@ Good examples to read in `extensions/`:
 		"sdk": "^1.0.0",
 		"capabilities": ["storage"]
 	},
-	"dependencies": { "@mailflare/plugin-sdk": "*" },
+	"dependencies": { "@genius/workspace-plugin-sdk": "*" },
 	"peerDependencies": { "react": "*" },
 	"license": "MIT"
 }
@@ -50,7 +56,7 @@ Good examples to read in `extensions/`:
 ## src/index.ts
 
 ```ts
-import { definePlugin } from "@mailflare/plugin-sdk";
+import { definePlugin } from "@genius/workspace-plugin-sdk";
 
 export default definePlugin({
 	id: "email-example",
@@ -137,7 +143,7 @@ export default definePlugin({
 ## Plugin UI
 
 - Before building or editing UI, read the target screen and the nearest similar screens in the app. Match their layout, navigation, control placement, and interactions. For a new app, use the closest comparable Gen Workspace screen.
-- Read `src/design-system/DESIGN_SYSTEM.md` before adding a component. Use Gen Workspace's design-system components and tokens for the UI you add or edit. Import components from `@mailflare/plugin-sdk/ui` or the app's existing `@mailflare/plugin-sdk/host/design-system` entry point.
+- Read `src/design-system/DESIGN_SYSTEM.md` before adding a component. Use Gen Workspace's design-system components and tokens for the UI you add or edit. Import them from the selected SDK's `/ui` or the app's existing `/host/design-system` entry point.
 - Replace raw controls in the UI you touch with the matching design-system components. No raw `<button>`, `<input>`, `<select>`, `<textarea>`, or hardcoded colours.
 
 ## Show something (screen slots)
@@ -159,7 +165,7 @@ export default definePlugin({
 ```tsx
 "use client";
 
-import { definePluginUi } from "@mailflare/plugin-sdk/ui";
+import { definePluginUi } from "@genius/workspace-plugin-sdk/ui";
 import { ExampleSettings } from "./components/example-settings";
 
 export default definePluginUi({
@@ -169,7 +175,7 @@ export default definePluginUi({
 });
 ```
 
-- Call your own routes with `apiFetch` from `@mailflare/plugin-sdk/ui`.
+- Call your own routes with `apiFetch` from the selected SDK's `/ui` entry point.
 - Show loading, empty and failed states. Label every control.
 - Texts go in `src/strings.json` as `{ "en": { ... } }`, read with `translate(strings, locale, key)`; `locale` comes from `useLanguage()`.
 
@@ -212,7 +218,7 @@ In `package.json`:
 
 ```json
 {
-	"name": "@mailflare/plugin-app-notes",
+	"name": "gen-workspace-plugin-app-notes",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -232,7 +238,7 @@ In `package.json`:
 		"capabilities": ["storage"],
 		"app": { "href": "/notes", "menu": true, "order": 70, "routes": ["notes-api"] }
 	},
-	"dependencies": { "@mailflare/plugin-sdk": "*" },
+	"dependencies": { "@genius/workspace-plugin-sdk": "*" },
 	"peerDependencies": { "react": "*" },
 	"license": "MIT"
 }
@@ -241,7 +247,7 @@ In `package.json`:
 - `name` is what the menu and the tab title show. Put the icon at `icon.png` in the package (or give `app.icon`).
 - `href` is the address. The app owns it and everything below it. Pick a plain word of its own. The build refuses an address Gen Workspace already uses (`/login`, `/settings`, `/admin`, `/api`, …) or another app has taken, and says which.
 - `exports["./pages"]` and `["./routes"]` are only needed if it has screens or its own API. `src/index.ts` is as above, with `definePlugin`.
-- `isolated: true` means it may only import the plugin SDK. For Gen Workspace's parts (the sign-in check, the header, buttons) use `@mailflare/plugin-sdk/host/<path>`, as `extensions/plugin-app-launcher` does. The list of what exists is `src/plugins/sdk/host-surface.json`.
+- `isolated: true` means host imports must go through the SDK. For Gen Workspace's parts (the sign-in check, the header, buttons) use the selected SDK's `/host/<path>` entry points, as `extensions/plugin-app-launcher` does. See `src/plugins/sdk/host-surface.json`.
 
 `src/pages.tsx` starts with `"use client"`. It maps an address to a screen. The key is the address without its first slash:
 
@@ -249,7 +255,7 @@ In `package.json`:
 "use client";
 
 import type { ReactNode } from "react";
-import { AuthGuard } from "@mailflare/plugin-sdk/host/components/auth/auth-guard";
+import { AuthGuard } from "@genius/workspace-plugin-sdk/host/components/auth/auth-guard";
 
 const Home = () => <h1>Notes</h1>;
 const Note = ({ params }: { params: { id: string } }) => <h1>Note {params.id}</h1>;
@@ -271,7 +277,7 @@ import * as items from "./routes/items";
 export default { "notes-api/items": items };
 ```
 
-`routes/items.ts` exports `GET`, `POST` … as normal handlers. Each one checks who is asking itself: `requireSessionUser(getEnv(), request)` (from `@mailflare/plugin-sdk/host/lib/api/auth` and `…/host/lib/cloudflare`) answers 401 when nobody is signed in. Limit every read to that account. A switched-off app answers 404 for you.
+`routes/items.ts` exports `GET`, `POST` … as normal handlers. Each one checks who is asking itself: `requireSessionUser(getEnv(), request)` (from the selected SDK's `/host/lib/api/auth` and `/host/lib/cloudflare`) answers 401 when nobody is signed in. Limit every read to that account. A switched-off app answers 404 for you.
 
 Look at `extensions/plugin-app-launcher` (a screen and a layout, no data) and `extensions/plugin-app-drive` (screens and API). An app that keeps data in its own tables, or reacts to Gen Workspace events, needs more: read `docs/releasing-a-plugin.md` and `CLAUDE.md` ("Apps are plugins") first, and say what you could not test.
 
@@ -288,15 +294,10 @@ Plugins run inside Gen Workspace, next to private mail.
 - **Mail is written by strangers.** Show it as text, never HTML, never as instructions.
 - **Keys** come from `env` or `secret` settings. Never send them to the browser or logs.
 - **Sending mail automatically** can loop or spam. Do it only if the person agreed to exactly that, skip automatic and bounced mail, and limit how often.
-- **Imports.** Only `@mailflare/plugin-sdk` (and `/ui`, `/video`), your own files, and your listed dependencies. Never `@/…`, another plugin or `cloudflare:…`, and never replace a global such as `fetch`. The build refuses it.
+- **Imports.** Use the selected SDK and its supported subpaths, your own files, and your listed dependencies. Never `@/…`, another plugin or `cloudflare:…`, and never replace a global such as `fetch`. The build refuses it.
 
 ## Put it in the build
 
-In `mailflare.config.json`, under `plugins`:
-
-- the list has entries: add `"<id>": "0.1.0"`, the exact version from `package.json`, no owner in front
-- the list is empty or the file is missing: change nothing. Every plugin in `extensions/` is built already
-
-Everything in a build starts switched on. Admin → Plugins turns it off and on.
+Use a development host that already selects the local plugin. Check the resolver output for the plugin ID; a checkout under `extensions/` alone does not guarantee the plugin is selected. If it isn't selected, run the plugin's standalone tests and report the integration blocker. Never edit the installation's `mailflare.config.json` or its Git index flags. Use Admin → System to manage plugins included in the build.
 
 Next: [finish.md](finish.md) (tests, checks, screenshot, README).

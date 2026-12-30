@@ -1,6 +1,6 @@
 ---
-name: create
-description: Build or edit a Gen Workspace plugin from a plain-language request, check it, and help publish it to the person's own GitHub. Use whenever someone wants Gen Workspace to do something it does not do yet, even if they never say "plugin". Examples - a button in the composer, a panel beside a message, something that happens when mail arrives or is sent, a scheduled job, a new assistant tool, a page in Settings, a new video call service, a mail service, a database or file storage.
+name: gen-workspace-create
+description: Build, edit, or test an extension for Gen Workspace (geniusdynamics/gen-workspace). Use for new composer buttons, mail hooks, scheduled jobs, assistant tools, apps, or video, mail, database and storage connectors, even if the request does not say "plugin".
 ---
 
 # Create a Gen Workspace plugin
@@ -33,7 +33,7 @@ When building or editing plugin UI, follow the [plugin UI guidance](references/b
 | Something when mail arrives or is sent | plugin with a hook |
 | Something on a schedule | plugin with a `cron` hook |
 | A tool for the chat assistant | plugin with a tool |
-| An app with its own address and its own entry in the app menu | app (`kind: "app"`), see "An app with its own page" in build.md |
+| An app with its own address and its own entry in the app menu | app (`kind: "app"`), see [An app with its own page](references/build.md#an-app-with-its-own-page) |
 | A video call service | video provider |
 | Send or receive mail through a service | mail service plugin, shows up in the Domains page by itself. If the service speaks SMTP, the existing SMTP plugin is enough: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD` |
 | A different database | database plugin (SQLite, PostgreSQL or MySQL kind), picked with `DATABASE_DRIVER` |
@@ -49,6 +49,6 @@ Do not work around it, and do not edit Gen Workspace to make it fit.
 
 ## Where to work
 
-You need a Gen Workspace folder: its `package.json` says `"name": "mailflare"` and it has `src/plugins/sdk`. Look in the current folder and its parents. If there is none, offer to clone `https://github.com/geniusdynamics/gen-workspace` and ask where to put it. Read its `AGENTS.md`.
+Find a [Gen Workspace](https://github.com/geniusdynamics/gen-workspace) checkout in the current folder or its parents. Look for its repository URL and `src/plugins/sdk`; the host package can still be named `mailflare`. If there is no checkout, ask where to clone it. Read its `AGENTS.md` and [choose the SDK for the target build](references/build.md#choose-the-sdk).
 
-You only create files in `extensions/plugin-<id>/` (and one line in `mailflare.config.json`, see build.md). The code in `src/plugins/sdk/` is the truth; when it disagrees with this skill, follow the code.
+Keep plugin changes in `extensions/plugin-<id>/`. Never edit an installation's `mailflare.config.json` or its Git index flags. Follow the target checkout's code and SDK when they differ from the examples.
