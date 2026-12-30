@@ -2,7 +2,9 @@
 
 ## Discovery
 
-One `PROVIDER_DAV` snapshot selects both apps. `mailflare` retains the native server, existing enablement checks, protocol permissions, discovery routes, area registrations and local editing. For `inbuxa`, resolve a verified domain through [06](06-edge.md#routing). Use a scoped bearer and `PROPFIND` for current principal, calendar/address-book home sets and `Depth: 1` collection enumeration. Record canonical hrefs, display metadata, supported reports, privileges, ETags and sync tokens. Treat `/dav/cal/{user}/` and `/dav/card/{user}/` as candidates only. Accept discovered, approved endpoints. JMAP enhancements require advertised support and must share the same authority.
+Cloud clients use the [Drive plugin](04-drive.md#personal-files) for both apps. Drive enforces the locked DAV mode, including any approved Inbuxa proxy; never bypass it. Other deployments retain `PROVIDER_DAV`: `mailflare` keeps native permission checks, discovery routes, area registrations and local editing; `inbuxa` uses [verified discovery](06-edge.md#routing).
+
+Use a scoped bearer and `PROPFIND` for current principal, calendar/address-book home sets and `Depth: 1` collection enumeration. Record canonical hrefs, display metadata, supported reports, privileges, ETags and sync tokens. Treat `/dav/cal/{user}/` and `/dav/card/{user}/` as candidates only. Accept discovered, approved endpoints. JMAP enhancements require advertised support and must share the same authority.
 
 Reject entity declarations, invalid namespaces, unbounded bodies, depth infinity, cross-origin hrefs and unsafe redirects. Native local epoch/sequence tokens stay separate from upstream opaque tokens. Scope remote identity by tenant, principal, provider revision, collection and href. A permission loss stops reads, invalidates projections and drops cached grants.
 

@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const read = file => readFileSync(file,'utf8');
-const issuer = 'https://id.${ROOT_DOMAIN}';
+const issuer = 'https://genius.africa';
 const internal = 'http://zitadel:8080';
 const keys = ['ENABLED','ISSUER_URL','INTERNAL_URL','CLIENT_ID','CLIENT_SECRET','AUDIENCE','ORG_CLAIM','ROLE_CLAIM'];
 const allowed = new Set(keys.map(k=>'GENIUSID_'+k));
@@ -18,6 +18,8 @@ function checkTarget(text, file) {
 }
 
 function checkExamples(text) {
+  for (const [,part] of text.matchAll(/```dotenv\n([\s\S]*?)\n```/g)) assert.ok(part.split('\n').length<=5);
+  text=text.replaceAll('\n```\n\n```dotenv\n','\n'); // Adjacent fragments form one client example.
   const blocks=[...text.matchAll(/```dotenv\n([\s\S]*?)\n```/g)].map(m=>m[1]).filter(s=>s.includes('GENIUSID_'));
   assert.equal(blocks.length,clients.length,'Expected one complete example per client');
   for (const [i,block] of blocks.entries()) {
@@ -36,8 +38,8 @@ function checkExamples(text) {
     assert.equal(env.GENIUSID_CLIENT_ID,clients[i]);
     assert.equal(env.GENIUSID_ENABLED,'true');
     assert.equal(env.GENIUSID_ISSUER_URL,issuer);
-    assert.equal(env.GENIUSID_ORG_CLAIM,'org_id');
-    assert.equal(env.GENIUSID_ROLE_CLAIM,'roles');
+    assert.equal(env.GENIUSID_ORG_CLAIM,'genius_entitlements.org_id');
+    assert.equal(env.GENIUSID_ROLE_CLAIM,'genius_entitlements.roles');
     assert.equal(env.GENIUSID_AUDIENCE,i===0?'<workspace-api-audience>':'<drive-api-audience>');
   }
 }
@@ -62,7 +64,12 @@ const acceptance=tasks.find(t=>t.id==='P1-E02').acceptance.join(' ');
 for (const key of allowed) assert.ok(acceptance.includes(key),`P1-E02: missing ${key}`);
 // Mutation controls ensure the checks still reject a bad issuer and a secret in a public build.
 assert.throws(()=>checkExamples(examples.replace(issuer+'\n',internal+'\n')));
+assert.throws(()=>checkExamples(examples.replace('=<workspace-api-audience>','=<drive-api-audience>')));
+assert.throws(()=>checkExamples(examples.replace('=genius_entitlements.org_id','=org_id')));
+assert.throws(()=>checkExamples(examples.replace('=genius_entitlements.roles','=roles')));
+assert.throws(()=>checkExamples(examples.replace('=gen-drive-server','=gen-workspace-web')));
+assert.throws(()=>checkExamples(examples.replace('=<drive-runtime-secret>','=')));
 assert.throws(()=>checkExamples(examples.replace('GENIUSID_CLIENT_ID=gen-drive-desktop','GENIUSID_CLIENT_ID=gen-drive-desktop\nGENIUSID_CLIENT_SECRET=<invalid>')));
 assert.throws(()=>checkTarget('PRODUCT_OIDC_CLIENT_ID=example','fixture'));
 assert.throws(()=>checkTarget('auth.${ROOT_DOMAIN}','fixture'));
-console.log('Genius ID: 8 shared keys, 3 distinct registrations, one public issuer; 4 rejection controls passed');
+console.log('Genius ID: 8 shared keys, 3 distinct registrations, one public issuer; 9 rejection controls passed');

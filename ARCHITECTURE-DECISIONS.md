@@ -1,6 +1,6 @@
 # ARCHITECTURE-DECISIONS.md — Gen-Workspace & Gen-Drive Ecosystem
 
-**Binding target · 29 December 2026 · Applies to the three MIT product repositories.** Every specification, requirement, task and release inherits §§1–7. A failing boundary check blocks delivery even if a feature works. Examples describe the intended deployment. “Observed” identifies checkout evidence; capabilities of a deployed third-party service require a contract test before activation.
+**Binding target · 30 December 2026 · Applies to the three MIT product repositories.** Every specification, requirement, task and release inherits §§1–7. A failing boundary check blocks delivery even if a feature works. Examples describe the intended deployment. “Observed” identifies checkout evidence; capabilities of a deployed third-party service require a contract test before activation.
 
 Canonical copy: [Gen Workspace architecture decisions](https://github.com/geniusdynamics/gen-workspace/blob/main/ARCHITECTURE-DECISIONS.md).
 
@@ -27,13 +27,15 @@ Run services on the private Docker bridge `genworkspace_net`. Caddy or Traefik t
 
 | Internal target | Public endpoint | Role |
 | --- | --- | --- |
-| `http://zitadel:8080` | `https://id.${ROOT_DOMAIN}` | Genius ID public issuer and sign-in; internal address for private transport only |
+| `http://zitadel:8080` | `https://genius.africa` | Genius ID public issuer and sign-in; internal address for private transport only |
 | `http://gen-workspace:3000` | `https://workspace.${ROOT_DOMAIN}` | Web suite and native protocols |
 | `http://inbuxa:8080` (alias `inbuxa-server`) | `https://mail.${ROOT_DOMAIN}` | JMAP and DAV; TCP 25 (SMTP), 465 (TLS submission), 993 (IMAPS) where enabled |
 | `http://inbuxa-admin:8081` | `https://mail-admin.${ROOT_DOMAIN}` | Restricted SSO administration |
-| `http://gen-drive:8086` | `https://drive.${ROOT_DOMAIN}` | File APIs, DAV and WOPI host |
+| `http://gen-drive:8086` | `https://genius.africa` | Hosted Drive service for files, DAV and WOPI |
 | `http://wopi-office:9980` | `https://office.${ROOT_DOMAIN}` | Collabora or compatible OnlyOffice configuration; verify discovery and browser URLs |
 | `postgres:5432` | None | Separate `zitadel`, `genworkspace`, `gendrive`, `inbuxa` databases and least-privilege roles; no cross-service queries |
+
+**Shared origin.** At `https://genius.africa` allowlist trusted host and normalized path pairs. Route OAuth, OIDC discovery and issuer keys exclusively to Zitadel; send disjoint file API, DAV discovery, DAV and WOPI paths to Drive. Deny unknown or overlapping routes and keep provisioning private. Separate API audiences, redirect allowlists, cookies and session keys. Strip unrelated credentials. Browser privileges span paths: isolate active user content on a separate origin or force inert downloads. Block activation until routing, script access, service-worker scope, CSRF and session isolation pass live tests. Independent installations may retain a separate Drive host.
 
 **Discovery.** Resolve `/.well-known/caldav` and `/.well-known/carddav` from the verified tenant domain registry, then reconcile authenticated membership before servicing requests. Publish one public HTTPS discovery destination per verified host/service. A shared host that cannot identify a tenant must authenticate and disambiguate or reject the request. Reject unknown hosts, conflicting assignments, forged forwarded hosts and redirect loops. Preserve DAV verbs, `Depth`, validators and request bodies through the proxy. Never forward credentials across a redirect to an unapproved origin.
 
@@ -47,28 +49,29 @@ These are **edge destinations**. `gen-drive` is never a third `PROVIDER_DAV` val
 
 ## 3. Genius ID identity contract
 
-**Genius ID** is the common identity service for every current and future Genius Dynamics product. The same Zitadel instance serves all clients. One customer maps to one Zitadel Organization. Discover `https://id.${ROOT_DOMAIN}/.well-known/openid-configuration`; the metadata issuer and token `iss` must exactly equal `https://id.${ROOT_DOMAIN}`. Keep the public host and scheme when using private transport. Never accept the bridge URL as issuer, redirect origin or client-facing discovery address. Use authorization code with PKCE S256, exact redirect URIs, state and nonce; the public desktop client has no embedded secret. Request an active organization using `urn:zitadel:iam:org:id:{id}` or a switcher followed by fresh authorization. A domain hint never grants access.
+**Cloud P1** · [Workspace contract](https://github.com/geniusdynamics/gen-workspace/blob/main/docs/prd/phases/P1-zitadel-tenancy.md) · [Gen Drive](https://github.com/geniusdynamics/gen-drive) counterpart pending publication at `docs/prd/zitadel-tenancy.md`. These shared `GID/` decisions supersede prior integrated issuer, claim, lifecycle and routing targets. Preserve independent self-hosted and native operation without FinaBill. Each customer maps to one Zitadel organization. Workspace, Drive, SchoolPilot and other clients share Genius ID with separate registrations.
 
-Configure a Zitadel Action v2 complement-token target (`complementToken` / `preAccessTokenCreation` intent). The [Actions migration guide](https://zitadel.com/docs/guides/integrate/actions/migrate-from-v1) names v2 functions `preaccesstoken` and `preuserinfo` (checked 29 December 2026). Confirm the installed version’s target names, event shape and ID-token hook independently; a userinfo response alone is insufficient. Prove the following normalized claims in **both** ID and access tokens. The payload is illustrative; real tokens also carry issuer, subject, audience and time bounds.
+**GID/DR-01.** Discover `https://genius.africa/.well-known/openid-configuration`; require metadata issuer and `iss` to equal `https://genius.africa` exactly. Preserve the public origin over private transport. Use code + PKCE S256, exact redirects, state and nonce. Verify deployed Actions v2 hooks `preaccesstoken` and `preuserinfo`. Only `flattenGeniusEntitlements` filters raw project grants by authorized active org and project. Require this claim on the access JWT and matching UserInfo:
 
 ```json
-{
-  "sub": "example-subject",
-  "org_id": "12345678901234567",
-  "org_domain": "example.com",
-  "roles": ["member", "org_admin"],
-  "email": "user@example.com",
-  "email_verified": true
-}
+{"genius_entitlements":{"org_id":"7301","org_name":"Lake Studio","context":"business",
+"apps":["workspace","drive"],"roles":["workspace:admin","drive:member"],
+"quotas":{"drive_gb":100,"workspace_seats":8,"bonga_handle":"lake","bonga_tier":"team"},
+"rev":10}}
 ```
 
-- Preserve IDs as strings. Resolve `org_id` from the authorized active session. `ctx.v1.org.id` or `urn:zitadel:iam:user:resourceowner:id` is usable only after verifying that it identifies that organization and the subject belongs to it. A resource owner can differ from a selected organization. Missing or contradictory bindings fail closed. `org_domain` is the verified primary domain.
-- Filter `urn:zitadel:iam:org:project:roles` to the authorized project and active organization before emitting `roles`. `member` uses permitted resources; `org_admin` manages only that organization; `super_admin` requires an explicit platform grant, never a matching customer-created role name. Require explicit audited target context even for platform actions.
+- Preserve string IDs and types as shown. Require exact nonnegative integer limits and positive monotonic integer `rev` per organization. Bind `sub` to verified active membership, domain and email; home org alone is insufficient. Require the relevant app (`workspace` with seat, or `drive`). Customer roles never confer platform authority; require explicit platform grants and audited targets.
 - Every service verifies active membership, trusted issuer, signature/JWKS rotation, audience, expiry, validity window, project, roles and resource permissions. ID tokens establish sign-in; APIs use access tokens. Forward a bearer only to its intended audience or exchange for a short-lived, down-scoped token; fail closed when neither works. No stored user passwords, Basic-auth fallback, secrets in URLs, logs or client bundles. Limit browser sessions to secure HTTP-only cookies with CSRF defenses. For background access require revocable scoped authorization.
-- Switches invalidate old sessions, requests, streams, authorization caches and pending writes before reloading. Isolate desktop Drift databases, secure token storage, sync checkpoints and upload queues by issuer, subject and organization. A late response from A cannot populate B.
-- Consume authenticated, replay-safe Zitadel lifecycle events through SCIM 2.0 or an idempotent provisioning worker. The worker uses only approved downstream protocols. Provision org policy, accounts, mailboxes, calendars, address books and Drive roots **before login**; checkpoint each step, retry with bounded backoff and reconcile partial failures. Block use until ready. Suspend/revoke promptly, drain jobs and enforce retention on removal. Record actor, target, decision and correlation ID without credentials.
+
+**GID/DR-03.** FinaBill Software Controller (`https://account.genius.ke`) signs `create`, `suspend`, `unsuspend` and `changePackage` with HMAC-SHA256. `module-gen-workspace` posts to `/api/provisioning`; `module-gen-drive` posts to `/api/internal/provisioning`. Verify sender, freshness, target and original body. On first OIDC login provision users just in time with `UNIQUE (genius_org_id, genius_user_id)` and confirm resources before access. No SCIM sync in P1.
+
+**GID/DR-04.** Persist `organizations.last_applied_rev BIGINT NOT NULL DEFAULT 0`. Handlers and queue workers commit receipt, state and work atomically only for `incoming.rev > local.last_applied_rev`; record stale no-ops and deduplicate retries. Suspend before create blocks admission. Reconcile gaps before allowing access; package changes cannot lift suspension. Only a newer unsuspend restores eligibility. Current grants and equal revision govern authorization and ordinary jobs. Resume accepted work by matching receipt and checkpoint; fence superseded effects. Block future grants until signed reconciliation. Preserve retained bytes and only authorized restricted Drive read/export during suspension.
+
+**GID/DR-06.** The `@genius/topbar` 9-dot launcher treats `?org_id=` as a hint. `onSwitchOrg` cancels JMAP/DAV requests and subscriptions, clears caches and fences pending writes. Use `prompt=none` and scope `openid profile email urn:zitadel:iam:org:id:{targetOrgId}` with the target audience. Rotate sessions only after verification; require interactive login on failure. Partition desktop Drift databases, secure tokens, checkpoints and uploads by issuer, subject and org. Discard late replies.
 
 ## 4. Super Admin provider policy
+
+**GID/DR-05.** For multi-tenant cloud, require the `gen-drive` DAV edge target. The Workspace storage plugin proxies files, file attachments, WebDAV, CalDAV and CardDAV directly to Drive with the active user’s approved Drive-audience Zitadel bearer. Drive owns quotas and DAV routing, including any onward Inbuxa proxy. No local fallback, parallel writable state or substitution of system grants. Keep original mail blobs at source; explicit Save to Drive creates an authorized copy. Retain the provider inventory below for compatibility; reject combinations that bypass this boundary.
 
 | Key | Allowed values | Default | Authority |
 | --- | --- | --- | --- |
@@ -106,25 +109,28 @@ Use exactly these identity keys per product deployment. Names and semantics are 
 | Key | Contract |
 | --- | --- |
 | `GENIUSID_ENABLED` | `true` for integrated operation. False or incomplete settings block integrated startup and never enable a password fallback. |
-| `GENIUSID_ISSUER_URL` | `https://id.${ROOT_DOMAIN}`; sole public OIDC issuer. |
+| `GENIUSID_ISSUER_URL` | `https://genius.africa`; sole public OIDC issuer. |
 | `GENIUSID_INTERNAL_URL` | `http://zitadel:8080`; optional server transport only, omitted on public clients. |
 | `GENIUSID_CLIENT_ID` | Separate registration per product and environment. |
 | `GENIUSID_CLIENT_SECRET` | Confidential clients only, injected at runtime and rotated independently. Forbidden on desktop, mobile and browser bundles. |
 | `GENIUSID_AUDIENCE` | Intended API audience for access tokens; validate the ID token against the client registration separately. |
-| `GENIUSID_ORG_CLAIM` | `org_id`, verified active organization string. |
-| `GENIUSID_ROLE_CLAIM` | `roles`, active project and organization grants only. |
+| `GENIUSID_ORG_CLAIM` | `genius_entitlements.org_id`, verified active organization string. |
+| `GENIUSID_ROLE_CLAIM` | `genius_entitlements.roles`, active project and organization grants only. |
 
 Register `gen-workspace-web` and `gen-drive-server` as separate confidential clients. Register `gen-drive-desktop` as a public PKCE client with platform-specific callbacks and the Drive API audience. Provide separate registrations for Inbuxa, its admin console and future applications, scoped to their own callback origins and grants. Use supported external configuration for unmodified services. Never share a client secret between products or tenant-specific service grants.
 
-Common integrated server settings:
+Common integrated server settings (read adjacent blocks together):
 
 ```dotenv
 ROOT_DOMAIN=example.com
 GENIUSID_ENABLED=true
-GENIUSID_ISSUER_URL=https://id.${ROOT_DOMAIN}
+GENIUSID_ISSUER_URL=https://genius.africa
 GENIUSID_INTERNAL_URL=http://zitadel:8080
-GENIUSID_ORG_CLAIM=org_id
-GENIUSID_ROLE_CLAIM=roles
+```
+
+```dotenv
+GENIUSID_ORG_CLAIM=genius_entitlements.org_id
+GENIUSID_ROLE_CLAIM=genius_entitlements.roles
 TRUSTED_PROXIES=172.16.0.0/12,10.0.0.0/8,192.168.0.0/16
 ```
 
@@ -136,9 +142,15 @@ GENIUSID_CLIENT_ID=gen-workspace-web
 GENIUSID_CLIENT_SECRET=<workspace-runtime-secret>
 GENIUSID_AUDIENCE=<workspace-api-audience>
 INBUXA_INTERNAL_URL=http://inbuxa:8080
+```
+
+```dotenv
 INBUXA_ADMIN_PUBLIC_URL=https://mail-admin.${ROOT_DOMAIN}
 GEN_DRIVE_INTERNAL_URL=http://gen-drive:8086
-GEN_DRIVE_PUBLIC_URL=https://drive.${ROOT_DOMAIN}
+GEN_DRIVE_PUBLIC_URL=https://genius.africa
+```
+
+```dotenv
 DEFAULT_PROVIDER_MAIL=inbuxa
 DEFAULT_PROVIDER_DAV=inbuxa
 DEFAULT_PROVIDER_DRIVE=gen-drive-rest
@@ -148,11 +160,14 @@ MAILFLARE_STORAGE=oxicloud-webdav
 Drive server:
 
 ```dotenv
-OXICLOUD_BASE_URL=https://drive.${ROOT_DOMAIN}
+OXICLOUD_BASE_URL=https://genius.africa
 OXICLOUD_DB_CONNECTION_STRING=postgresql://gendrive:<secret>@postgres:5432/gendrive
 GENIUSID_CLIENT_ID=gen-drive-server
 GENIUSID_CLIENT_SECRET=<drive-runtime-secret>
 GENIUSID_AUDIENCE=<drive-api-audience>
+```
+
+```dotenv
 OXICLOUD_WOPI_ENABLED=true
 OXICLOUD_WOPI_DISCOVERY_URL=http://wopi-office:9980/hosting/discovery
 GEN_DRIVE_DAV_MODE=proxy-to-inbuxa
@@ -163,11 +178,14 @@ Desktop and mobile (complete public settings):
 
 ```dotenv
 GENIUSID_ENABLED=true
-GENIUSID_ISSUER_URL=https://id.${ROOT_DOMAIN}
+GENIUSID_ISSUER_URL=https://genius.africa
 GENIUSID_CLIENT_ID=gen-drive-desktop
+```
+
+```dotenv
 GENIUSID_AUDIENCE=<drive-api-audience>
-GENIUSID_ORG_CLAIM=org_id
-GENIUSID_ROLE_CLAIM=roles
+GENIUSID_ORG_CLAIM=genius_entitlements.org_id
+GENIUSID_ROLE_CLAIM=genius_entitlements.roles
 ```
 
 The storage connector requires a new release and tenant-aware binding. Workspace recognizes `DATABASE_URL` and `MAILFLARE_STORAGE`; `COWORKINC_STORAGE` takes precedence (`genspace/src/lib/storage/selection.ts:26–30`). Provider defaults and Drive proxy mode are planned settings.

@@ -9,15 +9,15 @@
       "priority": "Must",
       "phase": "P1",
       "spec": "specs/gen-workspace/01-identity.md#authorization",
-      "acceptance": "Genius ID discovery and PKCE callback succeed once; reused state, wrong nonce or issuer other than https://id.${ROOT_DOMAIN} fails."
+      "acceptance": "Genius ID discovery and PKCE callback succeed once; reused state, wrong nonce or issuer other than https://genius.africa fails."
     },
     {
       "id": "FR-02",
-      "title": "Filter active organization and role claims in both tokens",
+      "title": "Verify genius_entitlements on access JWT and UserInfo",
       "priority": "Must",
       "phase": "P1",
       "spec": "specs/gen-workspace/01-identity.md#authorization",
-      "acceptance": "A/B subject receives only selected project grants; reject mismatched domain or unverified email."
+      "acceptance": "Limit grants to the selected org and project; reject domain or email failures, missing workspace, unassigned seats and stale rev."
     },
     {
       "id": "FR-03",
@@ -57,7 +57,7 @@
       "priority": "Must",
       "phase": "P1",
       "spec": "specs/gen-workspace/01-identity.md#provisioning",
-      "acceptance": "Replay a partially failed create; one mailbox, calendar, book and root exist before login."
+      "acceptance": "Retry signed FinaBill create and first-login JIT after failure; confirm one seat, mailbox, calendar, book and root before access."
     },
     {
       "id": "FR-08",
@@ -65,7 +65,7 @@
       "priority": "Must",
       "phase": "P1",
       "spec": "specs/gen-workspace/01-identity.md#provisioning",
-      "acceptance": "Late create cannot re-enable a suspended subject; stale jobs and sessions stop."
+      "acceptance": "Suspend 11 defeats create or unsuspend 10, survives package 12 and stops stale jobs and sessions."
     },
     {
       "id": "FR-09",
@@ -483,7 +483,7 @@
       "duration": "5–7 weeks",
       "critical": "A01 / B01 → B02–B07 → B08 / C04 → B09 / C05 → V01 → Z01",
       "risk": "B02–B09: scope backfill, triggers and rollback across all dialects.",
-      "notes": "A01 must verify actual Actions v2 functions and prove both token types. B01 records separate approvals for specific past decisions. No card may infer authority from a legacy admin flag alone.",
+      "notes": "A01 verifies Actions v2 on the access JWT and UserInfo. B01 records separate approvals for specific past decisions. No card may infer authority from a legacy admin flag alone.",
       "depends_on": [],
       "start_after": null,
       "lanes": {
@@ -510,7 +510,7 @@
         "P1-W11": "Integrate and challenge release evidence"
       },
       "exit_criteria": [
-        "GP-1 and GP-2: Genius ID discovery and both token issuers match https://id.${ROOT_DOMAIN}. An authorized subject switches organizations; invalid, stale and wrong-audience grants fail on HTTP, socket and worker entry points.",
+        "GP-1 and GP-2: Genius ID discovery and both token issuers match https://genius.africa. An authorized subject switches organizations; invalid, stale and wrong-audience grants fail on HTTP, socket and worker entry points.",
         "GP-3: two tenants retain separate snapshots after a default change. Provisioning retries create one resource of each kind and suspension wins over replay.",
         "Re-run C01–C08 with migrated fixture identities and equivalent behavioral checks: no unscoped sampled rows, cross-org directory action denied and native triggers preserved.",
         "The isolated Docker profile passes dependency, ingress and secret checks; live provisioning receipts exist for both organizations.",
@@ -663,7 +663,8 @@
         "tests/p1-a01.test.mjs (new)"
       ],
       "acceptance": [
-        "Confirm Genius ID discovery at https://id.${ROOT_DOMAIN}, deployed Zitadel functions, filtered claims in both tokens and denied wrong audiences. Record no tokens.",
+        "Verify https://genius.africa discovery and genius_entitlements on access JWT and UserInfo. Reject missing workspace, stale rev and wrong audience. Record no tokens.",
+        "Prove flattenGeniusEntitlements filters the active org and project. Refuse a future revision until signed reconciliation.",
         "Check distinct client registrations, PKCE-only public clients, secret-free desktop/mobile artifacts, scoped exchange and session revocation.",
         "Record the owner decision, evidence and individual approvals. Leave unresolved dependencies blocked."
       ],
@@ -728,11 +729,11 @@
       "depends_on": [],
       "files": [
         "docs/prd/workflow-log/decisions/DR-03.md (new)",
-        "tests/fixtures/scim-capabilities.json (new)",
+        "tests/fixtures/finabill-capabilities.json (new)",
         "tests/p1-c01.test.mjs (new)"
       ],
       "acceptance": [
-        "Record supported SCIM, worker and SSO paths per resource; require an authorized service principal and identify blockers for every unsupported operation.",
+        "Verify signed FinaBill delivery and OIDC JIT. Document service grants, SSO paths and blockers for unsupported operations.",
         "Record the owner decision, evidence and individual approvals. Leave unresolved dependencies blocked."
       ],
       "test": "Add tests/p1-c01.test.mjs first: Reject a fixture advertising only vendor-specific operations.",
@@ -766,6 +767,7 @@
       ],
       "acceptance": [
         "List compatible pinned Email, Inbuxa mail, Booking, Calendar, Contacts, Drive and system connector deliverables, independent release owners, SDK ranges and required host exports.",
+        "Require an active user bearer for the cloud plugin proxy to Drive files, attachments and WebDAV/CalDAV/CardDAV. No independent DAV or quota authority, automatic mail copies or system grant substitution.",
         "Record the owner decision, evidence and individual approvals. Leave unresolved dependencies blocked.",
         "Record repository, ID, version, reviewed commit/tree for snapshots or exact tag/resolved commit for releases, license evidence, notices and build inclusion. Block AGPL or unverified inputs pending approved resolution.",
         "Reconcile starter mappings and the two skeleton exclusions against the lock and catalog. Identify the approval needed for each adapter and the versioned mailbox interface; no transport-only substitute."
@@ -850,7 +852,7 @@
         "tests/p1-b02.test.mjs (new)"
       ],
       "acceptance": [
-        "Separate global identity from org membership and scoped sessions while preserving legacy IDs and passwordless sentinel compatibility.",
+        "Enforce UNIQUE (genius_org_id, genius_user_id) and scoped sessions; preserve global identity, legacy IDs and passwordless sentinel compatibility.",
         "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
       ],
       "test": "Add tests/p1-b02.test.mjs first: Upgrade one native installer plus a second membership for the same subject.",
@@ -886,7 +888,8 @@
         "tests/p1-a02.test.mjs (new)"
       ],
       "acceptance": [
-        "Only verified membership and matching project/domain produce normalized string IDs; reject unsigned, missing or ambiguous claims."
+        "Verify genius_entitlements, membership, project and domain. Reject missing workspace, stale or unconfirmed future rev and unsigned or ambiguous claims.",
+        "Require the agreed wire types and string identifiers. Never derive grants from raw project roles."
       ],
       "test": "Add tests/p1-a02.test.mjs first: Feed conflicting home and active organizations, repeated role names and a forged platform grant.",
       "reqs": [
@@ -923,8 +926,8 @@
         "tests/p1-e02.test.mjs (new)"
       ],
       "acceptance": [
-        "Validate GENIUSID_* keys and https://id.${ROOT_DOMAIN} as sole issuer. Reject conflicting aliases, a second issuer or a secret in a public client.",
-        "Allow approved translation only during migration, warn without values and prove rollback. GENIUSID_INTERNAL_URL is transport only; enforce GENIUSID_ENABLED, GENIUSID_AUDIENCE, GENIUSID_ORG_CLAIM=org_id and GENIUSID_ROLE_CLAIM=roles.",
+        "Validate GENIUSID_* keys and https://genius.africa as sole issuer. Reject conflicting aliases, a second issuer or a secret in a public client.",
+        "Allow approved translation only during migration, warn without values and prove rollback. GENIUSID_INTERNAL_URL is transport only; enforce GENIUSID_ENABLED, GENIUSID_AUDIENCE, GENIUSID_ORG_CLAIM=genius_entitlements.org_id and GENIUSID_ROLE_CLAIM=genius_entitlements.roles.",
         "Normalize GENIUSID_ISSUER_URL, GENIUSID_CLIENT_ID and confidential-only GENIUSID_CLIENT_SECRET per registration. No legacy-only input can silently enable an integrated service."
       ],
       "test": "Add tests/p1-e02.test.mjs first: supply conflicting Genius ID aliases, a public-client secret, a private issuer and an invalid audience.",
@@ -1191,7 +1194,8 @@
         "tests/p1-a04.test.mjs (new)"
       ],
       "acceptance": [
-        "Validate issuer, audience, time, nonce, keys and membership; issue a tenant-bound ticket only for authorized identities. Exchange narrowly or refuse."
+        "Validate issuer, audience, time, nonce, keys and membership; issue a tenant-bound ticket only for authorized identities. Exchange narrowly or refuse.",
+        "Provision first-login membership just in time. Concurrent callbacks allocate one seat within the confirmed workspace_seats cap. Block tickets until ready."
       ],
       "test": "Add tests/p1-a04.test.mjs first: Replay an expired grant and send an ID token to an API.",
       "reqs": [
@@ -1225,7 +1229,8 @@
         "tests/p1-e04.test.mjs (new)"
       ],
       "acceptance": [
-        "Chosen proxy enforces HTTPS and trusted origins; recipient domain selects one ingress; direct private DB access is denied."
+        "Chosen proxy enforces HTTPS and trusted origins; recipient domain selects one ingress; direct private DB access is denied.",
+        "Block activation until the shared https://genius.africa origin passes Drive and Genius ID route, audience, cookie, session and browser isolation tests."
       ],
       "test": "Add tests/p1-e04.test.mjs first: Probe unknown host, private service ports and duplicate port 25 routes.",
       "reqs": [
@@ -1258,7 +1263,8 @@
         "tests/p1-c03.test.mjs (new)"
       ],
       "acceptance": [
-        "Reject invalid signatures, stale revisions and unauthorized SCIM clients. Require a durable receipt interface; without storage refuse acknowledgement and dispatch."
+        "Verify module-gen-workspace HMAC-SHA256 on POST /api/provisioning. Fence lifecycle changes by rev; refuse acknowledgement or dispatch without durable receipts.",
+        "Test create, suspend, unsuspend and changePackage; reject wrong target, expired delivery, invalid signature and conflicting event ID reuse."
       ],
       "test": "Add tests/p1-c03.test.mjs first: Submit a forged, duplicate and out-of-order lifecycle event.",
       "reqs": [
@@ -1525,7 +1531,7 @@
         "docs/prd/workflow-log/pending-i18n/P1-U01.json (new)"
       ],
       "acceptance": [
-        "Show verified org choices, rotate sessions, discard stale data, stop streams and reject pending writes from the old context.",
+        "Bind @genius/topbar onSwitchOrg to silent OIDC; stop streams, clear old data and writes, verify target and rotate sessions or require sign-in.",
         "Keyboard, long translations and 360 px checks pass with no serious/critical accessibility issue or new design lint violation."
       ],
       "test": "Add tests/p1-u01.test.mjs first: Deliver an old response after switching A to B and try a queued A mutation.",
@@ -1562,7 +1568,8 @@
         "tests/p1-d04.test.mjs (new)"
       ],
       "acceptance": [
-        "Validate membership revision before every side effect, reject cross-tenant fan-out and stop revoked subscribers."
+        "Require newer rev for lifecycle mutations and current revision and grants for effects. Reject cross-tenant fan-out and stop revoked subscribers.",
+        "Resume accepted steps only from matching durable receipts and checkpoints. Recheck membership and org revision before each side effect."
       ],
       "test": "Add tests/p1-d04.test.mjs first: Replay a delayed envelope after suspension and publish to a foreign socket.",
       "reqs": [
@@ -1607,7 +1614,8 @@
         "tests/p1-b07.test.mjs (new)"
       ],
       "acceptance": [
-        "One effective revision and one receipt per event/resource survive restart. Unready jobs cannot expose a partially provisioned tenant.",
+        "Persist immutable policy, organizations.last_applied_rev BIGINT NOT NULL DEFAULT 0, unique org/event receipts and resource checkpoints. Block partial access.",
+        "Enforce UNIQUE (genius_org_id, event_id), committing receipt, conditional state transition and queued work atomically.",
         "SQLite/D1, PostgreSQL and MySQL install, upgrade and restore agree on counts, grants, trigger effects and backup classification."
       ],
       "test": "Add tests/p1-b07.test.mjs first: Race two policy inserts and duplicate resource step receipts for the same tenant.",
@@ -1831,7 +1839,8 @@
         "tests/p1-c05.test.mjs (new)"
       ],
       "acceptance": [
-        "Revocation wins over stale events; sessions, jobs and active streams lose access while retention rules protect existing data."
+        "Apply only incoming.rev > local.last_applied_rev atomically. Suspension survives replay and package changes; stop sessions, jobs and streams and protect retained data.",
+        "Record stale no-ops and suspend before create. Block gaps until verified reconciliation; only a newer unsuspend can restore eligibility."
       ],
       "test": "Add tests/p1-c05.test.mjs first: Suspend during provisioning and replay the old create.",
       "reqs": [
@@ -1904,7 +1913,8 @@
         "tests/p1-v01.test.mjs (new)"
       ],
       "acceptance": [
-        "Fresh install, upgrade, suspend, cached reads and recovery have zero wrong-owner results; fail if release dependencies are missing."
+        "Fresh install, upgrade, suspend, cached reads and recovery have zero wrong-owner results; fail if release dependencies are missing.",
+        "Switch 100 GB to 5 GB; test concurrent seat exhaustion, silent denial and suspend 11 versus replayed create or unsuspend 10 plus package 12."
       ],
       "test": "Add tests/p1-v01.test.mjs first: Run two-org fixtures with the same remote IDs on all three SQL engines.",
       "reqs": [

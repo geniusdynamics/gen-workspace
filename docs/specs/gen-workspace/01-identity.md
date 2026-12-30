@@ -8,24 +8,11 @@ The additional P1 boundary is a customer organization spanning several users and
 
 ## Authorization
 
-**WS1.1. Production target.** Genius ID is planned for one shared Zitadel instance. [Configure the shared dictionary](06-edge.md#genius-id-dictionary) and register confidential web client `gen-workspace-web` with exact redirect origins. Start code + PKCE S256 with a one-use state, nonce, browser binding and short expiry. Request `openid profile email`, the configured project audience and `urn:zitadel:iam:org:id:{id}` for an authorized selection. Reject unsolicited responses, nonce reuse and unapproved redirects. Discover `https://id.${ROOT_DOMAIN}/.well-known/openid-configuration`. Require metadata issuer and token `iss` to equal `https://id.${ROOT_DOMAIN}` exactly. Pin key rotation to that issuer. `http://zitadel:8080` is private transport only; preserve the public origin and reject internal issuer values.
+**WS1.1. Production target.** Genius ID is planned for one shared Zitadel instance. [Configure the shared dictionary](06-edge.md#genius-id-dictionary) and register confidential web client `gen-workspace-web` with exact redirect origins. Start code + PKCE S256 with a one-use state, nonce, browser binding and short expiry. Request `openid profile email`, the configured project audience and `urn:zitadel:iam:org:id:{id}` for an authorized selection. Reject unsolicited responses, nonce reuse and unapproved redirects. Discover `https://genius.africa/.well-known/openid-configuration`. Require metadata issuer and token `iss` to equal `https://genius.africa` exactly. Pin key rotation to that issuer. `http://zitadel:8080` is private transport only; preserve the public origin and reject internal issuer values.
 
 The [sandbox proposal](../../prd/INBUXA-PILOT.md) keeps mail authorization separate from Workspace sign-in. An approved short-lived Inbuxa test grant cannot authenticate a Workspace user, confer organization roles or satisfy WS1.1.
 
-The owner’s `complementToken` / `preAccessTokenCreation` intent requires a signed Actions v2 integration. The migration guide names `preaccesstoken` and `preuserinfo`; verify the deployed functions, payload version, client configuration and ID-token path before choosing bindings (DR-01). A successful userinfo call alone cannot pass. Demand these normalized values in **both** tokens for an authorized test user:
-
-```json
-{
-  "sub": "subject-7",
-  "org_id": "28491047291048291",
-  "org_domain": "acme.com",
-  "roles": ["member", "org_admin"],
-  "email": "user@acme.com",
-  "email_verified": true
-}
-```
-
-Verify the selected session organization against active membership. `ctx.v1.org.id` and `urn:zitadel:iam:user:resourceowner:id` are candidate sources only; a home organization can differ from an authorized active one. Require explicit selection proof in that case. Bind the verified primary domain and filter `urn:zitadel:iam:org:project:roles` by project and organization. Never flatten another organization’s roles. Establish `super_admin` only from an approved platform grant.
+Test `flattenGeniusEntitlements` against deployed Actions v2 (`preaccesstoken`, `preuserinfo`) and the [P1 wire contract](../../prd/phases/P1-zitadel-tenancy.md#shared-entitlement-contract). Require `genius_entitlements` in the access JWT and matching UserInfo at sign-in. Only the Action filters raw project roles. Check active membership separately from the subject's home org, verify the primary domain, require `workspace`, a current revision and an assigned seat before admission. Only a platform grant can establish `super_admin`.
 
 Validate issuer, audience, signature, allowed algorithm, expiry, not-before, authorized party when applicable, subject, verified email, grant and token purpose. Use ID tokens only at sign-in. Pass access tokens to an intended audience or exchange for narrower short-lived access; reject unknown scopes and unsupported exchange. Require separately revocable, tenant-scoped background grants. Store no user password or raw bearer in browser storage, logs or URLs. Protect session cookies with Secure, HttpOnly, SameSite, session rotation and mutation-origin checks. Existing local keys and legacy sessions must never be interpreted as Genius ID tokens.
 
@@ -33,7 +20,7 @@ Switch A → B by fresh authorization. Stop A streams, drain or quarantine queue
 
 ## Persistence
 
-**WS1.2.** Bind `(issuer, sub)` to a principal; membership uses `(org_id, principal_id)` and its own role revision and readiness. Record verified domain ownership, provisioning checkpoint, policy revision and audit events. Carry `org_id` as text on tenant-owned rows. Use tenant-leading indexes for lookups, composite parent checks for writes and explicit scoped repositories. Unscoped access is reserved for reviewed platform inventory with an audited reason. Never derive write scope from request JSON.
+**WS1.2.** Bind `(issuer, sub)` to a principal; enforce membership `UNIQUE (genius_org_id, genius_user_id)` with its own role revision and readiness. Keep `organizations.last_applied_rev BIGINT NOT NULL DEFAULT 0` separate from policy revision. Record verified domain ownership, provisioning checkpoints and audit events. Carry `org_id` as text on tenant-owned rows. Use tenant-leading indexes for lookups, composite parent checks for writes and explicit scoped repositories. Unscoped access is reserved for reviewed platform inventory with an audited reason. Never derive write scope from request JSON.
 
 Inventory users and sessions, mailbox access and aliases, messages, attachments, queues, FTS joins, calendar/DAV resources, bookings, contacts, files, shares, quotas, keys, jobs, logs, backup manifests and plugin tables. Separate global installation metadata and rebuildable indexes explicitly. Add nullable scope, inventory duplicates, backfill a verified native owner, reconcile counts/relationships, then enforce required scope and scoped uniqueness. Unknown owners stop migration before activation. Preserve externally visible IDs, native triggers and old backup imports. A duplicate provider ID in A and B must yield two disjoint lookups; a mixed parent/child write fails before enqueue.
 
@@ -41,7 +28,7 @@ Use [08 migration controls](08-quality.md#migrations) for every persisted change
 
 ## Provisioning
 
-**WS1.3.** Authenticate and authorize SCIM 2.0 or signed lifecycle delivery with replay windows. Persist `(issuer, org, event ID, resource revision)` and serialize changes per resource. Acknowledge durable receipt. Repeated deliveries return their existing state. Reject stale revisions and reconcile gaps. Never trust a webhook to supply arbitrary upstream URLs or permissions.
+**WS1.3.** Apply the [P1 FinaBill and queue rules](../../prd/phases/P1-zitadel-tenancy.md#shared-entitlement-contract). Only authenticated `module-gen-workspace` events can advance the org revision. Never trust a webhook to supply arbitrary upstream URLs or permissions. First OIDC login may create a scoped membership and allocate a seat just in time; no session opens until readiness.
 
 `pending → policy locked → provisioning → ready` requires verified domains, current membership, mailbox, calendar, address book and Drive root grants. Use only supported downstream operations. Retry transient failures with bounded exponential backoff, respect `Retry-After`, record failed steps and expose operator retry. A permanent denial remains blocked. Retry from the last confirmed step; never delete an unrelated pre-existing resource during recovery. A repeated create after a failed calendar operation should reuse the mailbox and create exactly one calendar.
 

@@ -19,7 +19,7 @@ node scripts/prd/prd.mjs wave P1-W1
 
 The [first wave](phases/P1-zitadel-tenancy.md) has five decision cards: P1-A01 Genius ID token verification, P1-B01 ownership and overrides, P1-C01 downstream capabilities, P1-D01 plugin compatibility and P1-E01 proxy and targets. All are `todo`, with no implementation branches or commits. Obtain implementation approval, then collect owner decisions and independent evidence before activating any dependent work. Later phases are waiting. Do not make product changes in the planning session.
 
-**Production target:** carry [Genius ID](../specs/gen-workspace/06-edge.md#genius-id-dictionary) across Workspace, Drive server, desktop and future products. `GENIUSID_ISSUER_URL=https://id.${ROOT_DOMAIN}` is the sole issuer. `GENIUSID_INTERNAL_URL=http://zitadel:8080` is for private server transport only. Use the same `GENIUSID_*` keys with distinct registrations and no public-client secret. Keep technical Zitadel URNs and stable phase filenames.
+**30 December cloud target:** the [P1 contract](phases/P1-zitadel-tenancy.md#shared-entitlement-contract) supersedes older issuer, claim, provisioning and cloud routing guidance. Verify FinaBill delivery, JIT and revision fencing before admission. [Genius ID](../specs/gen-workspace/06-edge.md#genius-id-dictionary) uses `GENIUSID_ISSUER_URL=https://genius.africa` only. `GENIUSID_INTERNAL_URL=http://zitadel:8080` is private server transport. Keep distinct registrations, no public-client secrets, Zitadel URNs and stable phase filenames.
 
 ## 1. One-time setup
 

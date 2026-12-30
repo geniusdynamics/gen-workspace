@@ -11,7 +11,7 @@ Only platform-granted Super Admins may edit versioned installation defaults and 
 | `PROVIDER_DRIVE` | `gen-drive-rest`, `gen-drive-webdav`, `mailflare-local` | `gen-drive-rest` |
 | `GEN_DRIVE_DAV_MODE` | `gen-drive-native`, `proxy-to-inbuxa` | `proxy-to-inbuxa` |
 
-Drive owns enforcement of the last key. Workspace records the expected mode and checks the confirmed effective revision; no guessed write API. Mismatch blocks affected activation. File `/webdav/` stays available. Check all 24 combinations for deterministic resolution and explicit refusals where deployment capabilities are missing.
+Drive owns enforcement of the last key. Workspace records the expected mode and checks the confirmed effective revision; no guessed write API. Mismatch blocks affected activation. File `/webdav/` stays available. Check all 24 combinations for deterministic resolution and explicit refusals where deployment capabilities are missing. The cloud profile requires Drive file and DAV endpoints. Reject local storage, competing DAV writers and direct upstream routes there. Keep the existing enums for other profiles.
 
 An optional one-way migration requires specific approval. Dry-run counts and permissions, capture a recoverable backup, stop writes, copy with repeat-safe IDs, reconcile counts, checksums and grants, then switch the revision and rebuild projections. Abort before cutover on mismatch. Recovery after cutover requires a separate approved restore procedure. No live switch or destructive source cleanup in this release.
 
@@ -25,7 +25,7 @@ An optional one-way migration requires specific approval. Dry-run counts and per
 
 Use the existing `admin` and primary-owner behavior for native compatibility. Approve role mapping and entitlement interactions per DR-02 before modifying any existing semantics. Bind authenticated organization to all list filters, pagination, autocomplete, direct object lookups, bulk edits, exports and jobs. A `member` request to a hidden button’s API must still fail. Redact whether another organization’s object exists.
 
-For external accounts and groups use verified SCIM or the approved worker. Validate domain ownership and alias uniqueness, recipient membership, list cycles and nonnegative quota units. Prevent removing the last authorized administrator accidentally. Present desired state, pending operations, individual results and last confirmed authoritative state. An unsupported update stays disabled with an explanation. Only report success after authoritative confirmation; an acknowledged job is pending. Example: 768 MiB used against 1 GiB leaves 256 MiB available before concurrent writes. Both usage and limits are tenant-specific.
+P4 external directory operations require a separately verified standard interface or approved worker. Validate domain ownership and alias uniqueness, recipient membership, list cycles and nonnegative quota units. Prevent removing the last authorized administrator accidentally. Present desired state, pending operations, individual results and last confirmed authoritative state. An unsupported update stays disabled with an explanation. Only report success after authoritative confirmation; an acknowledged job is pending. Example: 768 MiB used against 1 GiB leaves 256 MiB available before concurrent writes. Both usage and limits are tenant-specific.
 
 ## Delegation
 

@@ -26,7 +26,7 @@ Workspace already supports [multiple users, domains, owned and shared mailboxes]
 | G4 | Members save files safely | GP-8; integrity match after resume, zero system objects in picker |
 | G5 | Operators upgrade safely | GP-9; native and integrated contract suites plus all three dialect restores pass |
 
-**Production identity target:** Genius ID is planned. All products will use one shared Zitadel deployment. `https://id.${ROOT_DOMAIN}` is the only issuer; `http://zitadel:8080` is private server transport. Apply the [shared GENIUSID_* dictionary](../specs/gen-workspace/06-edge.md#genius-id-dictionary), with distinct registrations and no public-client secrets.
+**Cloud target:** [Genius ID entitlements and lifecycle](phases/P1-zitadel-tenancy.md#shared-entitlement-contract) use one Zitadel issuer, `https://genius.africa`; `http://zitadel:8080` is private server transport. Apply the [shared GENIUSID_* dictionary](../specs/gen-workspace/06-edge.md#genius-id-dictionary), with distinct registrations and no public-client secrets. The cloud storage plugin routes user files and all three DAV protocols through Drive. Standalone installs keep their providers.
 
 **Users:** Super Admin is primary for P1. Members, invitees, Org Admins and operators have distinct jobs and contexts in the [persona table](../specs/gen-workspace/README.md#scope-and-users).
 
@@ -40,14 +40,14 @@ The [binding boundaries](../specs/gen-workspace/README.md#binding-boundaries) an
 
 | ID | Requirement | Priority | Phase | Spec | Acceptance |
 | --- | --- | --- | --- | --- | --- |
-| FR-01 | Sign in through Genius ID with active organization | Must | P1 | [Authorization](../specs/gen-workspace/01-identity.md#authorization) | Genius ID discovery and PKCE callback succeed once; reused state, wrong nonce or issuer other than https://id.${ROOT_DOMAIN} fails. |
-| FR-02 | Filter active organization and role claims in both tokens | Must | P1 | [Claims](../specs/gen-workspace/01-identity.md#authorization) | A/B subject receives only selected project grants; reject mismatched domain or unverified email. |
+| FR-01 | Sign in through Genius ID with active organization | Must | P1 | [Authorization](../specs/gen-workspace/01-identity.md#authorization) | Genius ID discovery and PKCE callback succeed once; reused state, wrong nonce or issuer other than https://genius.africa fails. |
+| FR-02 | Verify genius_entitlements on access JWT and UserInfo | Must | P1 | [Claims](../specs/gen-workspace/01-identity.md#authorization) | Limit grants to the selected org and project; reject domain or email failures, missing workspace, unassigned seats and stale rev. |
 | FR-03 | Enforce audience-scoped access and switching | Must | P1 | [Authorization](../specs/gen-workspace/01-identity.md#authorization) | Wrong audience, ID token as bearer and old-tab write after switch all fail. |
 | FR-04 | Scope persisted data and derived access by organization | Must | P1 | [Persistence](../specs/gen-workspace/01-identity.md#persistence) | Cross-owner joins, cache reads and writes fail in three dialects; same remote ID works in A and B. |
 | FR-05 | Distinguish platform, organization and member grants | Must | P1 | [Directory](../specs/gen-workspace/05-admin.md#directory) | Positive and negative controls on admin API, automation and direct resource lookup. |
 | FR-06 | Lock effective policy at tenant provisioning | Must | P1 | [Policy](../specs/gen-workspace/05-admin.md#policy) | Resolve 24 combinations or refuse with a reason; changing defaults leaves A unchanged. |
-| FR-07 | Provision downstream resources before admission | Must | P1 | [Provisioning](../specs/gen-workspace/01-identity.md#provisioning) | Replay a partially failed create; one mailbox, calendar, book and root exist before login. |
-| FR-08 | Revoke deactivated membership | Must | P1 | [Provisioning](../specs/gen-workspace/01-identity.md#provisioning) | Late create cannot re-enable a suspended subject; stale jobs and sessions stop. |
+| FR-07 | Provision downstream resources before admission | Must | P1 | [Provisioning](../specs/gen-workspace/01-identity.md#provisioning) | Retry signed FinaBill create and first-login JIT after failure; confirm one seat, mailbox, calendar, book and root before access. |
+| FR-08 | Revoke deactivated membership | Must | P1 | [Provisioning](../specs/gen-workspace/01-identity.md#provisioning) | Suspend 11 defeats create or unsuspend 10, survives package 12 and stops stale jobs and sessions. |
 | FR-09 | Deploy the private suite with a verified edge | Must | P1 | [Topology](../specs/gen-workspace/06-edge.md#topology) | Docker profile resolves internal names, isolates DBs and exposes only authorized listeners. |
 | FR-10 | Resolve native or external mail per tenant | Must | P2 | [Dispatch](../specs/gen-workspace/02-mail.md#dispatch) | Native JMAP discovery remains callable; absent external service never queues native delivery. |
 | FR-11 | Discover authorized JMAP servers by domain | Must | P2 | [Dispatch](../specs/gen-workspace/02-mail.md#dispatch) | Two domains select distinct templates; foreign origin or ambiguous account fails before byte transfer. |

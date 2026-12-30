@@ -2,6 +2,8 @@
 
 ## Personal files
 
+In the [multi-tenant cloud profile](../../prd/phases/P1-zitadel-tenancy.md#shared-entitlement-contract), the storage plugin proxies user files, file attachments, WebDAV, CalDAV and CardDAV directly to Gen Drive. Require the active user's Drive-audience Zitadel access token, verified organization, `drive` entitlement and current revision. Drive enforces quotas and DAV policy. No duplicate Workspace authority or fallback to `_system`. Keep user operations separate from the R2-shaped system interface; require a reviewed user-context adapter before activation. Local mode remains available outside this profile.
+
 Resolve the locked provider, verify a user grant, and return explicit capabilities for listing, pagination, reading, range requests, creating folders, uploading, renaming, moving and deleting. Verify the server enforces tenancy and per-object rights even if a client fabricates a capability or knows another tenant’s ID. Preserve native names and data. Access failures never select another provider.
 
 | Mode | User-facing contract |
